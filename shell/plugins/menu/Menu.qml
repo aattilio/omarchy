@@ -405,7 +405,14 @@ Item {
       script: "omarchy-install-app --list",
       icon: "󰀻",
       volatile: true,
-      actionFor: function(value) { return "omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value) }
+      actionFor: function(value) {
+        // Epic's launcher needs the 32-bit graphics drivers and steam-devices
+        // its package alone doesn't supply, so it goes through the gaming
+        // installer that sets those up.
+        if (value === "epic-games-launcher-bin")
+          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic"
+        return "omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
+      }
     }
   })
 
@@ -1481,6 +1488,12 @@ Item {
         else if (tag === "c") nextChecked[id] = value
         else if (tag === "d") nextDisabled[id] = value
       }
+      // Rows merged after this batch's script was built — the Install > Apps
+      // list can land mid-open — have no answer in it. Keep the disabled flag
+      // their merge recorded instead of dropping it, or installed apps turn
+      // selectable until the next refresh.
+      for (var carried in root.disabledResults)
+        if (!(carried in nextDisabled)) nextDisabled[carried] = root.disabledResults[carried]
       root.whenResults = nextWhen
       root.checkedResults = nextChecked
       root.disabledResults = nextDisabled
