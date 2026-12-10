@@ -21,6 +21,7 @@ function o.run_default_autostart()
     hl.exec_cmd("omarchy-provision-first-run")
   end
 
+  hl.exec_cmd("omarchy-realtime-repair --after-login")
   hl.exec_cmd("omarchy-hyprland-software-rendering")
   hl.exec_cmd(o.launch("omarchy-hyprland-monitor-watch"))
 
