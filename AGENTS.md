@@ -106,6 +106,12 @@ The experience should be the same on every platform. When a package or feature i
 - Commits should be atomic: include only one coherent change or fix, and do not mix unrelated work.
 - Commit messages should be succinct and describe the change being made.
 
+## Private `mine` checkout
+
+The `mine` branch is a private child of Omarchy's upstream `quattro` branch. Keep it configured to track `origin/mine` locally, and bring upstream changes in through `omarchy-update-dev`, which merges the current upstream default branch with `-X ours` so this branch's conflicting changes win. Never push `mine` to `upstream`, never create a pull request whose head is `mine` or contains private `mine` changes, and never send those changes from this child checkout to its parent. Propose upstream work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `mine` only unless the user explicitly asks for a separate upstream proposal.
+
+In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
+
 # Helper Commands
 
 Use these instead of raw shell commands:
