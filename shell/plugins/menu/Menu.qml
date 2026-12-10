@@ -416,7 +416,7 @@ Item {
           return "omarchy-launch-floating-terminal-with-presentation omarchy-install-dictation-voxtype"
         if (value === "sunshine")
           return "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-sunshine"
-        return "omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
+        return "omarchy-launch-floating-terminal-with-presentation omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
       }
     },
     "install-ai-desktop": installCatalogProvider("ai-desktop", ""),
@@ -441,7 +441,7 @@ Item {
       icon: icon,
       volatile: true,
       actionFor: function(value) {
-        return "omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
+        return "omarchy-launch-floating-terminal-with-presentation omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
       }
     }
   }
