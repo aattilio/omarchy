@@ -414,6 +414,8 @@ Item {
           return "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic"
         if (value === "voxtype-bin")
           return "omarchy-launch-floating-terminal-with-presentation omarchy-install-dictation-voxtype"
+        if (value === "sunshine")
+          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-sunshine"
         return "omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
       }
     },
