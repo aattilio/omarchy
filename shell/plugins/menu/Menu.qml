@@ -150,8 +150,8 @@ Item {
   property int dividerHeight: Style.space(17)
   property bool searchDivider: false
   property int layoutSerial: 0
-  readonly property var menuWidths: ({ "trigger.capture.screenrecord": 520, "appearance.font": 520, "update.kernel": 520, "setup.security.ssh": 360, "system.snapshots": 520 })
-  property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 340)), panel.width - Style.gapsOut * 2)
+  readonly property var menuWidths: ({ "trigger.capture.screenrecord": 600, "appearance.font": 600, "update.kernel": 600, "setup.security.ssh": 560, "system.snapshots": 600 })
+  property int cardWidth: Math.min(Style.space(root.dmenuActive ? root.dmenuWidth : (root.menuWidths[root.activeMenu] || 560)), panel.width - Style.gapsOut * 2)
   property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
   property int cardHeight: root.dmenuActive
     ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
@@ -412,8 +412,33 @@ Item {
           return "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic"
         return "omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
       }
-    }
+    },
+    "install-ai-desktop": installCatalogProvider("ai-desktop", ""),
+    "install-ai-cli": installCatalogProvider("ai-cli", ""),
+    "install-browser": installCatalogProvider("browser", ""),
+    "install-service": installCatalogProvider("service", ""),
+    "install-editor": installCatalogProvider("editor", ""),
+    "install-terminal": installCatalogProvider("terminal", ""),
+    "install-cli": installCatalogProvider("cli", ""),
+    "install-gaming": installCatalogProvider("gaming", ""),
+    "install-style": installCatalogProvider("style", ""),
+    "install-development": installCatalogProvider("development", "󰵮"),
+    "install-development-javascript": installCatalogProvider("development-javascript", ""),
+    "install-development-php": installCatalogProvider("development-php", ""),
+    "install-development-elixir": installCatalogProvider("development-elixir", ""),
+    "install-style-font": installCatalogProvider("style-font", "")
   })
+
+  function installCatalogProvider(catalog, icon) {
+    return {
+      script: "omarchy-install-catalog --list " + catalog,
+      icon: icon,
+      volatile: true,
+      actionFor: function(value) {
+        return "omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
+      }
+    }
+  }
 
   function slugify(value) {
     return MenuModel.slugify(value)
@@ -500,6 +525,8 @@ Item {
       var value = parts[1] || parts[0] || ""
       var current = parts[2] || ""
       var disabled = parts[4] === "true" ? "true" : ""
+      var rowIcon = parts[5] || spec.icon || ""
+      var rowIconFont = parts[6] || ""
       if (!label) continue
       // Distinct values can slugify alike — Fira Code and Fira-Code both give
       // fira-code — and a repeated id is dropped, which would silently lose a
@@ -512,11 +539,12 @@ Item {
         id: rowId,
         parent: menuId,
         kind: "action",
-        icon: (value === current) ? "✓" : (spec.icon || ""),
+        icon: (value === current) ? "✓" : rowIcon,
+        iconFont: rowIconFont,
         label: label,
         title: "",
         target: "",
-        description: titleParts[1],
+        description: parts[7] || titleParts[1],
         snapshotTitle: providerKey === "snapshots" ? rawLabel : "",
         action: spec.actionFor(value),
         provider: "",

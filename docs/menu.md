@@ -122,6 +122,8 @@ can point a submenu at an existing provider but cannot declare a new one:
 
 - `apps` is QML-native: rows come from the shared AppLibrary (desktop entries), carrying image icons, launch feedback, and uninstall support like the launcher. App rows are searchable by their desktop Keywords but never routable, so an installed app cannot capture a menu route.
 - `install-apps` is a volatile package catalog backed by the individual app package list in `default/omarchy/app-catalog`. It calls `omarchy-install-app --list`, then routes every row through `omarchy-install-app`; the catalog names one package per line, so every app is installed on its own. The provider accepts a fifth tab-delimited field of `true` to mark an installed package disabled and checked.
+- The `install-*` category providers are volatile catalogs backed by JSON files under `default/omarchy/install-catalogs/`. `omarchy-install-catalog --list <category>` reevaluates each entry's `when` and `disabled` conditions whenever the submenu opens, so availability and installed state stay current. Selecting a row runs its catalog action through `omarchy-install-catalog --run <category> <entry>`.
+- Install catalog rows use eight tab-delimited fields: `label`, `id`, `current`, `search term`, `disabled`, `icon`, `iconFont`, and `description`. A disabled row remains visible and checked; row-specific glyphs, descriptions, and search terms are preserved.
 - `fonts`, `power-profiles`, `kernels`, and `languages` are bash one-liners in the `providers` map in
   `Menu.qml`. The contract is one tab-delimited line per row:
   `label\tvalue\tcurrent`, with an optional fourth field that becomes a search-only
