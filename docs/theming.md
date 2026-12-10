@@ -399,11 +399,11 @@ Qt Widgets use the qt6ct platform theme (`QT_QPA_PLATFORMTHEME=qt6ct` in `defaul
 
 Switching themes regenerates the Qt palette. Qt6ct reads it when a Qt app starts, so running Qt Widgets apps pick up the new palette on their next launch. Qt Quick apps with their own palette continue to follow their own theme handling.
 
-The icon theme lives in the config rather than the theme, so `omarchy-theme-set-qt` writes `Adwaita`, the icons every theme uses as GTK does, into `[Appearance] icon_theme` on each switch, leaving the rest of the file alone. Native file dialogs use the XDG desktop portal, and `config/xdg-desktop-portal/hyprland-portals.conf` sends the file chooser to Files (`folio chooser`), falling back to the GTK one where Files doesn't provide it, so Qt and GTK apps alike get Files' Open and Save dialogs.
+The icon theme lives in the config rather than the theme, so `omarchy-theme-set-qt` writes `Omarchy`, the icon theme GTK uses too, into `[Appearance] icon_theme` on each switch, leaving the rest of the file alone. Native file dialogs use the XDG desktop portal, and `config/xdg-desktop-portal/hyprland-portals.conf` sends the file chooser to Files (`folio chooser`), falling back to the GTK one where Files doesn't provide it, so Qt and GTK apps alike get Files' Open and Save dialogs.
 
 ## App icons
 
-The launcher and dock show an **icon set**: a directory of app icons, picked on its own with `omarchy icons set <name>` or _Appearance > Icons_, which opens the picker the theme switcher uses over one large preview per set (`omarchy-icons-switcher`). A set and a theme are separate choices. The set says what each icon looks like, the theme says which colors it is drawn in, and a theme ships no icons of its own.
+GTK and Qt apps use the Omarchy icon theme: selected Omarchy app icons from hicolor come first, with Papirus supplying file types and icons the set does not include. Papirus is installed on every platform. The launcher and dock show an **icon set**: The launcher and dock show an **icon set**: a directory of app icons, picked on its own with `omarchy icons set <name>` or _Appearance > Icons_, which opens the picker the theme switcher uses over one large preview per set (`omarchy-icons-switcher`). A set and a theme are separate choices. The set says what each icon looks like, the theme says which colors it is drawn in, and a theme ships no icons of its own.
 
 Each file in a set is named after the `Icon=` of the desktop entry it is for, so a set may draw any app:
 
