@@ -12,10 +12,6 @@ if ! git -C "$OMARCHY_PATH" rev-parse --is-inside-work-tree >/dev/null 2>&1; the
 fi
 
 upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-if [[ -z $upstream ]]; then
-  echo -e "\e[33m\n$(omarchy-i18n update.devCheckoutSkipped)\e[0m"
-  exit 0
-fi
 
 echo -e "\e[32m\n$(omarchy-i18n update.devCheckout)\e[0m"
 if git -C "$OMARCHY_PATH" remote get-url upstream >/dev/null 2>&1; then
@@ -42,6 +38,11 @@ if git -C "$OMARCHY_PATH" remote get-url upstream >/dev/null 2>&1; then
   echo "Merging $upstream_ref into the local Omarchy branch (local changes win conflicts)."
   git -C "$OMARCHY_PATH" merge --no-edit -X ours "$upstream_ref"
 else
+  if [[ -z $upstream ]]; then
+    echo -e "\e[33m\n$(omarchy-i18n update.devCheckoutSkipped)\e[0m"
+    exit 0
+  fi
+
   # Installed upstream checkouts have no fork remote: keep their fast-forward
   # update path. A filtered fetch makes a full clone blobless once; git saves
   # the filter, so pulls then only fetch the file contents the new checkout needs.
