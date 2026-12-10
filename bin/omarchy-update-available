@@ -7,15 +7,34 @@ set -euo pipefail
 updates=()
 
 if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
-  upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-  if [[ -n $upstream ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet 2>/dev/null || true
+  dev_ref=""
+  if git -C "$OMARCHY_PATH" remote get-url upstream >/dev/null 2>&1; then
+    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet upstream 2>/dev/null || true
+    dev_ref=$(git -C "$OMARCHY_PATH" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
+    if [[ -z $dev_ref ]]; then
+      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" remote set-head --auto upstream >/dev/null 2>&1 || true
+      dev_ref=$(git -C "$OMARCHY_PATH" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
+    fi
+    if [[ -z $dev_ref ]]; then
+      tracking_ref=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+      if [[ ${tracking_ref%%/*} == "upstream" ]]; then
+        dev_ref=$tracking_ref
+      fi
+    fi
+  else
+    dev_ref=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+    if [[ -n $dev_ref ]]; then
+      remote=$(git -C "$OMARCHY_PATH" for-each-ref --format='%(upstream:remotename)' "$(git -C "$OMARCHY_PATH" symbolic-ref -q HEAD)")
+      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet "$remote" 2>/dev/null || true
+    fi
+  fi
 
-    behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
+  if [[ -n $dev_ref ]]; then
+    behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$dev_ref" 2>/dev/null || echo 0)
     if (( behind > 0 )); then
       commit_label=commits
       (( behind == 1 )) && commit_label=commit
-      updates+=("omarchy-dev-checkout $behind new $commit_label on $upstream")
+      updates+=("omarchy-dev-checkout $behind new $commit_label on $dev_ref")
     fi
   fi
 fi
