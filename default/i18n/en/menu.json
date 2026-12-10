@@ -634,6 +634,9 @@
   "setup.security.ssh-agent": {
     "label": "SSH Agent"
   },
+  "setup.security.ssh-agent": {
+    "label": "SSH Agent"
+  },
   "setup.git": {
     "label": "Git"
   },
