@@ -23,7 +23,7 @@ catalog="$OMARCHY_PATH/default/omarchy/install-catalogs/$category.json"
 case "$mode" in
   --list)
     (( $# == 2 )) || usage
-    while IFS=$'\t' read -r id label icon icon_font when disabled search_terms description; do
+    while IFS=$'\x1f' read -r id label icon icon_font when disabled search_terms description; do
       [[ -n $id ]] || continue
       if [[ -n $when ]] && ! bash -c "$when"; then
         continue
@@ -38,7 +38,7 @@ case "$mode" in
 
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
         "$label" "$id" "$current" "$search_terms" "$is_disabled" "$icon" "$icon_font" "$description"
-    done < <(jq -r '.[] | select(.action != null and .action != "") | [.id, .label, .icon, .iconFont, .when, .disabled, (.searchTerms | join(" ")), (.description // "")] | @tsv' "$catalog")
+    done < <(jq -r '.[] | select(.action != null and .action != "") | [.id, .label, .icon, .iconFont, .when, .disabled, (.searchTerms | join(" ")), (.description // "")] | join("\u001f")' "$catalog")
     ;;
   --run)
     (( $# == 3 )) || usage
