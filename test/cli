@@ -737,14 +737,14 @@ PKILL_LOG="$PI_TMPDIR/pkill-idle.log" PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI
 pass "hunk sync skips signaling without running hunk"
 rm -f "$FAKE_BIN/pgrep" "$FAKE_BIN/pkill" "$FAKE_BIN/sleep"
 
-# Every theme gets Adwaita icons and GTK settings, regardless of icons.theme.
+# Every theme gets Omarchy icons and GTK settings, regardless of icons.theme.
 printf 'Yaru-blue\n' >"$CURRENT_THEME/icons.theme"
 PATH="$FAKE_BIN:$ROOT/bin:$PATH" HOME="$PI_TMPDIR" "$ROOT/bin/omarchy-theme-set-gtk"
 rm "$CURRENT_THEME/icons.theme"
 grep -qx 'gtk-application-prefer-dark-theme=false' "$PI_TMPDIR/.config/gtk-3.0/settings.ini" || fail "GTK sync reads mode from colors.toml"
 pass "GTK sync reads mode from colors.toml"
-grep -qx 'gtk-icon-theme-name=Adwaita' "$PI_TMPDIR/.config/gtk-3.0/settings.ini" || fail "GTK sync gives every theme the Adwaita icons"
-pass "GTK sync gives every theme the Adwaita icons"
+grep -qx 'gtk-icon-theme-name=Omarchy' "$PI_TMPDIR/.config/gtk-3.0/settings.ini" || fail "GTK sync gives every theme the Omarchy icons"
+pass "GTK sync gives every theme the Omarchy icons"
 
 qt_home="$PI_TMPDIR/qt-home"
 mkdir -p "$qt_home/.local/state/omarchy/current/theme" "$qt_home/dotfiles" "$qt_home/.config/qt6ct"
@@ -752,8 +752,8 @@ printf '[Appearance]\nicon_theme=Yaru-blue\n' >"$qt_home/dotfiles/qt6ct.conf"
 ln -s "$qt_home/dotfiles/qt6ct.conf" "$qt_home/.config/qt6ct/qt6ct.conf"
 HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-theme-set-qt"
 [[ -L $qt_home/.config/qt6ct/qt6ct.conf ]] || fail "qt sync writes through a symlinked config"
-grep -qx 'icon_theme=Adwaita' "$qt_home/dotfiles/qt6ct.conf" || fail "qt sync gives Qt the Adwaita icons"
-pass "qt sync changes only the icon theme in the user's config, to Adwaita"
+grep -qx 'icon_theme=Omarchy' "$qt_home/dotfiles/qt6ct.conf" || fail "qt sync gives Qt the Omarchy icons"
+pass "qt sync changes only the icon theme in the user's config, to Omarchy"
 
 cat >"$FAKE_BIN/omarchy-cmd-present" <<'EOF'
 #!/bin/bash

@@ -15,8 +15,8 @@ if [[ ! -e $CONFIG && ! -L $CONFIG ]]; then
 fi
 [[ -f $CONFIG ]] || exit 0
 
-# GTK and Qt apps use the same icon theme: Adwaita, for every Omarchy theme.
-icon_theme="Adwaita"
+# GTK and Qt apps use the same icon theme, Omarchy, for every theme.
+icon_theme="Omarchy"
 
 config=$(realpath "$CONFIG")
 tmp=$(mktemp --tmpdir="$(dirname "$config")" .qt6ct.conf.XXXXXX)
