@@ -87,8 +87,6 @@ run_first_run_step "hide GTK window buttons" \
   bash "$OMARCHY_PATH/install/user/first-run/gtk-window-buttons.sh"
 run_first_run_step "set GTK theme" \
   omarchy-theme-set-gtk
-run_first_run_step "set GTK theme" \
-  omarchy-theme-set-gtk
 run_first_run_step "apply speaker tuning" \
   bash "$OMARCHY_PATH/install/user/first-run/audio-tuning.sh"
 run_first_run_step "apply camera tuning" \

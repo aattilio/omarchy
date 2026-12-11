@@ -553,7 +553,7 @@ if [[ -f $COLORS_FILE ]]; then
   rm "$value_table" "$mix_table"
 fi
 
-if [[ $ICONS_ONLY != "true" ]]; then
+if [[ $ICONS_ONLY != "true" && $QT6CT_ONLY != "true" ]]; then
   if ! apply_shell_section_overrides; then
     echo "omarchy-theme-set-templates: failed to apply shell color overrides." >&2
     exit 1

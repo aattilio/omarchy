@@ -2355,7 +2355,11 @@ apply_user_hardware_transition() {
     grep -qi "DX13260" /sys/class/dmi/id/product_family 2>/dev/null; then
     [[ -e $marker ]] && return 0
     log "Adjusting text scaling for Dell XPS 13 DX13260"
-    if ! run_as_user_omarchy omarchy-gtk-settings scale-font 0.95; then
+    if run_as_user_omarchy omarchy-gtk-settings scale-font 0.95; then
+      if ! run_as_user mkdir -p "$(dirname "$marker")" || ! run_as_user touch "$marker"; then
+        warn "Could not record the Dell XPS 13 DX13260 font adjustment; a retry may adjust it again."
+      fi
+    else
       warn "Could not adjust GTK text size for Dell XPS 13 DX13260; continuing."
     fi
   fi

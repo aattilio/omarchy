@@ -20,11 +20,9 @@ o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_b
 -- Omarchy's PDF reader and disk utility. Floating workspaces give them no
 -- titlebar. Web apps keep theirs, having no tab strip to drag the window by.
 --
--- Their maximize button stays off (GNOME's default button layout), and their
--- maximize requests stay suppressed (windows.lua scopes that rule to them):
--- Hyprland reports every app as maximized and treats each maximize request as a
--- toggle, so Chrome's request to return to "maximized" after fullscreen would
--- maximize a normal window.
+-- Their maximize requests stay suppressed: Hyprland reports every app as
+-- maximized and takes any maximize request as a toggle, so a browser's request
+-- to return to "maximized" after leaving fullscreen would maximize a normal window.
 o.self_framed_apps = "(" .. o.chromium_browsers .. "|omadoc|omadisk)"
 
 local function file_exists(path)
