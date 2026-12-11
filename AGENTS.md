@@ -97,9 +97,11 @@ The experience should be the same on every platform. When a package or feature i
 
 # Privileged Commands
 
-- Follow the "Privilege Escalation" section of `default/agents/skills/omarchy/SKILL.md`. It draws the
-  `sudo`/`pkexec` line by whether the caller has a terminal to enter a password in, and the repo's
-  own scripts follow it.
+- On the private `mine` checkout, always use `pkexec` to request authorization for privileged
+  operations, even when a terminal is available. Never ask for a password in chat. Give each
+  `pkexec` invocation a short reason through `omarchy-shell -q omarchy.polkit expect`; when a
+  repository command invokes `sudo` internally, route that elevation through a `pkexec`-backed
+  adapter that preserves the user's build paths and ownership.
 
 # Git
 
