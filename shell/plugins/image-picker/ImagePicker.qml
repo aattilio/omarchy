@@ -53,6 +53,7 @@ Item {
   property var stockThemeNames: []
   property bool stockThemesKnown: false
   property bool deleteRequestPending: false
+  property string deleteRequestTheme: ""
   property bool awaitingDeleteRefresh: false
   property string pendingDeleteTheme: ""
   property string deleteSelectionPath: ""
@@ -80,7 +81,7 @@ Item {
 
   onOpenedChanged: {
     disarmPointer()
-    if (!opened) { layoutSettled = false; renderedFrames = 0; deleteConfirmOpen = false; pendingDeleteTheme = ""; deleteSelectionPath = ""; awaitingDeleteRefresh = false }
+    if (!opened) { layoutSettled = false; renderedFrames = 0; deleteConfirmOpen = false; pendingDeleteTheme = ""; deleteSelectionPath = ""; awaitingDeleteRefresh = false; root.cancelPendingDeleteRequest() }
   }
   onDeleteConfirmOpenChanged: disarmPointer()
 
@@ -181,6 +182,8 @@ Item {
     else if (index >= imageArray.length) index = imageArray.length - 1
     if (!itemMatches(index)) return
     if (index === selectedIndex && immediate !== true) return
+
+    if (deleteRequestPending) root.cancelPendingDeleteRequest()
 
     selectedIndex = index
   }
@@ -284,6 +287,7 @@ Item {
   function cancel() {
     themeOpenPending = false
     backgroundOpenPending = false
+    cancelPendingDeleteRequest()
 
     if (requestActive)
       finishDoneFile(doneFile)
@@ -298,6 +302,7 @@ Item {
     requestSerial += 1
     themeOpenPending = false
     backgroundOpenPending = false
+    cancelPendingDeleteRequest()
 
     if (requestActive)
       finishDoneFile(doneFile)
@@ -335,6 +340,7 @@ Item {
     deleteConfirmOpen = false
     pendingDeleteTheme = ""
     deleteRequestPending = false
+    deleteRequestTheme = ""
     deleteSelectionPath = ""
     awaitingDeleteRefresh = false
     if (requestActive && doneFile && doneFile !== nextDoneFile)
@@ -542,9 +548,10 @@ Item {
     if (!themeMode || deleteThemeProc.running || awaitingDeleteRefresh) return
     if (!extraThemesKnown || !stockThemesKnown) {
       deleteRequestPending = true
+      deleteRequestTheme = selectedThemeName()
       return
     }
-    deleteRequestPending = false
+    cancelPendingDeleteRequest()
     if (!canDeleteSelectedTheme()) return
     pendingDeleteTheme = selectedThemeName()
     deleteConfirm.selectedIndex = 1
@@ -557,9 +564,17 @@ Item {
     deleteRequestPending = false
   }
 
+  function cancelPendingDeleteRequest() {
+    deleteRequestPending = false
+    deleteRequestTheme = ""
+  }
+
   function tryPendingDeleteRequest() {
-    if (deleteRequestPending && extraThemesKnown && stockThemesKnown)
-      requestDeleteSelectedTheme()
+    if (!deleteRequestPending || !extraThemesKnown || !stockThemesKnown) return
+    var requestedTheme = deleteRequestTheme
+    cancelPendingDeleteRequest()
+    if (!opened || !themeMode || requestedTheme !== selectedThemeName()) return
+    requestDeleteSelectedTheme()
   }
 
   // Removal itself is omarchy-theme-remove's job (including its guards and
