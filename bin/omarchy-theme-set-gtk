@@ -29,5 +29,6 @@ omarchy-gtk-settings gtk-4.0 \
   "gtk-interface-color-scheme=$color_scheme"
 
 if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+  gsettings set org.gnome.desktop.interface icon-theme "Omarchy"
   gsettings set org.gnome.desktop.interface cursor-theme "capitaine-cursors"
 fi
