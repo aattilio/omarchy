@@ -209,7 +209,6 @@ assertEqual(
 
 // Reopening the root menu must make every volatile install catalog eligible
 // for the next search, while opening one category refreshes only that catalog.
-const menuQml = fs.readFileSync(path.join(root, 'shell/plugins/menu/Menu.qml'), 'utf8')
 const invalidateProviderFn = menuQml.match(/function invalidateVolatileProvider\(id\) \{[\s\S]*?\n  \}/)[0]
 const invalidateProvidersFn = menuQml.match(/function invalidateVolatileProviders\(\) \{[\s\S]*?\n  \}/)[0]
 const openExistingMenuFn = menuQml.match(/function openExistingMenu\(initialMenu\) \{[\s\S]*?\n  \}/)[0]
