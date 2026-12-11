@@ -1,0 +1,48 @@
+name: Mine release ISO
+
+# GitHub starts scheduled workflows only from the repository's default branch.
+# This private-branch copy is ready for manual dispatch; the daily schedule
+# becomes active only if this workflow is installed on the default branch.
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mine-release-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'kairosci/omarchy'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: mine
+          path: src/omarchy
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-iso
+          ref: quattro
+          path: src/omarchy-iso
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-pkgs
+          path: src/omarchy-pkgs
+          persist-credentials: false
+      - name: Build mine ISO
+        working-directory: src/omarchy-iso
+        run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mine-release-iso-${{ github.run_number }}
+          path: src/omarchy-iso/release/*.iso
+          if-no-files-found: error
+          retention-days: 7
