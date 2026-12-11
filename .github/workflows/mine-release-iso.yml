@@ -1,0 +1,69 @@
+name: Mine release ISO
+
+# This workflow is copied to the fork's default branch from a separate feature
+# branch so GitHub can run its daily schedule while building the mine ref.
+on:
+  schedule:
+    - cron: "0 0 * * *"
+      timezone: "Europe/Rome"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mine-release-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'aattilio/omarchy'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: mine
+          path: src/omarchy
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-iso
+          ref: quattro
+          path: src/omarchy-iso
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-pkgs
+          path: src/omarchy-pkgs
+          persist-credentials: false
+      - name: Apply mine packaging compatibility
+        run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
+      - name: Build mine ISO
+        working-directory: src/omarchy-iso
+        run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs --rehearsal
+      - name: Test installed mine desktop in QEMU
+        working-directory: src/omarchy-iso
+        env:
+          CONTAINER_IMAGE: docker.io/archlinux/archlinux@sha256:a1cd6a460b8c8d2c9e9482d7853b7acab4888f448a7914fdc676ce037ff0a5dc
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE/src/omarchy-iso:/omarchy-iso" \
+            -v "$GITHUB_WORKSPACE/src/omarchy:/omarchy-source:ro" \
+            -w /omarchy-iso \
+            "$CONTAINER_IMAGE" bash -euc '
+              pacman -Sy --noconfirm qemu-full edk2-ovmf socat imagemagick tesseract tesseract-data-eng openssh jq
+              export OMARCHY_PATH=/omarchy-source
+              export PATH="$OMARCHY_PATH/bin:$PATH"
+              iso=$(find release -maxdepth 1 -name "*-rehearsal.iso" -print -quit)
+              [[ -n $iso ]]
+              ./bin/omarchy-iso-test "$iso" --sync-all "$OMARCHY_PATH" --no-preview
+            '
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mine-release-iso-${{ github.run_number }}
+          path: |
+            src/omarchy-iso/release/*.iso
+            src/omarchy-iso/test-runs/**
+          if-no-files-found: error
+          retention-days: 7
