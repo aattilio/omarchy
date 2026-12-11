@@ -35,12 +35,12 @@ disable_gcr() {
   # The manager can outlive a logout and uwsm restores its initial environment
   # during cleanup. Explicitly drop the saved socket value during the next
   # session preparation, before Hyprland or its apps inherit it.
-  mkdir -p "$(dirname "$session_env_file")"
+  mkdir -p "$(dirname "$SESSION_ENV_FILE")"
   printf '%s\n' \
     '# Keep a stale gcr socket restored by uwsm out of the next session.' \
     'if [ "${SSH_AUTH_SOCK:-}" = "$XDG_RUNTIME_DIR/gcr/ssh" ] && ! systemctl --user -q is-active gcr-ssh-agent.socket; then' \
     '  unset SSH_AUTH_SOCK' \
-    'fi' >"$session_env_file"
+    'fi' >"$SESSION_ENV_FILE"
 
   # The socket exported SSH_AUTH_SOCK to the user manager, which outlives the agent.
   if systemctl --user show-environment | grep -Fqx "SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/gcr/ssh"; then
@@ -126,6 +126,10 @@ auto_setup() {
   local state unit
 
   [[ -e $TPM_DEVICE ]] || return 0
+  if systemctl --user -q is-enabled omarchy-ssh-agent.service ||
+    [[ -f $config_home/environment.d/90-omarchy-ssh-agent.conf ]]; then
+    return 0
+  fi
   ! gcr_enabled || return 0
 
   state=$(systemctl --user is-enabled ssh-tpm-agent.socket 2>/dev/null || true)
