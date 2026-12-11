@@ -37,10 +37,45 @@ jobs:
           repository: omacom/omarchy-pkgs
           path: src/omarchy-pkgs
           persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omadoc-package
+          path: src/mine-pkg-overlays/omadoc
+          sparse-checkout: pkgbuilds/omadoc
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omadisk-package
+          path: src/mine-pkg-overlays/omadisk
+          sparse-checkout: pkgbuilds/omadisk
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omasecrets-package
+          path: src/mine-pkg-overlays/omasecrets
+          sparse-checkout: pkgbuilds/omasecrets
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omarchy-ssh-askpass-package
+          path: src/mine-pkg-overlays/omarchy-ssh-askpass
+          sparse-checkout: pkgbuilds/omarchy-ssh-askpass
+          persist-credentials: false
+      - name: Stage mine-only package recipes
+        run: |
+          for package in omadoc omadisk omasecrets omarchy-ssh-askpass; do
+            cp -a "src/mine-pkg-overlays/$package/pkgbuilds/$package" src/omarchy-pkgs/pkgbuilds/
+          done
       - name: Apply mine packaging compatibility
         run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
       - name: Build mine ISO
         working-directory: src/omarchy-iso
+        env:
+          OMARCHY_LOCAL_PACKAGES: omarchy-settings omarchy omarchy-nvim omarchy-boot-systemd omadoc omadisk omasecrets omarchy-ssh-askpass
         run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs --rehearsal
       - name: Test installed mine desktop in QEMU
         working-directory: src/omarchy-iso
