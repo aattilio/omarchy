@@ -19,6 +19,30 @@ function parseThemeNames(text) {
 }
 
 // Bundled entries are hidden, including those with a custom overlay.
+// omarchy-icons-switcher emits preview rows and the user's active preview;
+// both point into its private cache so the picker can reuse its image loader.
+function parseIconRows(text) {
+  var rows = []
+  var selectedImage = ""
+  var lines = String(text || "").split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i]
+    if (line.indexOf("@selected\t") === 0) selectedImage = line.substring(10)
+    else if (line.indexOf("\t") !== -1) rows.push(line)
+  }
+  return { rows: rows.join("\n"), selectedImage: selectedImage }
+}
+
+function hasRemovableIcon(name, rows) {
+  var wanted = String(name || "")
+  if (!wanted) return false
+  var images = loadRows(rows)
+  for (var i = 0; i < images.length; i++) {
+    if (nameForPath(images[i].filePath) === wanted) return true
+  }
+  return false
+}
+
 function canDeleteTheme(name, extraNames, stockNames) {
   return !!name && ((Array.isArray(extraNames) && extraNames.includes(name)) ||
     (Array.isArray(stockNames) && stockNames.includes(name)))
@@ -198,6 +222,8 @@ if (typeof module !== "undefined") {
     nameForPath: nameForPath,
     labelForPath: labelForPath,
     parseThemeNames: parseThemeNames,
+    parseIconRows: parseIconRows,
+    hasRemovableIcon: hasRemovableIcon,
     canDeleteTheme: canDeleteTheme,
     replacementSelectionPath: replacementSelectionPath,
     loadRows: loadRows,
