@@ -93,8 +93,6 @@ _Catppuccin Latte_
  ![white](../themes/white/preview.png)
 _White_
 
- ![last-horizon](../themes/last-horizon/preview.png)
-_Last Horizon_
 
  ![lupine](../themes/lupine/preview.png)
 _Lupine_
