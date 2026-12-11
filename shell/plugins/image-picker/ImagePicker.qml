@@ -315,6 +315,7 @@ Item {
     themeOpenPending = false
     backgroundOpenPending = false
     deleteRequestTheme = ""
+    iconOpenPending = false
 
     if (requestActive)
       finishDoneFile(doneFile)
@@ -330,6 +331,7 @@ Item {
     themeOpenPending = false
     backgroundOpenPending = false
     deleteRequestTheme = ""
+    iconOpenPending = false
 
     if (requestActive)
       finishDoneFile(doneFile)
