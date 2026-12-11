@@ -537,6 +537,16 @@ Item {
     if (!stockThemesProc.running) stockThemesProc.running = true
   }
 
+  function extraThemesCommand(path) {
+    return [
+      "bash", "-c",
+      "if [[ -d $1 ]]; then\n" +
+        "  exec find \"$1\" -mindepth 1 -maxdepth 1 -type d '!' -xtype l -printf '%f\\n'\n" +
+        "fi",
+      "omarchy-theme-list-extra", path
+    ]
+  }
+
   function selectedThemeName() {
     return nameForPath(currentPath())
   }
@@ -708,7 +718,7 @@ Item {
   Process {
     id: extraThemesProc
     property bool queued: false
-    command: ["find", root.userThemesPath, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "!", "-xtype", "l", "-printf", "%f\n"]
+    command: root.extraThemesCommand(root.userThemesPath)
     stdout: StdioCollector { id: extraThemesOutput }
     onExited: function(exitCode) {
       if (queued) {
