@@ -1,11 +1,11 @@
 name: Mine release ISO
 
-# GitHub starts scheduled workflows only from the repository's default branch.
-# This private-branch copy is ready for manual dispatch; the daily schedule
-# becomes active only if this workflow is installed on the default branch.
+# This workflow is copied to the fork's default branch from a separate feature
+# branch so GitHub can run its daily schedule while building the mine ref.
 on:
   schedule:
     - cron: "0 0 * * *"
+      timezone: "Europe/Rome"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'kairosci/omarchy'
+    if: github.repository == 'aattilio/omarchy'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
