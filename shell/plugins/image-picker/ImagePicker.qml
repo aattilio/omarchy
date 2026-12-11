@@ -49,6 +49,7 @@ Item {
   property string currentBackgroundPath: ""
   property string initialBackgroundSelection: ""
   property var extraThemeNames: []
+  property bool extraThemesKnown: false
   property var stockThemeNames: []
   property bool stockThemesKnown: false
   property bool deleteRequestPending: false
@@ -539,7 +540,7 @@ Item {
 
   function requestDeleteSelectedTheme() {
     if (!themeMode || deleteThemeProc.running || awaitingDeleteRefresh) return
-    if (!stockThemesKnown) {
+    if (!extraThemesKnown || !stockThemesKnown) {
       deleteRequestPending = true
       return
     }
@@ -554,6 +555,11 @@ Item {
     deleteConfirmOpen = false
     pendingDeleteTheme = ""
     deleteRequestPending = false
+  }
+
+  function tryPendingDeleteRequest() {
+    if (deleteRequestPending && extraThemesKnown && stockThemesKnown)
+      requestDeleteSelectedTheme()
   }
 
   // Removal itself is omarchy-theme-remove's job (including its guards and
@@ -683,7 +689,11 @@ Item {
     property bool queued: false
     command: ["find", root.userThemesPath, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "!", "-xtype", "l", "-printf", "%f\n"]
     stdout: StdioCollector {
-      onStreamFinished: root.extraThemeNames = ImagePickerModel.parseThemeNames(String(text || ""))
+      onStreamFinished: {
+        root.extraThemeNames = ImagePickerModel.parseThemeNames(String(text || ""))
+        root.extraThemesKnown = true
+        root.tryPendingDeleteRequest()
+      }
     }
     onExited: {
       if (queued) {
@@ -704,7 +714,7 @@ Item {
     onExited: function(exitCode) {
       if (exitCode === 0) {
         root.stockThemesKnown = true
-        if (root.deleteRequestPending) root.requestDeleteSelectedTheme()
+        root.tryPendingDeleteRequest()
       }
     }
   }
