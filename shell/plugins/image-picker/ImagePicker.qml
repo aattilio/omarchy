@@ -569,6 +569,11 @@ Item {
     deleteRequestTheme = ""
   }
 
+  function cancelPendingDeleteRequest() {
+    deleteRequestPending = false
+    deleteRequestTheme = ""
+  }
+
   function tryPendingDeleteRequest() {
     if (!deleteRequestPending || !extraThemesKnown || !stockThemesKnown) return
     var requestedTheme = deleteRequestTheme
