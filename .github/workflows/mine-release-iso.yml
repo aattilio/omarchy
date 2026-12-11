@@ -41,7 +41,7 @@ jobs:
         run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
       - name: Build mine ISO
         working-directory: src/omarchy-iso
-        run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs
+        run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs --rehearsal
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: mine-release-iso-${{ github.run_number }}
