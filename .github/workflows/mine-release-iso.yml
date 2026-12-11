@@ -81,10 +81,50 @@ jobs:
           done
       - name: Apply mine packaging compatibility
         run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
+      - name: Enable mine package overlays in the ISO builder
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+
+          builder = Path("src/omarchy-iso/builder/build-iso.sh")
+          source = builder.read_text()
+          old = '    *) echo "ERROR: OMARCHY_LOCAL_PACKAGES names $local_package_name, which this build does not install" >&2; exit 1 ;;'
+          new = '''    *)
+              [[ -d /omarchy-pkgs/pkgbuilds/$local_package_name ]] || {
+                echo "ERROR: local package recipe not found: $local_package_name" >&2
+                exit 1
+              }
+              ;;'''
+          if old in source:
+              builder.write_text(source.replace(old, new, 1))
+          elif new not in source:
+              raise SystemExit("ISO builder package validation changed; update the mine overlay")
+
+          builder = Path("src/omarchy-iso/builder/build-omarchy-packages.sh")
+          source = builder.read_text()
+          marker = '''  cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"
+  chown -R builder:builder "$pkg_work"
+'''
+          addition = marker + '''
+  mapfile -t package_build_dependencies < <(
+    su builder -c "cd '$pkg_work' && makepkg --printsrcinfo" |
+      sed -n -E '/^[[:space:]]*(depends|makedepends|checkdepends) = /s/^[[:space:]]*(depends|makedepends|checkdepends) = ([^<>=]+).*$/\\2/p' |
+      sort -u
+  )
+  if (( ${#package_build_dependencies[@]} > 0 )); then
+    pacman -S --needed --noconfirm "${package_build_dependencies[@]}"
+  fi
+'''
+          if addition not in source:
+              if marker not in source:
+                  raise SystemExit("ISO package builder changed; update the mine overlay")
+              builder.write_text(source.replace(marker, addition, 1))
       - name: Build mine ISO
         working-directory: src/omarchy-iso
         env:
-          OMARCHY_LOCAL_PACKAGES: omarchy-settings omarchy omarchy-nvim omarchy-boot-systemd omadoc omadisk omasecrets omarchy-ssh-askpass
+          OMARCHY_RUNTIME_PACKAGE: omarchy
+          OMARCHY_SETTINGS_PACKAGE: omarchy-settings
+          OMARCHY_LOCAL_PACKAGES: omarchy-settings omarchy omarchy-boot-systemd omadoc omadisk omasecrets omarchy-ssh-askpass
         run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs --rehearsal
       - name: Test installed mine desktop in QEMU
         working-directory: src/omarchy-iso
