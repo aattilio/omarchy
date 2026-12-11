@@ -197,3 +197,7 @@ omarchy-refresh-config hypr/hyprland.lua
 ```
 
 This copies `$OMARCHY_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland.lua`. The argument must be a plain relative path: an absolute path or any `..` segment is rejected before anything is copied. That check is lexical, so a symlink under `~/.config` is still followed and its target rewritten — which is what keeps symlink-managed dotfiles working.
+
+# Private `mine` Branch
+
+`mine` is a private, personal downstream branch. Never create a pull request from `mine`, never use `mine` as a pull request base, and never push commits from `mine` to any remote. Keep personal changes on `mine` only. Upstream changes flow from Omacom's default branch into `mine`; merge them with local changes winning conflicts, and do not send `mine` changes back upstream.
