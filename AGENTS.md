@@ -110,7 +110,7 @@ The experience should be the same on every platform. When a package or feature i
 
 ## Private `mine` checkout
 
-The `mine` branch is a local-only child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream with `-X ours` so conflicting local changes win. Never push `mine` to any remote, never create a pull request whose head is `mine` or contains private `mine` changes, and never send changes from this child checkout to its parent. Propose upstream work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `mine` only unless the user explicitly asks for a separate upstream proposal.
+The `mine` branch is a personal downstream child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream with `-X ours` so conflicting local changes win. The user has authorized pushing `mine` to the `aattilio/omarchy` fork for its dedicated ISO CI. Never create a pull request whose head is `mine` or contains private `mine` changes, and never send changes from this child checkout to its parent. Propose upstream work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `mine` only unless the user explicitly asks for a separate upstream proposal.
 
 In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
 
@@ -202,4 +202,4 @@ This copies `$OMARCHY_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland
 
 # Private `mine` Branch
 
-`mine` is a private, personal downstream branch. Never create a pull request from `mine`, never use `mine` as a pull request base, and never push commits from `mine` to any remote. Keep personal changes on `mine` only. Upstream changes flow from Omacom's default branch into `mine`; merge them with local changes winning conflicts, and do not send `mine` changes back upstream.
+`mine` is a personal downstream branch. Never create a pull request from `mine`, never use `mine` as a pull request base, and never push commits from `mine` to Omacom's remotes. The user authorizes updating only the `mine` branch on the `aattilio/omarchy` fork for its dedicated CI. Keep personal changes on `mine` only. Upstream changes flow from Omacom's default branch into `mine`; merge them with local changes winning conflicts, and do not send `mine` changes back upstream.
