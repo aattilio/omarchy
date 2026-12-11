@@ -37,6 +37,8 @@ jobs:
           repository: omacom/omarchy-pkgs
           path: src/omarchy-pkgs
           persist-credentials: false
+      - name: Apply mine packaging compatibility
+        run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
       - name: Build mine ISO
         working-directory: src/omarchy-iso
         run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs
