@@ -3,6 +3,11 @@ name: Mine release ISO
 # This workflow is copied to the fork's default branch from a separate feature
 # branch so GitHub can run its daily schedule while building the mine ref.
 on:
+  pull_request:
+    branches:
+      - quattro
+    paths:
+      - .github/workflows/mine-release-iso.yml
   schedule:
     - cron: "0 0 * * *"
       timezone: "Europe/Rome"
@@ -17,7 +22,11 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'aattilio/omarchy'
+    if: >-
+      github.repository == 'aattilio/omarchy' &&
+      (github.event_name != 'pull_request' ||
+       (github.event.pull_request.head.repo.full_name == 'aattilio/omarchy' &&
+        github.event.pull_request.head.ref == 'feature/mine-release-iso-ci'))
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:
