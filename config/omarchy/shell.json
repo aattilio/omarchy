@@ -74,20 +74,8 @@
       ]
     }
   },
-  "dock": {
-    "position": "bottom",
-    "background": "auto",
-    "border": "surface",
-    "pinned": [
-      "folio",
-      "omarchy-browser",
-      "omarchy-terminal",
-      "omarchy-agent",
-      "omacalc",
-      "omawrite",
-      "cliamp",
-      "Game Vibes"
-    ]
-  },
+  "disabledPlugins": [
+    "omarchy.dock"
+  ],
   "plugins": []
 }
