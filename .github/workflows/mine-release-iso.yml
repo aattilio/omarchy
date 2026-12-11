@@ -3,6 +3,11 @@ name: Mine release ISO
 # This workflow is copied to the fork's default branch from a separate feature
 # branch so GitHub can run its daily schedule while building the mine ref.
 on:
+  push:
+    branches:
+      - mine
+    paths:
+      - .github/workflows/mine-release-iso.yml
   pull_request:
     branches:
       - quattro
