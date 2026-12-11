@@ -1,0 +1,44 @@
+#!/bin/bash
+
+set -euo pipefail
+
+packages_path=${1:?Usage: mine-iso-patch-pkgs.sh <omarchy-pkgs-checkout>}
+
+python3 - "$packages_path" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+packages = Path(sys.argv[1])
+pattern = re.compile(
+    r'  install -Dm644 default/nautilus-python/extensions/localsend\.py \\\n'
+    r'    "\$pkgdir/etc/skel/\.local/share/nautilus-python/extensions/localsend\.py"\n'
+    r'  install -Dm644 default/nautilus-python/extensions/transcode\.py \\\n'
+    r'    "\$pkgdir/etc/skel/\.local/share/nautilus-python/extensions/transcode\.py"\n'
+)
+replacement = (
+    '  # mine removes the GNOME Nautilus extensions; retain them only when the\n'
+    '  # selected runtime checkout still ships the corresponding source files.\n'
+    '  for integration in localsend.py transcode.py; do\n'
+    '    source_path="default/nautilus-python/extensions/$integration"\n'
+    '    if [[ -f $source_path ]]; then\n'
+    '      install -Dm644 "$source_path" \\\n'
+    '        "$pkgdir/etc/skel/.local/share/nautilus-python/extensions/$integration"\n'
+    '    fi\n'
+    '  done\n'
+)
+
+for name in ("omarchy-settings", "omarchy-settings-dev"):
+    path = packages / "pkgbuilds" / name / "PKGBUILD"
+    if not path.is_file():
+        continue
+    contents = path.read_text()
+    contents, count = pattern.subn(replacement, contents)
+    if count == 0:
+        if "mine removes the GNOME Nautilus extensions" not in contents:
+            raise SystemExit(f"Could not find Nautilus extension installs in {path}")
+    else:
+        if count != 1:
+            raise SystemExit(f"Expected one Nautilus extension block in {path}; found {count}")
+        path.write_text(contents)
+PY
