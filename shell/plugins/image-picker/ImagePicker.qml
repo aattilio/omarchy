@@ -1159,6 +1159,7 @@ Item {
       opened: root.deleteConfirmOpen
       z: 10
       readonly property bool bundled: root.stockThemeNames.includes(root.pendingDeleteTheme)
+        && !root.extraThemeNames.includes(root.pendingDeleteTheme)
       message: (bundled ? Commons.I18n.t("imagePicker.hideTheme") : Commons.I18n.t("imagePicker.deleteTheme")).arg(root.pendingDeleteTheme ? root.labelForPath(root.pendingDeleteTheme) : "")
       confirmText: bundled ? Commons.I18n.t("imagePicker.hideButton") : Commons.I18n.t("common.delete")
       background: root.dimColor
