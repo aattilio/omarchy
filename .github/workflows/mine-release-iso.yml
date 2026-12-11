@@ -1,0 +1,161 @@
+name: Mine release ISO
+
+# This workflow is copied to the fork's default branch from a separate feature
+# branch so GitHub can run its daily schedule while building the mine ref.
+on:
+  push:
+    branches:
+      - mine
+    paths:
+      - .github/workflows/mine-release-iso.yml
+  pull_request:
+    branches:
+      - quattro
+    paths:
+      - .github/workflows/mine-release-iso.yml
+  schedule:
+    - cron: "0 0 * * *"
+      timezone: "Europe/Rome"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mine-release-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'aattilio/omarchy' &&
+      (github.event_name != 'pull_request' ||
+       (github.event.pull_request.head.repo.full_name == 'aattilio/omarchy' &&
+        github.event.pull_request.head.ref == 'feature/mine-release-iso-ci'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: mine
+          path: src/omarchy
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-iso
+          ref: quattro
+          path: src/omarchy-iso
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: omacom/omarchy-pkgs
+          path: src/omarchy-pkgs
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omadoc-package
+          path: src/mine-pkg-overlays/omadoc
+          sparse-checkout: pkgbuilds/omadoc
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omadisk-package
+          path: src/mine-pkg-overlays/omadisk
+          sparse-checkout: pkgbuilds/omadisk
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omasecrets-package
+          path: src/mine-pkg-overlays/omasecrets
+          sparse-checkout: pkgbuilds/omasecrets
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omarchy-ssh-askpass-package
+          path: src/mine-pkg-overlays/omarchy-ssh-askpass
+          sparse-checkout: pkgbuilds/omarchy-ssh-askpass
+          persist-credentials: false
+      - name: Stage mine-only package recipes
+        run: |
+          for package in omadoc omadisk omasecrets omarchy-ssh-askpass; do
+            cp -a "src/mine-pkg-overlays/$package/pkgbuilds/$package" src/omarchy-pkgs/pkgbuilds/
+          done
+      - name: Apply mine packaging compatibility
+        run: bash src/omarchy/.github/scripts/mine-iso-patch-pkgs.sh src/omarchy-pkgs
+      - name: Enable mine package overlays in the ISO builder
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+
+          builder = Path("src/omarchy-iso/builder/build-iso.sh")
+          source = builder.read_text()
+          old = '    *) echo "ERROR: OMARCHY_LOCAL_PACKAGES names $local_package_name, which this build does not install" >&2; exit 1 ;;'
+          new = "\n".join([
+              "    *)",
+              "      [[ -d /omarchy-pkgs/pkgbuilds/$local_package_name ]] || {",
+              '        echo "ERROR: local package recipe not found: $local_package_name" >&2',
+              "        exit 1",
+              "      }",
+              "      ;;",
+          ])
+          if old in source:
+              builder.write_text(source.replace(old, new, 1))
+          elif new not in source:
+              raise SystemExit("ISO builder package validation changed; update the mine overlay")
+
+          builder = Path("src/omarchy-iso/builder/build-omarchy-packages.sh")
+          source = builder.read_text()
+          marker = "\n".join([
+              '  cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"',
+              "  chown -R builder:builder \"$pkg_work\"",
+          ]) + "\n"
+          addition = marker + "\n".join([
+              "  mapfile -t package_build_dependencies < <(",
+              '    su builder -c "cd \'$pkg_work\' && makepkg --printsrcinfo" |',
+              "      sed -n -E '/^[[:space:]]*(depends|makedepends|checkdepends) = /s/^[[:space:]]*(depends|makedepends|checkdepends) = ([^<>=]+).*$/\\2/p' |",
+              "      sort -u",
+              "  )",
+              "  if (( ${#package_build_dependencies[@]} > 0 )); then",
+              '    pacman -S --needed --noconfirm "${package_build_dependencies[@]}"',
+              "  fi",
+          ]) + "\n"
+          if addition not in source:
+              if marker not in source:
+                  raise SystemExit("ISO package builder changed; update the mine overlay")
+              builder.write_text(source.replace(marker, addition, 1))
+      - name: Build mine ISO
+        working-directory: src/omarchy-iso
+        env:
+          OMARCHY_RUNTIME_PACKAGE: omarchy
+          OMARCHY_SETTINGS_PACKAGE: omarchy-settings
+          OMARCHY_LOCAL_PACKAGES: omarchy-settings omarchy omarchy-boot-systemd omadoc omadisk omasecrets omarchy-ssh-askpass
+        run: ./bin/omarchy-iso-make --no-cache --no-boot-offer --local-source ../omarchy ../omarchy-pkgs --rehearsal
+      - name: Test installed mine desktop in QEMU
+        working-directory: src/omarchy-iso
+        env:
+          CONTAINER_IMAGE: docker.io/archlinux/archlinux@sha256:a1cd6a460b8c8d2c9e9482d7853b7acab4888f448a7914fdc676ce037ff0a5dc
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE/src/omarchy-iso:/omarchy-iso" \
+            -v "$GITHUB_WORKSPACE/src/omarchy:/omarchy-source:ro" \
+            -w /omarchy-iso \
+            "$CONTAINER_IMAGE" bash -euc '
+              pacman -Sy --noconfirm qemu-full edk2-ovmf socat imagemagick tesseract tesseract-data-eng openssh jq
+              export OMARCHY_PATH=/omarchy-source
+              export PATH="$OMARCHY_PATH/bin:$PATH"
+              iso=$(find release -maxdepth 1 -name "*-rehearsal.iso" -print -quit)
+              [[ -n $iso ]]
+              ./bin/omarchy-iso-test "$iso" --sync-all "$OMARCHY_PATH" --no-preview
+            '
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mine-release-iso-${{ github.run_number }}
+          path: |
+            src/omarchy-iso/release/*.iso
+            src/omarchy-iso/test-runs/**
+          if-no-files-found: error
+          retention-days: 7
