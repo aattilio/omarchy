@@ -20,7 +20,7 @@ hl.config({
     -- Keep tearing off: async page flips fail with EINVAL on Intel i915 with
     -- fullscreen VRR, freezing fullscreen games until you switch workspaces.
     allow_tearing = false,
-    layout = "dwindle",
+    layout = "scrolling",
   },
 
   decoration = {

@@ -9,8 +9,8 @@ set -euo pipefail
 state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
 file="$state/workspace-layout-cycle"
 # Keep the long-standing shortcut order; the picker lists layouts in its own order.
-layouts=(dwindle scrolling floating)
-cycle=(dwindle floating scrolling)
+layouts=(scrolling)
+cycle=(scrolling)
 
 read_cycle() {
   local -a saved=()
@@ -58,7 +58,7 @@ case ${1-} in
 esac
 
 if [[ ${1-} == "choose" && $# == 1 ]]; then
-  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  labels=("$(omarchy-i18n layout.scrolling)")
   selected=()
   for i in "${!layouts[@]}"; do
     if contains_mode "$enabled" "${layouts[i]}"; then
@@ -80,7 +80,7 @@ elif [[ ${1-} == "--selection" && $# == 2 ]]; then
     echo "Invalid workspace layout selection" >&2
     exit 1
   fi
-  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  labels=("$(omarchy-i18n layout.scrolling)")
   set --
   for i in "${!layouts[@]}"; do
     if jq -e --arg label "${labels[i]}" 'index($label) != null' <<<"$result" >/dev/null; then
@@ -96,7 +96,7 @@ fi
 
 for layout; do
   case $layout in
-    dwindle|scrolling|floating) ;;
+    scrolling) ;;
     *)
       echo "Unknown workspace layout: $layout" >&2
       exit 1
