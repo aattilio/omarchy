@@ -486,7 +486,7 @@ Item {
         searchTerms: [],
         when: "",
         checked: "",
-        disabled: "",
+        disabled: disabled,
         order: 0
       })
     }

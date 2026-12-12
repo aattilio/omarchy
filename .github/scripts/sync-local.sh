@@ -19,7 +19,7 @@ resolve_with_local_wins() {
 merge_ref() {
   local ref=$1 message=$2
   if git merge-base --is-ancestor "$ref" HEAD; then
-    echo "Already included: $message"
+    echo "Già aggiornato: $message"
     return
   fi
   if git merge-base --is-ancestor HEAD "$ref"; then
@@ -38,13 +38,21 @@ git fetch origin "+refs/heads/$remote_branch:refs/remotes/origin/$remote_branch"
 git switch --force-create "$remote_branch" "refs/remotes/origin/$remote_branch"
 merge_ref refs/remotes/upstream/quattro "upstream/quattro"
 
-pulls=$(gh api --paginate 'repos/omacom/omarchy/pulls?state=open&per_page=100' \
-  --jq '.[] | select(.user.login == "aattilio" and .head.repo != null) | [.number, .head.repo.full_name, .head.ref] | @tsv')
-while IFS=$'\t' read -r number repository ref; do
-  [[ -n ${number:-} && -n ${repository:-} && -n ${ref:-} ]] || continue
-  fetch_ref="refs/local-pr/$number"
-  git fetch --no-tags "https://github.com/$repository.git" "refs/heads/$ref:$fetch_ref"
-  merge_ref "$fetch_ref" "omacom/omarchy PR #$number"
-done <<<"$pulls"
+page=1
+while true; do
+  pulls=$(curl --fail --silent --show-error \
+    "https://api.github.com/repos/omacom/omarchy/pulls?state=open&per_page=100&page=$page" | \
+    jq -r '.[] | select(.user.login == "aattilio") | .number')
+  [[ -n $pulls ]] || break
+
+  while IFS= read -r number; do
+    [[ -n ${number:-} ]] || continue
+    fetch_ref="refs/local-pr/$number"
+    git fetch --no-tags "$upstream_remote" "refs/pull/$number/head:$fetch_ref"
+    merge_ref "$fetch_ref" "omacom/omarchy PR #$number"
+  done <<<"$pulls"
+
+  ((page += 1))
+done
 
 git push origin "HEAD:refs/heads/$remote_branch"

@@ -7,6 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 require_command lua
 
 ROOT="$ROOT" lua -E - <<'LUA' || fail "screenshot picker leaves the user's binds on its keys alone"
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
 local binds = {}
 local handlers = {}
 
