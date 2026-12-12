@@ -38,6 +38,7 @@ mkdir -p "$stub_bin" "$omarchy_path/install/helpers" "$omarchy_path/config"
 printf 'browser_policy_setup_dir() { :; }\nbrowser_policy_setup_firefox_distribution() { :; }\nas_root() { "$@"; }\n' \
   >"$omarchy_path/install/helpers/browser-policy.sh"
 cp "$ROOT/config/chromium-flags.conf" "$omarchy_path/config/"
+cp "$ROOT/config/brave-origin-flags.conf" "$omarchy_path/config/"
 for command in omarchy-pkg-add omarchy-pkg-aur-add omarchy-pkg-drop omarchy-install-gaming-gpu-lib32; do
   printf '#!/bin/bash\nprintf "%%s %%s\\n" "%s" "$*" >>"%s"\n' "$command" "$tmp/calls" >"$stub_bin/$command"
 done
@@ -81,6 +82,14 @@ for browser in chromium chrome edge brave brave-origin firefox zen ladybird; do
     fail "apple: the $browser hook runs after its package step" "$(cat "$tmp/calls")"
 done
 pass "apple: every browser install runs post-install <browser> after its package and flags"
+
+run apple "$ROOT/bin/omarchy-install-browser" brave-origin ||
+  fail "Brave Origin installs with its stable flags" "$(cat "$tmp/output")"
+cmp -s "$ROOT/config/brave-origin-flags.conf" "$tmp/home/.config/brave-origin-flags.conf" ||
+  fail "Brave Origin receives its own stable flags" "$(cat "$tmp/home/.config/brave-origin-flags.conf")"
+! grep -Eq 'AcceleratedVideoDecodeLinux|AcceleratedVideoEncoder' "$tmp/home/.config/brave-origin-flags.conf" ||
+  fail "Brave Origin avoids the experimental Linux video pipeline"
+pass "Brave Origin uses conservative video flags without affecting other browser profiles"
 
 # Both write a fresh flags file, which starts without the Snapdragon settings.
 for browser in chromium chrome; do
