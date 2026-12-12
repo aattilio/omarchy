@@ -4,15 +4,10 @@
 
 set -euo pipefail
 
-# A linked source checkout takes precedence over package channels. Prefer the
-# explicit source path; a non-package OMARCHY_PATH is the checkout otherwise.
-source_path=${OMARCHY_SOURCE_PATH:-}
-if [[ -z $source_path && $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
-  source_path=$OMARCHY_PATH
-fi
-
-if [[ -n $source_path ]]; then
-  if [[ $(git -C "$source_path" branch --show-current 2>/dev/null || true) == "local" ]]; then
+# Dev is a linked source checkout. An explicitly configured private source
+# checkout takes precedence so its branch can be reported as the local channel.
+if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+  if [[ $(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || true) == "local" ]]; then
     echo local
   else
     echo dev
