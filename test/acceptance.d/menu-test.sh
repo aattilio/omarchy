@@ -107,9 +107,7 @@ JS
 
 while IFS=$'\t' read -r menu_id menu_title first_child_title; do
   [[ -n $menu_id && -n $menu_title ]] || continue
-  if ((${#menu_title} <= 2)) && [[ -n $first_child_title ]]; then
-    menu_title=$first_child_title
-  fi
+  [[ -n $first_child_title ]] && menu_title=$first_child_title
   printf -v menu_payload '{"menu":"%s"}' "$menu_id"
   omarchy-shell shell hide omarchy.menu >/dev/null
   wait_until "previous submenu $menu_id closes" 10 layer_absent "omarchy-menu"
