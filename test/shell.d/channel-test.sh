@@ -307,6 +307,7 @@ current_channel() {
   OMARCHY_TEST_VERSION_CHANNEL="$1" \
     OMARCHY_TEST_PACKAGES="$2" \
     OMARCHY_PATH="$3" \
+    OMARCHY_SOURCE_PATH="${4:-}" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     "$ROOT/bin/omarchy-channel-current"
 }
@@ -322,3 +323,10 @@ pass "current channel detects package-backed edge"
 
 [[ $(current_channel edge dev "$test_tmp/dev-checkout") == "dev" ]] || fail "current channel detects dev from OMARCHY_PATH"
 pass "current channel honors a dev link outside ~/omarchy"
+
+/usr/bin/git init --quiet -b mine "$test_tmp/mine-source"
+[[ $(OMARCHY_TEST_VERSION_CHANNEL=edge OMARCHY_TEST_PACKAGES=dev \
+  OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/mine-source" \
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "mine" ]] ||
+  fail "current channel reports mine when its runtime is package-backed"
+pass "current channel reports mine independently of the runtime path"

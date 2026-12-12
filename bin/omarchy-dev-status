@@ -62,3 +62,9 @@ if [[ ${OMARCHY_PATH:-$default_target} != "$configured" ]]; then
   echo
   echo "Note: the running session does not match /etc/omarchy.conf. Reboot to settle it."
 fi
+
+if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+  source_branch=$(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || echo unknown)
+  echo "mine source: $OMARCHY_SOURCE_PATH ($source_branch)"
+  echo "runtime:    ${OMARCHY_PATH:-$default_target}"
+fi
