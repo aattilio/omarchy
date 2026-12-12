@@ -16,7 +16,7 @@ workflows:
     '.github/workflows/local-release-iso.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
-    '.github/workflows/local-sync.yml':
+    '.github/workflows/sync-upstream.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'

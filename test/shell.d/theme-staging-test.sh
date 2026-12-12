@@ -160,6 +160,16 @@ assert_no_marker alacritty.toml "a legacy theme's alacritty.toml is not staged"
 
 pass "a theme older than colors.toml keeps its palette and loses its terminal config"
 
+# A dangling personal template must not keep the matching built-in template
+# from generating the active config.
+mkdir -p "$home/.config/omarchy/themed"
+ln -s "$test_tmp/no-such-template" "$home/.config/omarchy/themed/ghostty.conf.tpl"
+set_theme hostile || fail "omarchy-theme-set skips a dangling personal template" "$(cat "$test_tmp/stderr")"
+assert_staged ghostty.conf "a dangling personal template falls back to the built-in template"
+rm "$home/.config/omarchy/themed/ghostty.conf.tpl"
+
+pass "dangling personal templates fall back to built-in templates"
+
 # An overlay on a stock theme still repaints it, and still cannot add code.
 mkdir -p "$themes/tokyo-night/.git"
 write_colors "$themes/tokyo-night/colors.toml"
@@ -237,3 +247,22 @@ for tpl in "$ROOT"/default/themed/*.tpl; do
 done
 
 pass "every file Omarchy generates is classified as code or colour"
+
+# A full temp filesystem can make the small section block itself unwritable.
+# Glassy must stop before sed installs a config without its requested settings.
+section_theme="$test_tmp/glassy-section-theme"
+section_tmp="$test_tmp/glassy-section-tmp"
+mkdir -p "$section_theme" "$section_tmp" "$home/.local/state/omarchy/toggles/hypr"
+touch "$home/.local/state/omarchy/toggles/hypr/window-glassy.lua"
+printf '[colors-dark]\nbackground = "#000000"\n' >"$section_theme/foot.ini"
+cp "$section_theme/foot.ini" "$test_tmp/foot.before"
+printf 'enable -n printf\n' >"$test_tmp/disable-builtin-printf.sh"
+if section_output=$(ulimit -f 0; HOME="$home" OMARCHY_PATH="$ROOT" XDG_STATE_HOME="$home/.local/state" TMPDIR="$section_tmp" BASH_ENV="$test_tmp/disable-builtin-printf.sh" \
+    "$ROOT/bin/omarchy-theme-set-glass" "$section_theme" 2>&1); then
+  fail "Glassy rejects a failed section-settings write"
+fi
+grep -qF "omarchy-theme-set-glass: failed to write section settings for $section_theme/foot.ini." <<<"$section_output" ||
+  fail "Glassy reports a failed section-settings write" "$section_output"
+cmp -s "$test_tmp/foot.before" "$section_theme/foot.ini" || fail "Glassy keeps the original Foot config after a failed section write"
+[[ -z $(find "$section_tmp" -mindepth 1 -print -quit) ]] || fail "Glassy removes its temporary section file after a failed write"
+pass "Glassy stops and cleans up when a section-settings write fails"

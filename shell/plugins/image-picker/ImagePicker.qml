@@ -730,6 +730,12 @@ Item {
       // A theme was added or removed since the rows were last read. Keep the
       // user's place in the carousel rather than jumping back to the current;
       // a just-deleted selection lands on the theme before it.
+      if (!rows) {
+        themeMode = false
+        opened = false
+        awaitingDeleteRefresh = false
+        return
+      }
       selectedImage = deleteSelectionPath || currentPath() || currentThemePreview()
       deleteSelectionPath = ""
       awaitingDeleteRefresh = false
@@ -837,6 +843,10 @@ Item {
       if (queued) {
         queued = false
         running = true
+      } else if (exitCode === 0) {
+        root.extraThemeNames = ImagePickerModel.parseThemeNames(extraThemesOutput.text)
+        root.extraThemesKnown = true
+        root.tryPendingDeleteRequest()
       }
     }
   }
