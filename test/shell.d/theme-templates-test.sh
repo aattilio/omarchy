@@ -99,13 +99,14 @@ grep -qF "failed to write temporary template data; check available space and quo
 pass "theme template rendering stops cleanly when temporary storage is exhausted"
 
 ln -s "$test_tmp/missing-template" "$themed/missing.txt.tpl"
-if HOME="$home" XDG_STATE_HOME="$home/.local/state" OMARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-theme-set-templates" 2>"$test_tmp/unreadable.stderr"; then
-  fail "theme template rendering rejects an unreadable input"
-fi
+HOME="$home" XDG_STATE_HOME="$home/.local/state" OMARCHY_PATH="$ROOT" PATH="$ROOT/bin:$PATH" \
+  "$ROOT/bin/omarchy-theme-set-templates" 2>"$test_tmp/unreadable.stderr" ||
+  fail "theme template rendering continues past a missing user template"
 [[ ! -e $next/missing.txt ]] || fail "an unreadable template does not produce an empty config"
+grep -qF "ignoring missing user template $themed/missing.txt.tpl" "$test_tmp/unreadable.stderr" ||
+  fail "theme template rendering reports a missing user template"
 rm "$themed/missing.txt.tpl"
-pass "an unreadable template stops theme rendering"
+pass "a missing user template falls back without leaving an empty config"
 
 [[ ! -e $next/icons ]] || fail "theme templates leave app icons to the retints after the switch"
 pass "theme templates leave app icons to the retints after the switch"
