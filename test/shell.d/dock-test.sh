@@ -19,8 +19,8 @@ assertEqual(dock.normalizePosition(undefined), 'bottom', 'dock sits at the botto
 assert(dock.isVertical('right') && !dock.isVertical('top'), 'dock runs vertically on the left and right')
 
 assertDeepEqual(
-  dock.pinnedIds({ pinned: ['chromium', 'org.gnome.Nautilus.desktop', 'chromium', ''] }, { pinned: ['spotify'] }),
-  ['chromium', 'org.gnome.Nautilus'],
+  dock.pinnedIds({ pinned: ['chromium', 'folio.desktop', 'chromium', ''] }, { pinned: ['spotify'] }),
+  ['chromium', 'folio'],
   'dock pins each desktop id once, without its .desktop suffix'
 )
 assertDeepEqual(dock.pinnedIds({}, { pinned: ['spotify'] }), ['spotify'], 'dock falls back to the default pins')
