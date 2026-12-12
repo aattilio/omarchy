@@ -212,16 +212,16 @@ package() {
 }
 PKGBUILD
 done
-bash "$ROOT/.github/scripts/mine-iso-patch-pkgs.sh" "$patch_packages"
+bash "$ROOT/.github/scripts/local-iso-patch-pkgs.sh" "$patch_packages"
 for package in omarchy omarchy-dev; do
   ! grep -Fxq "  'gnome-keyring'" "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
     fail "$package replaces the conflicting GNOME Keyring dependency"
-  grep -Fxq '  # mine replaces GNOME Keyring with omasecrets' "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+  grep -Fxq '  # local replaces GNOME Keyring with omasecrets' "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
     fail "$package records why GNOME Keyring is removed"
 done
 grep -q 'source_path="default/nautilus-python/extensions/\$integration"' "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
   fail "the ISO package overlay keeps optional Nautilus extensions conditional"
-pass "the mine ISO package overlay replaces GNOME Keyring with omasecrets"
+pass "the local ISO package overlay replaces GNOME Keyring with omasecrets"
 
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # omarchy:summary=Set the Omarchy package channel.
-# omarchy:args=<stable|rc|edge|dev|mine>
+# omarchy:args=<stable|rc|edge|dev|local>
 # omarchy:requires-sudo=true
 
 set -euo pipefail
@@ -11,16 +11,16 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-usage() { echo "Usage: omarchy-channel-set [stable|rc|edge|dev|mine]"; }
+usage() { echo "Usage: omarchy-channel-set [stable|rc|edge|dev|local]"; }
 fail() { echo "Error: $*" >&2; exit 1; }
 
-if [[ ${1:-} == "mine" ]]; then
+if [[ ${1:-} == "local" ]]; then
   source_path=${OMARCHY_SOURCE_PATH:-}
   [[ -n $source_path && -d $source_path/.git ]] ||
-    fail "The mine channel needs OMARCHY_SOURCE_PATH to name its source checkout."
+    fail "The local channel needs OMARCHY_SOURCE_PATH to name its source checkout."
   branch=$(git -C "$source_path" branch --show-current)
-  [[ $branch == "mine" ]] || fail "The configured source checkout is on '$branch', not 'mine'."
-  echo "The mine channel is active at $source_path. Upstream changes merge into this branch during omarchy update."
+  [[ $branch == "local" ]] || fail "The configured source checkout is on '$branch', not 'local'."
+  echo "The local channel is active at $source_path. Upstream changes merge during Omarchy update; your open Omacom pull requests are synced by GitHub Actions every six hours."
   exit 0
 fi
 
