@@ -19,12 +19,11 @@ omarchy_pacman_templates() {
   esac
 }
 
-# The channel a machine takes when none is named: stable, except on Apple
-# Silicon, whose machines have followed edge from the start and stay there
-# unless they choose another channel.
+# The channel a machine takes when none is named. The local checkout defaults
+# every platform to edge so linked dev installs stay on the dev package repo.
 omarchy_pacman_default_channel() {
   case ${1:-} in
-    x86 | aarch64 | aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo stable ;;
+    x86 | aarch64 | aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo edge ;;
     aarch64-apple) echo edge ;;
     *)
       echo "Error: Unknown platform '${1:-}'." >&2
