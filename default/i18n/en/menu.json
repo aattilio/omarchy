@@ -196,51 +196,6 @@
   "appearance.top-bar.position.right": {
     "label": "Right Bar"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.visibility": {
-    "label": "Dock Visibility"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Show Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Hide Dock on App"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Hide Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Disable Dock"
-  },
-  "appearance.dock.background": {
-    "label": "Dock Background"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Auto Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glassy Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Clear Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Dock Position"
-  },
-  "appearance.dock.position.top": {
-    "label": "Top Dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Bottom Dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Left Dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Right Dock"
-  },
   "appearance.windows": {
     "label": "Windows"
   },
@@ -315,22 +270,6 @@
   },
   "appearance.branding.screensaver.default": {
     "label": "Restore Default"
-  },
-  "appearance.workspace-layout": {
-    "label": "Workspace Layout",
-    "title": "Default Workspace Layout"
-  },
-  "appearance.workspace-layout.cycle": {
-    "label": "Enabled Layouts"
-  },
-  "appearance.workspace-layout.dwindle": {
-    "label": "Tiling"
-  },
-  "appearance.workspace-layout.floating": {
-    "label": "Floating"
-  },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Scrolling"
   },
   "appearance.animations-on": {
     "label": "Animations On"
@@ -1245,9 +1184,6 @@
   },
   "update.config.shell": {
     "label": "Shell"
-  },
-  "update.config.dock": {
-    "label": "Dock"
   },
   "update.hardware.audio": {
     "label": "Audio"
