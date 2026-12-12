@@ -137,7 +137,8 @@ env -u CLAUDE_CONFIG_DIR -u CODEX_HOME -u GROK_HOME \
 grep -qxF -- "-q -t 30" "$nm_online_log" || fail "run waits for network via nm-online under systemd" "$(cat "$nm_online_log" 2>/dev/null || true)"
 tui_out=$(cat "$tui_log")
 [[ $tui_out == *"PWD=$work_dir"* ]] || fail "run switches to saved working directory" "$tui_out"
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent --title=◆\\ Antigravity agy --dangerously-skip-permissions --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
+printf -v expected_title '%q' "--title=◆ Antigravity"
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent $expected_title agy --dangerously-skip-permissions --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
   fail "run launches agy with exact conversation ID and prompt" "$tui_out"
 pass "agy resume disarms without daemon-reload, waits for network under systemd, and launches in saved dir"
 
