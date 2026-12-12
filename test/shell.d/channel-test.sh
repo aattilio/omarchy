@@ -330,3 +330,16 @@ pass "current channel honors a dev link outside ~/omarchy"
   PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "local" ]] ||
   fail "current channel reports local when its runtime is package-backed"
 pass "current channel reports local independently of the runtime path"
+
+[[ $(cd "$test_tmp" && OMARCHY_PATH="$test_tmp/local-source" OMARCHY_SOURCE_PATH= \
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "local" ]] ||
+  fail "current channel detects a local checkout used as OMARCHY_PATH"
+pass "current channel detects local when OMARCHY_SOURCE_PATH is unset"
+
+: >"$log_file"
+local_channel_output=$(OMARCHY_PATH="$test_tmp/local-source" OMARCHY_SOURCE_PATH= \
+  PATH=/usr/bin:/bin "$SUDO_TEST_ROOT/bin/omarchy-channel-set" local)
+[[ $local_channel_output == *"The local channel is active at $test_tmp/local-source."* ]] ||
+  fail "local channel accepts its source checkout from OMARCHY_PATH" "$local_channel_output"
+[[ ! -s $log_file ]] || fail "local channel verification does not change packages" "$(cat "$log_file")"
+pass "local channel accepts a local OMARCHY_PATH without package changes"

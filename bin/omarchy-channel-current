@@ -4,11 +4,15 @@
 
 set -euo pipefail
 
-# Dev is a linked source checkout: OMARCHY_PATH points somewhere other than
-# the package-backed install at /usr/share/omarchy. This takes precedence over
-# the package channels, since the checkout overrides whatever is installed.
-if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
-  if [[ $(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || true) == "local" ]]; then
+# A linked source checkout takes precedence over package channels. Prefer the
+# explicit source path; a non-package OMARCHY_PATH is the checkout otherwise.
+source_path=${OMARCHY_SOURCE_PATH:-}
+if [[ -z $source_path && $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
+  source_path=$OMARCHY_PATH
+fi
+
+if [[ -n $source_path ]]; then
+  if [[ $(git -C "$source_path" branch --show-current 2>/dev/null || true) == "local" ]]; then
     echo local
   else
     echo dev
