@@ -238,11 +238,21 @@ if preview_names | grep -Eq '^tokyo-night\.'; then
   fail "the picker still shows a cached preview for the hidden theme"
 fi
 [[ -d $ROOT/themes/tokyo-night ]] || fail "hiding a theme must preserve the packaged files"
+mkdir -p "$test_tmp/home/.local/state/omarchy/current"
+printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 remove_theme --restore "Tokyo Night" || fail "a bundled theme can be restored"
 HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fxq "Tokyo Night" ||
   fail "a restored bundled theme is missing from the list"
 preview_names | grep -Eq '^tokyo-night\.' || fail "a restored bundled theme is missing from the picker"
 pass "a bundled theme can be hidden and restored without changing its files"
+
+printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
+personal_theme_folders=$(HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" --folders)
+grep -Fxq tokyo-night <<<"$personal_theme_folders" || fail "the local picker keeps the active theme"
+grep -Fxq retro-82 <<<"$personal_theme_folders" || fail "the local picker keeps Retro 82"
+grep -Fxq everforest <<<"$personal_theme_folders" || fail "the local picker keeps Everforest"
+! grep -Fxq gruvbox <<<"$personal_theme_folders" || fail "the local picker hides other bundled themes"
+pass "the local picker shows only the active theme, Retro 82, and Everforest"
 
 # The image-based theme picker still needs a removable row when an otherwise
 # valid theme has no preview or background image.
