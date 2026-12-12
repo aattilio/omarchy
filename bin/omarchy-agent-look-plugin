@@ -6,7 +6,7 @@
 
 # Renders the plugin's bar widget in a bar-sized window with the current theme
 # and saves it as an image, so an agent sees its widget without reloading the
-# user's bar. The window floats without taking the focus and closes once
+# user's bar. The temporary window does not take focus and closes once
 # captured; the running shell is untouched. (Offscreen rendering can't load
 # widgets with a popup panel, which need layer shell.) Prints the QML errors
 # and warnings the plugin produced while loading. --set gives a property of
@@ -142,7 +142,7 @@ if [[ $offscreen == "true" ]]; then
     timeout 20 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null &
 else
   command="export HOME=${HOME@Q} OMARCHY_PATH=${OMARCHY_PATH@Q} QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE=; exec timeout 20 quickshell -p ${work@Q}/config --no-color >${work@Q}/log 2>&1"
-  hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "bash -c ${command@Q}" '$c'), { float = true, no_initial_focus = true })" >/dev/null
+  hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "bash -c ${command@Q}" '$c'), { no_initial_focus = true })" >/dev/null
 fi
 for _ in {1..50}; do
   grep -qE "PREVIEW_SAVED|PREVIEW_ERROR" "$work/log" 2>/dev/null && break

@@ -61,7 +61,7 @@ if [[ ${1:-} == "share" && -n ${2:-} && ${2:-} != -* && " $* " != *" --off "* ]]
   if [[ -t 0 ]]; then
     omarchy-security-sshd || exit 1
   else
-    run=(omarchy-launch-floating-terminal-with-presentation "omarchy-security-sshd && omarchy-local-ai ${*@Q}")
+    run=(omarchy-launch-presentation-terminal "omarchy-security-sshd && omarchy-local-ai ${*@Q}")
   fi
 fi
 

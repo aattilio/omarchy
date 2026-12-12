@@ -38,6 +38,5 @@ expected=$'user-hidden\nfiles\nnested-deeper-app\nnested-space name\nnot-hyprlan
 [[ $hidden == "$expected" ]] || fail "hidden entries changed IDs, directory precedence, or desktop visibility: $hidden"
 pass "hidden entries preserve nested IDs, unusual filenames, overrides, and desktop filters"
 
-clicks=$(awk -F'\t' '$1 == "dock-click" { print $2 " " $3 }' <<<"$actual")
-[[ $clicks == $'new agent\nworkspace files' ]] || fail "dock click modes ignore X-Omarchy-Dock-Click or its overrides: $clicks"
-pass "dock click modes come from X-Omarchy-Dock-Click, with the user's entry winning"
+! grep -q '^dock-click\t' <<<"$actual" || fail "desktop entry scanning does not retain dock-only metadata"
+pass "desktop entry scanning keeps only launcher visibility metadata"

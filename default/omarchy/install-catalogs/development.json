@@ -4,7 +4,7 @@
     "label": ".NET",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env dotnet'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env dotnet'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/dotnet ]]",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "Clojure",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env clojure'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env clojure'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/clojure ]]",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Docker DB",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-docker-dbs",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-docker-dbs",
     "when": "",
     "disabled": "",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Go",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env go'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env go'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/go ]]",
     "searchTerms": [
@@ -52,7 +52,7 @@
     "label": "Java",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env java'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env java'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/java ]]",
     "searchTerms": [
@@ -64,7 +64,7 @@
     "label": "OCaml",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env ocaml'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env ocaml'",
     "when": "",
     "disabled": "[[ -d $HOME/.opam ]]",
     "searchTerms": [
@@ -76,7 +76,7 @@
     "label": "Python",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env python'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env python'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/python ]]",
     "searchTerms": [
@@ -88,7 +88,7 @@
     "label": "Ruby on Rails",
     "icon": "󰫏",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env ruby'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env ruby'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/ruby ]]",
     "searchTerms": [
@@ -100,7 +100,7 @@
     "label": "Rust",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env rust'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env rust'",
     "when": "",
     "disabled": "[[ -d $HOME/.rustup ]]",
     "searchTerms": [
@@ -112,7 +112,7 @@
     "label": "Scala",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env scala'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env scala'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/scala ]]",
     "searchTerms": [
@@ -124,7 +124,7 @@
     "label": "Zig",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env zig'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env zig'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/zig ]]",
     "searchTerms": [

@@ -6,6 +6,12 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 CONFIG_FILE="$HOME/.config/omarchy/shell.json"
 DEFAULTS_FILE="$OMARCHY_PATH/config/omarchy/shell.json"
+MENU_SOURCE=$OMARCHY_PATH
+if [[ -f $ROOT/default/omarchy/omarchy-menu.jsonc ]]; then
+  MENU_SOURCE=$ROOT
+fi
+MENU_FILE="$MENU_SOURCE/default/omarchy/omarchy-menu.jsonc"
+MENU_MODEL="$MENU_SOURCE/shell/plugins/menu/MenuModel.js"
 config_backup=$(mktemp)
 config_existed=0
 
@@ -16,6 +22,7 @@ fi
 
 restore_bar_config() {
   omarchy-shell shell hide omarchy.menu >/dev/null 2>&1 || true
+  close_windows "(?i)omawrite" >/dev/null 2>&1 || true
 
   if ((config_existed)); then
     mkdir -p "$(dirname "$CONFIG_FILE")"
@@ -69,14 +76,21 @@ screenshot "success-menu-01-root"
 
 # Open every shipped submenu that has child rows or a runtime provider. This
 # exercises each route through the actual shell menu in the acceptance VM.
-while IFS=$'\t' read -r menu_id menu_title; do
+while IFS=$'\t' read -r menu_id menu_title first_child_title; do
   [[ -n $menu_id && -n $menu_title ]] || continue
+  if ((${#menu_title} <= 2)) && [[ -n $first_child_title ]]; then
+    menu_title=$first_child_title
+  fi
   printf -v menu_payload '{"menu":"%s"}' "$menu_id"
+  omarchy-shell shell hide omarchy.menu >/dev/null
+  wait_until "previous submenu $menu_id closes" 10 layer_absent "omarchy-menu"
   omarchy-shell shell summon omarchy.menu "$menu_payload" >/dev/null
+  wait_until "submenu $menu_id appears on the overlay" 15 layer_on_overlay "omarchy-menu"
   wait_until "submenu $menu_id opens" 15 screen_contains "$menu_title"
-done < <(node - "$DEFAULTS_FILE" <<'JS'
+  screenshot "success-menu-submenu-${menu_id//./-}"
+done < <(MENU_MODEL="$MENU_MODEL" node - "$MENU_FILE" <<'JS'
 const fs = require('fs')
-const menu = require(process.env.OMARCHY_PATH + '/shell/plugins/menu/MenuModel.js')
+const menu = require(process.env.MENU_MODEL)
 const items = menu.parseMenuJsonc(fs.readFileSync(process.argv[2], 'utf8'))
 const submenuIds = new Set(items.filter(item => item.kind === 'menu' && item.provider).map(item => item.id))
 for (const item of items) {
@@ -84,7 +98,9 @@ for (const item of items) {
   if (items.some(child => child.parent === item.id)) submenuIds.add(item.id)
 }
 for (const item of items) {
-  if (submenuIds.has(item.id)) console.log(item.id + '\t' + (item.title || item.label))
+  if (!submenuIds.has(item.id)) continue
+  const firstChild = items.find(child => child.parent === item.id)
+  console.log(item.id + '\t' + (item.title || item.label) + '\t' + (firstChild ? (firstChild.title || firstChild.label) : ''))
 }
 JS
 )
@@ -138,6 +154,26 @@ else
   wait_until "menu bar restores its original horizontal position" 20 bar_is_horizontal
 fi
 screenshot "success-menu-07-bar-restored"
+
+if window_present "(?i)omawrite" >/dev/null 2>&1; then
+  fail "Apps launch test starts with no Omawrite window" "an Omawrite window is already open"
+fi
+
+omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
+wait_until "root menu opens for Apps navigation" 15 layer_on_overlay "omarchy-menu"
+wait_until "Apps is visible in the root menu" 15 screen_contains "Apps"
+sleep 1
+wtype -k Return
+wait_until "Apps opens from the root menu" 15 screen_contains "Activity Monitor"
+screenshot "success-menu-08-apps-opened-from-root"
+wtype "omawrite"
+wait_until "Apps search finds Omawrite" 15 screen_contains "Omawrite"
+screenshot "success-menu-09-apps-search"
+wtype -k Return
+wait_until "Apps launches the selected application" 60 window_present "(?i)omawrite"
+wait_until "Apps closes after launching" 15 layer_absent "omarchy-menu"
+close_windows "(?i)omawrite"
+wait_until "Omawrite window closes" 30 window_absent "(?i)omawrite"
 
 trap - EXIT
 restore_bar_config

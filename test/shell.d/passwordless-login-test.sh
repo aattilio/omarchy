@@ -419,7 +419,7 @@ const button = { granted: true, bar: { run: command => launched.push(command) } 
 press(button)
 assertDeepEqual(
   launched,
-  ['omarchy-launch-floating-terminal-with-presentation omarchy-security-passwordless-login --disable'],
+  ['omarchy-launch-presentation-terminal omarchy-security-passwordless-login --disable'],
   'active indicator click opens disable flow'
 )
 launched.length = 0

@@ -8,7 +8,7 @@
 
 A successful command that writes only OSC 3008 metadata leaves the terminal
 closed. Other output (including errors, sudo prompts, and gum pickers) or a
-non-zero exit opens a floating terminal that attaches to the live PTY, replays
+non-zero exit opens a terminal that attaches to the live PTY, replays
 buffered output, and runs omarchy-show-done after the command finishes.
 """
 

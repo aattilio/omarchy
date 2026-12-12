@@ -1,12 +1,7 @@
 #!/bin/bash
 
 # Reads what the shell needs from desktop entries beyond what Quickshell
-# parses, one line per finding:
-#   hidden<TAB><id>
-#     the entry stays out of the launcher
-#   dock-click<TAB><mode><TAB><id>
-#     its X-Omarchy-Dock-Click: how a dock click on the running app answers,
-#     with a new window (new) or one on this workspace if any (workspace)
+# parses, one line per hidden entry.
 
 desktop_names=${1:-}
 
@@ -64,7 +59,6 @@ awk -v desktop_names="$desktop_names" '
     hidden = 0
     only_show_in = ""
     not_show_in = ""
-    dock_click = ""
     if (ERRNO != "") nextfile
   }
 
@@ -87,8 +81,6 @@ awk -v desktop_names="$desktop_names" '
       only_show_in = value
     } else if (key == "NotShowIn") {
       not_show_in = value
-    } else if (key == "X-Omarchy-Dock-Click") {
-      dock_click = value
     }
   }
 
@@ -97,7 +89,6 @@ awk -v desktop_names="$desktop_names" '
       if (only_show_in != "" && !desktop_matches(only_show_in)) hidden = 1
       if (not_show_in != "" && desktop_matches(not_show_in)) hidden = 1
       if (hidden) printf "hidden\t%s\n", id
-      if (dock_click != "") printf "dock-click\t%s\t%s\n", dock_click, id
     }
   }
 ' "${files[@]}" 3< <(printf '%s\n' "${ids[@]}")

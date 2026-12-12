@@ -1,7 +1,7 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
 -- Chromium browsers and their web apps request maximize after leaving fullscreen,
--- which would maximize a window that was floating at its normal size.
+-- which would maximize a regular window after leaving fullscreen.
 o.window(o.chromium_browsers, { suppress_event = "maximize" })
 o.window("(chrome|brave|msedge|vivaldi|opera|helium)-(.+__.*|_?[a-p]{32}-.+)", { suppress_event = "maximize" })
 
@@ -11,7 +11,6 @@ o.window(
     class = "^$",
     title = "^$",
     xwayland = true,
-    float = true,
     fullscreen = false,
     pin = false,
   },

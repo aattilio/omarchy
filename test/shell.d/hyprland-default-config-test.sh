@@ -304,6 +304,57 @@ number_claims=$(cut -f1 <<<"$panels_output" | grep -cE '^SUPER \+ CTRL \+ code:1
   fail "only the bar panel hotkeys bind SUPER + CTRL + a number" "$number_claims"
 pass "bar panel hotkeys bind SUPER + CTRL + a number without a collision"
 
+# Scrolling is the only window layout: existing windows, newly opened floating
+# clients, and clients moved between workspaces must all end up tiled.
+OMARCHY_PATH="$ROOT" lua - <<'LUA' || fail "scrolling layout tiles floating clients on every entry path"
+package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+
+local handlers, timers, dispatches = {}, {}, {}
+local windows = {
+  { address = "0x1", floating = true },
+  { address = "0x2", floating = false },
+}
+local by_address = { ["address:0x1"] = windows[1], ["address:0x2"] = windows[2] }
+hl = {
+  config = function(config)
+    assert(config.general.layout == "scrolling", "scrolling is the only configured layout")
+  end,
+  dsp = { window = { float = function(spec)
+    return { kind = "float", action = spec.action, window = spec.window }
+  end } },
+  dispatch = function(command) table.insert(dispatches, command) end,
+  get_windows = function() return windows end,
+  get_window = function(address) return by_address[address] end,
+  on = function(event, handler) handlers[event] = handler end,
+  timer = function(callback, options)
+    table.insert(timers, { callback = callback, options = options })
+  end,
+}
+o = {}
+dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/scrolling.lua")
+assert(#dispatches == 1 and dispatches[1].action == "off" and dispatches[1].window == windows[1],
+  "startup tiles existing floating windows and leaves tiled windows alone")
+
+dispatches = {}
+local newly_opened = { address = "0x3", floating = true }
+handlers["window.open"](newly_opened)
+assert(#dispatches == 1 and dispatches[1].action == "off" and dispatches[1].window == newly_opened,
+  "a newly opened floating client is tiled")
+
+dispatches = {}
+handlers["window.open"]({ address = "0x4", floating = false })
+assert(#dispatches == 0, "an already tiled client is left alone")
+
+handlers["window.move_to_workspace"]({ address = "0x2" })
+assert(#timers == 1 and timers[1].options.type == "oneshot" and timers[1].options.timeout == 1,
+  "workspace moves wait for Hyprland to settle")
+by_address["address:0x2"].floating = true
+timers[1].callback()
+assert(#dispatches == 1 and dispatches[1].action == "off" and dispatches[1].window == windows[2],
+  "a client that floats after a workspace move is tiled")
+LUA
+pass "scrolling layout tiles floating clients on startup, open, and workspace moves"
+
 # Native Linux Steam games keep their own window class instead of
 # steam_app_<appid>, so steam.lua detects them from SteamGameId in
 # /proc/<pid>/environ on window.open and starts them fullscreen.
@@ -343,10 +394,10 @@ assert(#native == 3 and native[1].kind == "tag" and native[1].tag == "+steam-gam
 assert(native[2].kind == "tag" and native[2].tag == "+game", "native game not tagged as a game")
 assert(native[3].kind == "fullscreen" and native[3].mode == "fullscreen" and native[3].action == "set", "native game not fullscreened")
 
-local on_float_ws = check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = { "omarchy-mode-opened*" } })
-assert(#on_float_ws == 3 and on_float_ws[3].kind == "fullscreen", "native game on floating workspace not fullscreened")
+local tagged = check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = false, fullscreen = 0, tags = { "omarchy-mode-opened*" } })
+assert(#tagged == 3 and tagged[3].kind == "fullscreen", "native game fullscreening is independent of workspace tags")
 
-assert(#check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = {} }) == 0, "floating game dialog should stay floating")
+assert(#check({ class = "Gamedevtycoon64-bin", pid = game_pid, floating = true, fullscreen = 0, tags = {} }) == 0, "a floating game dialog should not be forced fullscreen")
 assert(#check({ class = "google-chrome", pid = game_pid, floating = false, fullscreen = 0, tags = { "chromium-based-browser*" } }) == 0, "browser launched from a game should be ignored")
 assert(#check({ class = "foot", pid = game_pid, floating = false, fullscreen = 0, tags = { "terminal*" } }) == 0, "terminal launched from a game should be ignored")
 assert(#check({ class = "steam", pid = game_pid, floating = false, fullscreen = 0, tags = {} }) == 0, "steam client should be ignored")
