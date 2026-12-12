@@ -7,6 +7,10 @@
 # --folders prints each theme's folder name (tokyo-night) instead of the name
 # shown to the user (Tokyo Night), for the pickers that go on to read the folder.
 
+# The private local channel keeps its theme picker focused on the active theme,
+# Retro 82, and Everforest. User-authored themes remain available.
+current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)
+
 themes=$({
   find ~/.config/omarchy/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n' 2>/dev/null
   for theme in "$OMARCHY_PATH"/themes/*/; do
@@ -17,7 +21,12 @@ themes=$({
     fi
   done
 } | sort -u | while IFS= read -r name; do
-  [[ -f $HOME/.config/omarchy/hidden-themes/$name ]] || printf '%s\n' "$name"
+  [[ ! -f $HOME/.config/omarchy/hidden-themes/$name ]] || continue
+  if [[ -d $OMARCHY_PATH/themes/$name ]] &&
+    [[ $name != "$current_theme" && $name != "retro-82" && $name != "everforest" ]]; then
+    continue
+  fi
+  printf '%s\n' "$name"
 done)
 
 if [[ ${1:-} == "--folders" ]]; then
