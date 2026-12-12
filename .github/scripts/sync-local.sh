@@ -19,7 +19,7 @@ resolve_with_local_wins() {
 merge_ref() {
   local ref=$1 message=$2
   if git merge-base --is-ancestor "$ref" HEAD; then
-    echo "Already included: $message"
+    echo "Già aggiornato: $message"
     return
   fi
   if git merge-base --is-ancestor HEAD "$ref"; then
