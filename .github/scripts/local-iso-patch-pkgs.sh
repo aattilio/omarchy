@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-packages_path=${1:?Usage: mine-iso-patch-pkgs.sh <omarchy-pkgs-checkout>}
+packages_path=${1:?Usage: local-iso-patch-pkgs.sh <omarchy-pkgs-checkout>}
 
 python3 - "$packages_path" <<'PY'
 from pathlib import Path
@@ -17,7 +17,7 @@ pattern = re.compile(
     r'    "\$pkgdir/etc/skel/\.local/share/nautilus-python/extensions/transcode\.py"\n'
 )
 replacement = (
-    '  # mine removes the GNOME Nautilus extensions; retain them only when the\n'
+    '  # local removes the GNOME Nautilus extensions; retain them only when the\n'
     '  # selected runtime checkout still ships the corresponding source files.\n'
     '  for integration in localsend.py transcode.py; do\n'
     '    source_path="default/nautilus-python/extensions/$integration"\n'
@@ -35,7 +35,7 @@ for name in ("omarchy-settings", "omarchy-settings-dev"):
     contents = path.read_text()
     contents, count = pattern.subn(replacement, contents)
     if count == 0:
-        if "mine removes the GNOME Nautilus extensions" not in contents:
+        if "local removes the GNOME Nautilus extensions" not in contents:
             raise SystemExit(f"Could not find Nautilus extension installs in {path}")
     else:
         if count != 1:
@@ -45,7 +45,7 @@ for name in ("omarchy-settings", "omarchy-settings-dev"):
 # The upstream runtime package still depends on GNOME Keyring, which conflicts
 # with omasecrets because both own org.freedesktop.secrets.service.
 dependency = "  'gnome-keyring'\n"
-marker = "  # mine replaces GNOME Keyring with omasecrets\n"
+marker = "  # local replaces GNOME Keyring with omasecrets\n"
 for name in ("omarchy", "omarchy-dev"):
     path = packages / "pkgbuilds" / name / "PKGBUILD"
     if not path.is_file():
