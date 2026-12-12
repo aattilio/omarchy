@@ -1,8 +1,8 @@
-name: Sync upstream and user pull requests into local
+name: Sync upstream and pull requests into local
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
