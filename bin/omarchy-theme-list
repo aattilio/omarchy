@@ -22,7 +22,7 @@ themes=$({
   done
 } | sort -u | while IFS= read -r name; do
   [[ ! -f $HOME/.config/omarchy/hidden-themes/$name ]] || continue
-  if [[ -d $OMARCHY_PATH/themes/$name ]] &&
+  if [[ -n $current_theme && -d $OMARCHY_PATH/themes/$name && ! -f $OMARCHY_PATH/themes/$name/hardware ]] &&
     [[ $name != "$current_theme" && $name != "retro-82" && $name != "everforest" ]]; then
     continue
   fi

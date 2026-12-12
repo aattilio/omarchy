@@ -127,6 +127,7 @@ pass "touchpad disable treats USB device names as data"
 
 HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" OMARCHY_PATH="$ROOT" MARKER="$marker" lua - <<'LUA'
 local seen = {}
+o = {}
 hl = {
   device = function(opts)
     table.insert(seen, opts)
@@ -166,6 +167,7 @@ HOME="$home_dir" XDG_STATE_HOME="$xdg_decoy" OMARCHY_PATH="$ROOT" \
 local poc = os.getenv("POC_NAME")
 local snippet = os.getenv("EVAL_SNIPPET")
 local seen, executed = {}, false
+o = {}
 
 hl = {
   device = function(opts)
@@ -253,6 +255,7 @@ printf 'elan-touchpad\n' >"$reload_state/touchpad-disabled-name"
 
 HOME="$reload_home" XDG_STATE_HOME="$reload_home/.local/state" OMARCHY_PATH="$ROOT" lua - <<'LUA'
 local disabled = {}
+o = {}
 hl = {
   device = function(opts) table.insert(disabled, opts) end,
   get_windows = function() return {} end,
