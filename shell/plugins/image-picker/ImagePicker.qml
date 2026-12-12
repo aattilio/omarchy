@@ -706,6 +706,19 @@ Item {
       requestDeleteSelectedTheme(true)
   }
 
+  function cancelStaleDeleteRequest() {
+    if (deleteRequestTheme && deleteRequestTheme !== selectedThemeName())
+      deleteRequestTheme = ""
+  }
+
+  function tryPendingDeleteRequest() {
+    if (!deleteRequestTheme || !extraThemesKnown || !stockThemesKnown) return
+    var requestedTheme = deleteRequestTheme
+    deleteRequestTheme = ""
+    if (opened && requestedTheme === selectedThemeName())
+      requestDeleteSelectedTheme(true)
+  }
+
   // Removal itself is omarchy-theme-remove's job (including its guards and
   // notification); the picker only refreshes its rows once it finishes.
   function confirmDeleteTheme() {
@@ -730,6 +743,12 @@ Item {
       // A theme was added or removed since the rows were last read. Keep the
       // user's place in the carousel rather than jumping back to the current;
       // a just-deleted selection lands on the theme before it.
+      if (!rows) {
+        themeMode = false
+        opened = false
+        awaitingDeleteRefresh = false
+        return
+      }
       selectedImage = deleteSelectionPath || currentPath() || currentThemePreview()
       deleteSelectionPath = ""
       awaitingDeleteRefresh = false
@@ -837,6 +856,10 @@ Item {
       if (queued) {
         queued = false
         running = true
+      } else if (exitCode === 0) {
+        root.extraThemeNames = ImagePickerModel.parseThemeNames(extraThemesOutput.text)
+        root.extraThemesKnown = true
+        root.tryPendingDeleteRequest()
       }
     }
   }
