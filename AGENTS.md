@@ -97,7 +97,7 @@ The experience should be the same on every platform. When a package or feature i
 
 # Privileged Commands
 
-- On the private `mine` checkout, always use `pkexec` to request authorization for privileged
+- On the private `local` checkout, always use `pkexec` to request authorization for privileged
   operations, even when a terminal is available. Never ask for a password in chat. Give each
   `pkexec` invocation a short reason through `omarchy-shell -q omarchy.polkit expect`; when a
   repository command invokes `sudo` internally, route that elevation through a `pkexec`-backed
@@ -108,9 +108,13 @@ The experience should be the same on every platform. When a package or feature i
 - Commits should be atomic: include only one coherent change or fix, and do not mix unrelated work.
 - Commit messages should be succinct and describe the change being made.
 
-## Private `mine` checkout
+## Private `local` checkout
 
-The `mine` branch is a personal downstream child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream with `-X ours` so conflicting local changes win. The user has authorized pushing `mine` to the `aattilio/omarchy` fork for its dedicated ISO CI. Never create a pull request whose head is `mine` or contains private `mine` changes, and never send changes from this child checkout to its parent. Propose upstream work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `mine` only unless the user explicitly asks for a separate upstream proposal.
+The `local` branch is a personal downstream child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream changes with `-X ours` so conflicting local changes win. The user authorizes pushing this private branch only to `aattilio/omarchy` for its dedicated ISO CI. Never create a pull request whose head or base is `local`, and never send commits from this child checkout to Omacom. Propose shared work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `local` only unless the user explicitly asks for a separate upstream proposal.
+
+Every six hours, CI fetches Omacom's `quattro` branch and the user's open pull requests against `omacom/omarchy`, then merges them into `local`, preserving local changes on conflicts. The flow is one-way: upstream Omarchy and the user's Omacom pull requests can enter `local`; `local` never flows to Omacom.
+
+Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent local source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges upstream changes into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/local-runtime.md`](docs/local-runtime.md).
 
 Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent mine source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges `upstream/quattro` into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/mine-runtime.md`](docs/mine-runtime.md).
 
@@ -201,7 +205,3 @@ omarchy-refresh-config hypr/hyprland.lua
 ```
 
 This copies `$OMARCHY_PATH/config/hypr/hyprland.lua` to `~/.config/hypr/hyprland.lua`. The argument must be a plain relative path: an absolute path or any `..` segment is rejected before anything is copied. That check is lexical, so a symlink under `~/.config` is still followed and its target rewritten — which is what keeps symlink-managed dotfiles working.
-
-# Private `mine` Branch
-
-`mine` is a personal downstream branch. Never create a pull request from `mine`, never use `mine` as a pull request base, and never push commits from `mine` to Omacom's remotes. The user authorizes updating only the `mine` branch on the `aattilio/omarchy` fork for its dedicated CI. Keep personal changes on `mine` only. Upstream changes flow from Omacom's default branch into `mine`; merge them with local changes winning conflicts, and do not send `mine` changes back upstream.
