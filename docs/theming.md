@@ -399,7 +399,7 @@ Qt Widgets use the qt6ct platform theme (`QT_QPA_PLATFORMTHEME=qt6ct` in `defaul
 
 Switching themes regenerates the Qt palette. Qt6ct reads it when a Qt app starts, so running Qt Widgets apps pick up the new palette on their next launch. Qt Quick apps with their own palette continue to follow their own theme handling.
 
-The icon theme lives in the config rather than the theme, so `omarchy-theme-set-qt` writes `Omarchy`, the icon theme GTK uses too, into `[Appearance] icon_theme` on each switch, leaving the rest of the file alone. The desktop cursor uses Capitaine at size 24 across Hyprland, GTK, and XWayland applications. Native file dialogs use the XDG desktop portal, and `config/xdg-desktop-portal/hyprland-portals.conf` sends the file chooser to Files (`folio chooser`), falling back to the GTK one where Files doesn't provide it, so Qt and GTK apps alike get Files' Open and Save dialogs.
+The icon theme lives in the config rather than the theme, so `omarchy-theme-set-qt` writes `Omarchy`, the icon theme GTK uses too, into `[Appearance] icon_theme` on each switch, leaving the rest of the file alone. Capitaine cursors follow the current theme's light or dark mode at startup and when switching themes. Light themes use the dark pointer; dark themes use the white pointer. Theme switches update GTK, Hyprland's running cursor manager, and the environment inherited by newly launched apps. Native file dialogs use the XDG desktop portal, and `config/xdg-desktop-portal/hyprland-portals.conf` sends the file chooser to Files (`folio chooser`), falling back to the GTK one where Files doesn't provide it, so Qt and GTK apps alike get Files' Open and Save dialogs.
 
 ## App icons
 
