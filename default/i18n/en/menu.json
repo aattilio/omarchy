@@ -1196,5 +1196,8 @@
   },
   "update.hardware.trackpad": {
     "label": "Trackpad"
+  },
+  "install.apps": {
+    "label": "Apps"
   }
 }
