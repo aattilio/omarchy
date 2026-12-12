@@ -35,7 +35,7 @@ require("default.hypr.dictation-backend")
 -- Current theme overrides.
 require_optional.module("omarchy.current.theme.hyprland")
 
--- Mine keeps every managed window on Hyprland's scrolling layout.
+-- Local keeps every managed window on Hyprland's scrolling layout.
 require("default.hypr.scrolling")
 
 -- Lighter defaults for a session that renders on the CPU, over the theme's.
