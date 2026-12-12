@@ -160,6 +160,16 @@ assert_no_marker alacritty.toml "a legacy theme's alacritty.toml is not staged"
 
 pass "a theme older than colors.toml keeps its palette and loses its terminal config"
 
+# A dangling personal template must not keep the matching built-in template
+# from generating the active config.
+mkdir -p "$home/.config/omarchy/themed"
+ln -s "$test_tmp/no-such-template" "$home/.config/omarchy/themed/ghostty.conf.tpl"
+set_theme hostile || fail "omarchy-theme-set skips a dangling personal template" "$(cat "$test_tmp/stderr")"
+assert_staged ghostty.conf "a dangling personal template falls back to the built-in template"
+rm "$home/.config/omarchy/themed/ghostty.conf.tpl"
+
+pass "dangling personal templates fall back to built-in templates"
+
 # An overlay on a stock theme still repaints it, and still cannot add code.
 mkdir -p "$themes/tokyo-night/.git"
 write_colors "$themes/tokyo-night/colors.toml"
