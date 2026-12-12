@@ -126,17 +126,17 @@ pass "an update where every step works runs all of them, in order"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
 pass "an unattended update approves orphan removal"
 
-mine_source="$test_tmp/mine-source"
-mkdir -p "$mine_source/bin"
-cat >"$mine_source/bin/omarchy-update-dev-install" <<'INSTALLER'
+local_source="$test_tmp/local-source"
+mkdir -p "$local_source/bin"
+cat >"$local_source/bin/omarchy-update-dev-install" <<'INSTALLER'
 #!/bin/bash
 printf 'omarchy-update-dev-install unattended=%s\n' "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
 INSTALLER
-chmod +x "$mine_source/bin/omarchy-update-dev-install"
-OMARCHY_TEST_SOURCE_PATH="$mine_source" run_update -y || fail "an update reinstalls the package-backed mine runtime"
-diff <(expected_steps "" omarchy-restart-shell mine) <(steps_run) >"$test_tmp/order" ||
-  fail "an update reinstalls mine after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
-pass "an update reinstalls mine after system package updates and before migrations"
+chmod +x "$local_source/bin/omarchy-update-dev-install"
+OMARCHY_TEST_SOURCE_PATH="$local_source" run_update -y || fail "an update reinstalls the package-backed local runtime"
+diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
+  fail "an update reinstalls local after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
+pass "an update reinstalls local after system package updates and before migrations"
 
 [[ $(cat "$test_tmp/steps.shell-args") == "-q omarchy.system-update clear" ]] ||
   fail "a finished update clears the shell update indicator" "$(cat "$test_tmp/steps.shell-args")"
