@@ -46,7 +46,7 @@ if systemctl is-active --quiet cups.service 2>/dev/null && sudo -n true 2>/dev/n
 fi
 [[ $(LC_ALL=C timeout 10 lpstat -r 2>&1) == "scheduler is running" ]] ||
   fail "the CUPS scheduler answers on demand"
-systemctl is-active --quiet cups.service || fail "CUPS activates on demand"
+wait_until "CUPS activates on demand" 10 systemctl is-active --quiet cups.service
 pass "CUPS is socket-activated and answers on demand"
 
 policy_metadata=$(stat -c '%U:%G %a' /etc/cups/cups-files.conf)
