@@ -112,6 +112,8 @@ The experience should be the same on every platform. When a package or feature i
 
 The `mine` branch is a personal downstream child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream with `-X ours` so conflicting local changes win. The user has authorized pushing `mine` to the `aattilio/omarchy` fork for its dedicated ISO CI. Never create a pull request whose head is `mine` or contains private `mine` changes, and never send changes from this child checkout to its parent. Propose upstream work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `mine` only unless the user explicitly asks for a separate upstream proposal.
 
+Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent mine source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges `upstream/quattro` into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/mine-runtime.md`](docs/mine-runtime.md).
+
 In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
 
 # Helper Commands

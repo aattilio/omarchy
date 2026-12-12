@@ -11,6 +11,7 @@ set -e
 update_stay_awake_stopped=0
 sudo_keepalive_pid=""
 sudo_keepalive_dir=""
+mine_runtime_update_installer=""
 wkd_sync_timer=archlinux-keyring-wkd-sync.timer
 wkd_sync_service=archlinux-keyring-wkd-sync.service
 wkd_sync_timer_paused=0
@@ -159,6 +160,7 @@ cleanup_update() {
   if (( update_stay_awake_stopped == 0 )); then
     omarchy-update-stay-awake stop || status=1
   fi
+  [[ -z $mine_runtime_update_installer ]] || rm -f "$mine_runtime_update_installer"
   exit "$status"
 }
 
@@ -214,6 +216,16 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
 
   # Preserve the established development-checkout update ordering.
   omarchy-update-dev
+  if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+    source_installer="$OMARCHY_SOURCE_PATH/bin/omarchy-update-dev-install"
+    if [[ ! -x $source_installer ]]; then
+      echo "Error: mine source has no runtime installer at $source_installer" >&2
+      exit 1
+    fi
+    mine_runtime_update_installer=$(mktemp /tmp/omarchy-update-mine-runtime.XXXXXX)
+    cp "$source_installer" "$mine_runtime_update_installer"
+    chmod 0700 "$mine_runtime_update_installer"
+  fi
   omarchy-update-legacy-mac-check
   ensure_update_authorization
   pause_keyring_wkd_sync
@@ -224,6 +236,9 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   # takes the update with it rather than migrating against what is still on disk.
   ensure_update_authorization
   omarchy-update-system-pkgs
+  if [[ -n $mine_runtime_update_installer ]]; then
+    "$mine_runtime_update_installer"
+  fi
   ensure_update_authorization
   omarchy-update-apple-graphics
 
