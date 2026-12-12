@@ -13,7 +13,7 @@ import qs.Commons as Commons
 // earlier stops a run in flight. omarchy-security-fingerprint summons it.
 //
 // A failure the status line can't explain closes the panel and opens what the
-// commands said in a floating terminal.
+// commands said in a terminal.
 //
 // For looking at it without touching root or the reader:
 //   omarchy-shell shell summon omarchy.fingerprint '{"demo": true}'
@@ -73,7 +73,7 @@ Item {
       if (failureKind === "terminal") {
         // A reader its platform keeps off: the terminal setup explains what
         // turning it on means, asks, and carries on from there.
-        Util.execArgv(["omarchy-launch-floating-terminal-with-presentation",
+        Util.execArgv(["omarchy-launch-presentation-terminal",
           "omarchy-security-fingerprint --terminal"])
       } else {
         // What the commands said, at the end, where the error is.

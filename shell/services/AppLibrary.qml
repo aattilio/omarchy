@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import "AppSearch.js" as AppSearch
 
 // Shared desktop-application library: the sorted entry list with hidden-entry
@@ -18,8 +19,6 @@ Item {
 
   property var configuredHiddenEntryIds: ({})
   property var desktopHiddenEntryIds: ({})
-  // Desktop id -> X-Omarchy-Dock-Click, which Quickshell doesn't parse.
-  property var dockClickModes: ({})
 
   // Maps an icon name to a file on disk (e.g. "omacut" -> ".../apps/omacut.svg").
   // Used as a fallback for icons that Qt's themed lookup misses because they were
@@ -136,19 +135,21 @@ Item {
     var id = String(desktopId || "")
     if (!id) return
     root.beginLaunchFeedback(name)
+    var cursorTheme = Commons.Color.mode === "dark" ? "capitaine-cursors-light" : "capitaine-cursors"
+    var launchEnvironment = ["env", "XCURSOR_THEME=" + cursorTheme]
     // A terminal app goes through Omarchy's TUI launcher, which names its
-    // terminal window after the command (org.omarchy.nvim), so the dock and
-    // titlebars can tell Neovim from the terminal it runs in.
+    // terminal window after the command (org.omarchy.nvim), so window rules
+    // can identify the terminal by the command it runs.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
-      Util.execArgv(["omarchy-launch-tui"].concat(command))
+      Util.execArgv(launchEnvironment.concat(["omarchy-launch-tui"].concat(command)))
       return
     }
     // Start gtk-launch inside a scope under app-graphical.slice so apps do not
     // inherit wayland-wm@.service. Keeping gtk-launch as the desktop-entry
     // resolver supports IDs with spaces and entries that UWSM rejects.
     // Keep the .desktop suffix or ids like org.telegram.desktop won't resolve.
-    Util.execArgv(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"])
+    Util.execArgv(launchEnvironment.concat(["uwsm-app", "--", "gtk-launch", "--", id + ".desktop"]))
   }
 
   // The command a terminal entry runs, without the field codes it leaves for a
@@ -198,22 +199,15 @@ Item {
 
   function loadDesktopEntryScan(rawText) {
     var hidden = ({})
-    var dockClicks = ({})
     var lines = String(rawText || "").split(/\n/)
     for (var i = 0; i < lines.length; i++) {
       var fields = lines[i].split("\t")
       var id = root.normalizeDesktopId(fields[fields.length - 1])
       if (id.length === 0) continue
       if (fields[0] === "hidden") hidden[id] = true
-      else if (fields[0] === "dock-click") dockClicks[id] = fields[1]
     }
     root.desktopHiddenEntryIds = hidden
-    root.dockClickModes = dockClicks
     root.appsChanged()
-  }
-
-  function dockClickMode(desktopId) {
-    return root.dockClickModes[root.normalizeDesktopId(desktopId)] || ""
   }
 
   function iconIndexScanCommand() {

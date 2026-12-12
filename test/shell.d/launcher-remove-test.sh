@@ -22,7 +22,7 @@ SCRIPT
 
 write_fake_command omarchy-webapp-remove web
 write_fake_command omarchy-tui-remove tui
-write_fake_command omarchy-launch-floating-terminal-with-presentation terminal
+write_fake_command omarchy-launch-presentation-terminal terminal
 
 cat >"$tmp_dir/bin/omarchy-notification-send" <<'SCRIPT'
 #!/bin/bash
@@ -57,7 +57,7 @@ DESKTOP
 cat >"$tmp_dir/data/applications/Docker.desktop" <<'DESKTOP'
 [Desktop Entry]
 Name=Docker
-Exec=xdg-terminal-exec --app-id=TUI.tile -e lazydocker
+Exec=xdg-terminal-exec --app-id=org.omarchy.tui -e lazydocker
 DESKTOP
 
 cat >"$tmp_dir/system/applications/native.desktop" <<'DESKTOP'

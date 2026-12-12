@@ -43,7 +43,7 @@ ipc notifications.invokeLast
 ipc notifications.keyboard
 ipc notifications.showHistory
 ipc notifications.toggleDnd
-ipc omarchy.dock.apps
+menu apps
 panelAt right:1
 panelAt right:2
 panelAt right:3

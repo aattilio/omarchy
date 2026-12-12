@@ -4,7 +4,7 @@
     "label": "Alacritty",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal alacritty'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-terminal alacritty'",
     "when": "",
     "disabled": "omarchy-pkg-present alacritty",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "Foot",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal foot'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-terminal foot'",
     "when": "",
     "disabled": "omarchy-pkg-present foot",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Ghostty",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal ghostty'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-terminal ghostty'",
     "when": "",
     "disabled": "omarchy-pkg-present ghostty",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Kitty",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-terminal kitty'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-terminal kitty'",
     "when": "",
     "disabled": "omarchy-pkg-present kitty",
     "searchTerms": [

@@ -76,18 +76,16 @@ download_icon() {
   fi
 }
 
-if (( $# != 4 )); then
+if (( $# != 3 )); then
   echo -e "\e[32m$(omarchy-i18n tui.intro)\n\e[0m"
   APP_NAME=$(gum input --prompt "$(omarchy-i18n tui.namePrompt)" --placeholder "$(omarchy-i18n tui.namePlaceholder)")
   require_plain_name "$APP_NAME"
   APP_EXEC=$(gum input --prompt "$(omarchy-i18n tui.commandPrompt)" --placeholder "$(omarchy-i18n tui.commandPlaceholder "lazydocker" "bash -c 'dust; read -n 1 -s'")")
-  WINDOW_STYLE=$(gum choose --header "$(omarchy-i18n tui.windowStyle)" float tile)
   ICON_REF=$(gum input --prompt "$(omarchy-i18n tui.iconPrompt)" --placeholder "$(omarchy-i18n tui.iconPlaceholder "https://dashboardicons.com")")
 else
   APP_NAME="$1"
   APP_EXEC="$2"
-  WINDOW_STYLE="$3"
-  ICON_REF="$4"
+  ICON_REF="$3"
 fi
 
 if [[ -z $APP_NAME || -z $APP_EXEC || -z $ICON_REF ]]; then
@@ -115,14 +113,8 @@ else
   ICON_VALUE=$(icon_name_from_ref "$ICON_REF")
 fi
 
-if [[ $WINDOW_STYLE == "float" ]]; then
-  APP_CLASS="TUI.float"
-else
-  APP_CLASS="TUI.tile"
-fi
-
 name_field=$(desktop_string_escape "$APP_NAME")
-exec_field=$(desktop_string_escape "xdg-terminal-exec --app-id=$APP_CLASS -e $APP_EXEC")
+exec_field=$(desktop_string_escape "xdg-terminal-exec --app-id=org.omarchy.tui -e $APP_EXEC")
 icon_field=$(desktop_string_escape "$ICON_VALUE")
 
 cat >"$DESKTOP_FILE" <<EOF
@@ -139,6 +131,6 @@ EOF
 
 chmod +x "$DESKTOP_FILE"
 
-if (( $# != 4 )); then
+if (( $# != 3 )); then
   echo -e "You can now find $APP_NAME using the app launcher (SUPER + SPACE)\n"
 fi

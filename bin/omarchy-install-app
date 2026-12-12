@@ -55,5 +55,5 @@ read -r -d '' -a package_list <<<"$packages" || true
 printf -v packages_arg '%q ' "${package_list[@]}"
 packages_arg="${packages_arg% }"
 
-exec omarchy-launch-floating-terminal-with-presentation \
+exec omarchy-launch-presentation-terminal \
   "echo ${install_message}; omarchy-pkg-add-curated ${packages_arg}"

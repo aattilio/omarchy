@@ -4,7 +4,7 @@
     "label": "Bun",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env bun'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env bun'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/bun ]]",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "Deno",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env deno'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env deno'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/deno ]]",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Node.js",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env node'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env node'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/node ]]",
     "searchTerms": [

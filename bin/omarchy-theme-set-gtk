@@ -9,26 +9,44 @@ THEME_DIR="$HOME/.local/state/omarchy/current/theme"
 mode=$(omarchy-theme-color --file "$THEME_DIR/colors.toml" mode)
 dark=false
 color_scheme=prefer-light
+cursor_theme=capitaine-cursors
 if [[ $mode == "dark" ]]; then
   dark=true
   color_scheme=prefer-dark
+  cursor_theme=capitaine-cursors-light
 fi
 
 omarchy-gtk-settings gtk-3.0 \
   gtk-theme-name=Adwaita \
   gtk-icon-theme-name=Omarchy \
-  gtk-cursor-theme-name=capitaine-cursors \
+  "gtk-cursor-theme-name=$cursor_theme" \
   gtk-enable-primary-paste=true \
   "gtk-application-prefer-dark-theme=$dark"
 omarchy-gtk-settings gtk-4.0 \
   gtk-theme-name=Adwaita \
   gtk-icon-theme-name=Omarchy \
-  gtk-cursor-theme-name=capitaine-cursors \
+  "gtk-cursor-theme-name=$cursor_theme" \
   gtk-enable-primary-paste=true \
   "gtk-application-prefer-dark-theme=$dark" \
   "gtk-interface-color-scheme=$color_scheme"
 
 if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
   gsettings set org.gnome.desktop.interface icon-theme "Omarchy"
-  gsettings set org.gnome.desktop.interface cursor-theme "capitaine-cursors"
+  gsettings set org.gnome.desktop.interface cursor-theme "$cursor_theme"
+fi
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  cursor_size=""
+  if [[ ${HYPRCURSOR_SIZE:-} =~ ^[1-9][0-9]*$ ]]; then
+    cursor_size=$HYPRCURSOR_SIZE
+  fi
+  if [[ ${XCURSOR_SIZE:-} =~ ^[1-9][0-9]*$ ]] && [[ -z $cursor_size || ( $cursor_size == "24" && $XCURSOR_SIZE != "24" ) ]]; then
+    cursor_size=$XCURSOR_SIZE
+  fi
+  if [[ ! $cursor_size =~ ^[1-9][0-9]*$ ]]; then
+    cursor_size=$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | tr -dc '0-9')
+  fi
+  [[ $cursor_size =~ ^[1-9][0-9]*$ ]] || cursor_size=24
+  hyprctl setcursor "$cursor_theme" "$cursor_size"
+  hyprctl eval "hl.env(\"XCURSOR_THEME\", \"$cursor_theme\", true)"
 fi

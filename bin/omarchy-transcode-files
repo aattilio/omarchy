@@ -17,4 +17,4 @@ for path in "$@"; do
 done
 
 command_text="( status=0; $(IFS='; '; printf '%s' "${commands[*]}"); exit \$status )"
-exec omarchy-launch-floating-terminal-with-presentation "$command_text"
+exec omarchy-launch-presentation-terminal "$command_text"

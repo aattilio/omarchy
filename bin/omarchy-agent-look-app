@@ -8,7 +8,7 @@
 # when OMARCHY_LOOK_SCREENSHOT names a file: it presses the keys in
 # OMARCHY_LOOK_KEYS through its window's Shortcuts, saves the window, and
 # quits. That needs no display, takes no focus, and shows nothing on the
-# user's screen. Any other program is started as a floating window that never
+# user's screen. Any other program is started in a temporary window that never
 # takes the keyboard focus, captured alone, and closed, which needs the
 # display to be on. Either way an agent sees its window without a program
 # blocking its shell forever. Prints the screenshot's path and whatever the
@@ -146,7 +146,7 @@ fi
 pidfile=$(mktemp)
 command="echo \$\$ >${pidfile@Q}; cd ${PWD@Q} && export HOME=${HOME@Q} PATH=${PATH@Q} && exec ${*@Q} >${log@Q} 2>&1"
 [[ -n $size ]] || size=1280x800
-hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "setsid bash -c ${command@Q}" '$c'), { float = true, no_initial_focus = true, size = { ${size/x/, } } })" >/dev/null
+hyprctl dispatch "hl.dsp.exec_cmd($(jq -Rn --arg c "setsid bash -c ${command@Q}" '$c'), { no_initial_focus = true, size = { ${size/x/, } } })" >/dev/null
 
 # Whether a process is the launched program or one it started: in its
 # session, or, for one that started a session of its own, below it.

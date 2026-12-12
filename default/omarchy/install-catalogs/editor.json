@@ -4,7 +4,7 @@
     "label": "Emacs",
     "icon": " ",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-emacs",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-editor-emacs",
     "when": "",
     "disabled": "omarchy-pkg-present omarchy-emacs",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Helix",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-helix",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-editor-helix",
     "when": "",
     "disabled": "omarchy-pkg-present helix",
     "searchTerms": [
@@ -64,7 +64,7 @@
     "label": "VSCode",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-vscode",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-editor-vscode",
     "when": "",
     "disabled": "omarchy-pkg-present visual-studio-code-bin",
     "searchTerms": [
@@ -76,7 +76,7 @@
     "label": "Zed",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-editor-zed",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-editor-zed",
     "when": "",
     "disabled": "omarchy-pkg-present zed",
     "searchTerms": [
