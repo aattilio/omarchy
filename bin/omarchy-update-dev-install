@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# omarchy:summary=Reinstall the updated mine source as the system runtime
+# omarchy:hidden=true
+
+set -euo pipefail
+
+source_path=${OMARCHY_SOURCE_PATH:-}
+if [[ -z $source_path ]]; then
+  exit 0
+fi
+
+if ! git -C "$source_path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Error: configured Omarchy source path is not a git checkout: $source_path" >&2
+  exit 1
+fi
+
+build_dir=$(mktemp -d -t omarchy-mine-runtime.XXXXXX)
+trap 'rm -rf "$build_dir"' EXIT
+recipe_dir="$build_dir/omarchy-dev"
+package_dir="$build_dir/package"
+mkdir -p "$recipe_dir" "$package_dir"
+
+git clone --quiet --filter=blob:none --single-branch --branch master \
+  https://github.com/omacom/omarchy-pkgs.git "$package_dir"
+cp -a "$package_dir/pkgbuilds/omarchy-dev/." "$recipe_dir/"
+
+short_sha=$(git -C "$source_path" rev-parse --short HEAD)
+if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
+  short_sha+='.dirty'
+fi
+sed -i "s/^pkgver=.*/pkgver=dev.$short_sha/" "$recipe_dir/PKGBUILD"
+
+(
+  cd "$recipe_dir"
+  OMARCHY_SRC="$source_path" makepkg --nodeps --noconfirm --cleanbuild
+)
+
+built_package=$(find "$recipe_dir" -maxdepth 1 -type f \
+  -name 'omarchy-dev-*.pkg.tar.*' ! -name '*.sig' -print -quit)
+if [[ -z $built_package ]]; then
+  echo "Error: the mine runtime package was not built" >&2
+  exit 1
+fi
+
+cmd=(/usr/bin/pacman -U --noconfirm "$built_package")
+omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
+  "Omarchy needs to install the updated mine runtime"
+pkexec "${cmd[@]}"

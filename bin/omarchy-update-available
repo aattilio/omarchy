@@ -5,32 +5,33 @@
 set -euo pipefail
 
 updates=()
+dev_checkout=${OMARCHY_SOURCE_PATH:-$OMARCHY_PATH}
 
-if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
+if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
   dev_ref=""
-  if git -C "$OMARCHY_PATH" remote get-url upstream >/dev/null 2>&1; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet upstream 2>/dev/null || true
-    dev_ref=$(git -C "$OMARCHY_PATH" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
+  if git -C "$dev_checkout" remote get-url upstream >/dev/null 2>&1; then
+    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet upstream 2>/dev/null || true
+    dev_ref=$(git -C "$dev_checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
     if [[ -z $dev_ref ]]; then
-      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" remote set-head --auto upstream >/dev/null 2>&1 || true
-      dev_ref=$(git -C "$OMARCHY_PATH" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
+      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" remote set-head --auto upstream >/dev/null 2>&1 || true
+      dev_ref=$(git -C "$dev_checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
     fi
     if [[ -z $dev_ref ]]; then
-      tracking_ref=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+      tracking_ref=$(git -C "$dev_checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
       if [[ ${tracking_ref%%/*} == "upstream" ]]; then
         dev_ref=$tracking_ref
       fi
     fi
   else
-    dev_ref=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+    dev_ref=$(git -C "$dev_checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
     if [[ -n $dev_ref ]]; then
-      remote=$(git -C "$OMARCHY_PATH" for-each-ref --format='%(upstream:remotename)' "$(git -C "$OMARCHY_PATH" symbolic-ref -q HEAD)")
-      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet "$remote" 2>/dev/null || true
+      remote=$(git -C "$dev_checkout" for-each-ref --format='%(upstream:remotename)' "$(git -C "$dev_checkout" symbolic-ref -q HEAD)")
+      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet "$remote" 2>/dev/null || true
     fi
   fi
 
   if [[ -n $dev_ref ]]; then
-    behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$dev_ref" 2>/dev/null || echo 0)
+    behind=$(git -C "$dev_checkout" rev-list --count "HEAD..$dev_ref" 2>/dev/null || echo 0)
     if (( behind > 0 )); then
       commit_label=commits
       (( behind == 1 )) && commit_label=commit

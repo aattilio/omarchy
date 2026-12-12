@@ -7,6 +7,15 @@ set -euo pipefail
 # Dev is a linked source checkout: OMARCHY_PATH points somewhere other than
 # the package-backed install at /usr/share/omarchy. This takes precedence over
 # the package channels, since the checkout overrides whatever is installed.
+if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+  if [[ $(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || true) == "mine" ]]; then
+    echo mine
+  else
+    echo dev
+  fi
+  exit 0
+fi
+
 if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
   echo dev
   exit 0
