@@ -1,8 +1,8 @@
 # Local Omarchy runtime
 
-`local` is a private downstream branch for this machine. When `OMARCHY_PATH` points at the `/omarchy` checkout, Omarchy reports `local` while that checkout is on the `local` Git branch; other source checkouts report `dev`. A package-backed install can set `OMARCHY_SOURCE_PATH` to the persistent checkout while keeping `OMARCHY_PATH` at `/usr/share/omarchy`.
+`local` is a private downstream branch for this machine. A session whose `OMARCHY_PATH` points directly to a source checkout uses the `dev` channel. A package-backed install can keep `OMARCHY_PATH` at `/usr/share/omarchy` and set `OMARCHY_SOURCE_PATH` to the persistent checkout to use the private `local` channel.
 
-`OMARCHY_SOURCE_PATH=/omarchy` optionally names the persistent Git checkout used for private updates. If it is unset and `OMARCHY_PATH` points at a source checkout, channel detection uses that checkout. `omarchy-channel-current` reports `local` when the selected checkout is on the `local` branch, and `omarchy-channel-set local` verifies the configuration without switching to a public package channel. No pull request may use `local` as its head or base.
+`OMARCHY_SOURCE_PATH=/omarchy` names the persistent Git checkout used for private updates. `omarchy-channel-current` reports `local` when that checkout is on the `local` branch; when `OMARCHY_SOURCE_PATH` is unset and `OMARCHY_PATH` points to a source checkout, it reports `dev`. `omarchy-channel-set local` verifies the configured private checkout without switching to a public package channel. No pull request may use `local` as its head or base.
 
 During `omarchy update`, `omarchy-update-dev` fetches and merges `upstream/quattro`, then fetches and merges `aattilio/local` when that remote is configured. The six-hour GitHub Actions job updates `aattilio/local` from Omacom and merges the account's open pull requests against `omacom/omarchy`. Both merges keep the local checkout's version for conflicts. The sync has no path for sending local commits upstream. `omarchy-update-available` checks the upstream mainline for incoming commits.
 
