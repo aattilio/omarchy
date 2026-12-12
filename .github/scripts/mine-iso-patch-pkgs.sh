@@ -41,4 +41,19 @@ for name in ("omarchy-settings", "omarchy-settings-dev"):
         if count != 1:
             raise SystemExit(f"Expected one Nautilus extension block in {path}; found {count}")
         path.write_text(contents)
+
+# The upstream runtime package still depends on GNOME Keyring, which conflicts
+# with omasecrets because both own org.freedesktop.secrets.service.
+dependency = "  'gnome-keyring'\n"
+marker = "  # mine replaces GNOME Keyring with omasecrets\n"
+for name in ("omarchy", "omarchy-dev"):
+    path = packages / "pkgbuilds" / name / "PKGBUILD"
+    if not path.is_file():
+        continue
+    contents = path.read_text()
+    if dependency in contents:
+        contents = contents.replace(dependency, marker, 1)
+        path.write_text(contents)
+    elif marker not in contents:
+        raise SystemExit(f"Could not find GNOME Keyring dependency in {path}")
 PY
