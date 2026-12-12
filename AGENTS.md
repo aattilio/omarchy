@@ -116,8 +116,6 @@ Every six hours, CI fetches Omacom's `quattro` branch and the user's open pull r
 
 Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent local source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges upstream changes into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/local-runtime.md`](docs/local-runtime.md).
 
-Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent mine source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges `upstream/quattro` into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/mine-runtime.md`](docs/mine-runtime.md).
-
 In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
 
 # Helper Commands
