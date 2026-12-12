@@ -39,6 +39,13 @@ copy_chromium_flags() {
   omarchy-install-camera
 }
 
+copy_brave_origin_flags() {
+  mkdir -p ~/.config
+  cp -f "$OMARCHY_PATH/config/brave-origin-flags.conf" "$1"
+  omarchy-install-chromium-copy-url
+  omarchy-install-chromium-ytdlp
+}
+
 # A Chromium browser starts on the system title bar, which gives it Omarchy's
 # titlebar when it floats, in place of a frame of its own with only the empty
 # end of the tab strip to drag it by. Only a profile that does not exist yet is
@@ -107,7 +114,7 @@ brave-origin)
   omarchy-pkg-aur-add brave-origin-bin || exit 1
 
   setup_chromium_policy_directory /etc/brave/policies/managed
-  copy_chromium_flags ~/.config/brave-origin-flags.conf
+  copy_brave_origin_flags ~/.config/brave-origin-flags.conf
   seed_system_title_bar BraveSoftware/Brave-Origin
   link_widevine_cdm brave-origin-bin
   omarchy-theme-set-browser
