@@ -760,7 +760,7 @@ require_quickshell "fallback bar widgets"
 (
   setup_scratch_shell
   mkdir -p "$SCRATCH_HOME/.config/omarchy"
-  printf '%s\n' '{"version":1,"dock":{"pinned":["omarchy-terminal"]}}' >"$SCRATCH_HOME/.config/omarchy/shell.json"
+  printf '%s\n' '{"version":1}' >"$SCRATCH_HOME/.config/omarchy/shell.json"
   start_scratch_shell
   wait_scratch_shell
 

@@ -79,7 +79,7 @@ esac
 if [[ -n ${agent_installer:-} ]]; then
   # Not omarchy-cmd-present: a command on PATH says nothing about whether the
   # install behind it finished or runs the sessions omarchy-agent starts.
-  # Treating it as installed would skip the floating terminal and run a
+  # Treating it as installed would skip the presentation terminal and run a
   # minutes-long install inside the menu action instead.
   agent_present() { "$agent_installer" --check; }
   agent_install() { "$agent_installer" --now; }
@@ -118,12 +118,12 @@ if [[ $selecting == "true" && $agent_is_present == "false" ]]; then
   # The agents panel's star on a subscription whose CLI isn't installed here
   # installs it in a terminal, then makes it the default.
   if [[ -z ${agent_installer:-} ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation "omarchy-install-ai-cli $agent && omarchy-default-agent --select $agent"
+    exec omarchy-launch-presentation-terminal "omarchy-install-ai-cli $agent && omarchy-default-agent --select $agent"
   fi
   echo "$name is not installed" >&2
   exit 1
 elif [[ $installing == "false" && $agent_is_present == "false" ]]; then
-  exec omarchy-launch-floating-terminal-with-presentation omarchy-default-agent --install "$agent"
+  exec omarchy-launch-presentation-terminal omarchy-default-agent --install "$agent"
 fi
 
 if [[ $installing == "true" ]] && ! agent_install; then
@@ -177,9 +177,9 @@ if [[ $installing == "true" ]]; then
   fi
 fi
 
-# An install started from the Quake console floats only while it installs. The
-# agent then takes its place in the console as the tiled window the console is
-# shaped around, rather than running inline in a floating terminal over it.
+# An install started from the Quake console runs in a presentation terminal.
+# When installation finishes, the agent takes its place in the console rather
+# than running inline in a second terminal over it.
 if [[ $installing == "true" && ${installer#* } == "special:qconsole" ]]; then
   hyprctl dispatch 'hl.dsp.exec_cmd("omarchy-agent", { workspace = "special:qconsole silent" })' >/dev/null
   hyprctl dispatch "hl.dsp.window.close({ window = \"address:${installer%% *}\" })" >/dev/null

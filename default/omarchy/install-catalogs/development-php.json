@@ -4,7 +4,7 @@
     "label": "Laravel",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env laravel'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env laravel'",
     "when": "",
     "disabled": "[[ -x $HOME/.local/bin/laravel ]]",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "PHP",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env php'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env php'",
     "when": "",
     "disabled": "[[ -d $HOME/.local/share/mise/installs/php ]]",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Symfony",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-dev-env symfony'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-dev-env symfony'",
     "when": "",
     "disabled": "omarchy-pkg-present symfony-cli",
     "searchTerms": [

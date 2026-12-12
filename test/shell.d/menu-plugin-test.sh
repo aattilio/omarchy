@@ -39,7 +39,7 @@ cat >"$STUB_DIR/omarchy-notification-send" <<'STUB'
 printf 'notification: %s\n' "$*" >>"$FAKE_CALLS"
 STUB
 
-cat >"$STUB_DIR/omarchy-launch-floating-terminal-with-presentation" <<'STUB'
+cat >"$STUB_DIR/omarchy-launch-presentation-terminal" <<'STUB'
 #!/bin/bash
 printf 'terminal: %s\n' "$*" >>"$FAKE_CALLS"
 STUB

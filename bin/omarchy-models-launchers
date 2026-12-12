@@ -120,12 +120,10 @@ Name=$name
 Comment=Start a coding agent on $name, running on this machine
 Exec=omarchy-agent --local-model $recipe --app-id=$app_id
 Icon=$icon
-X-Omarchy-Titlebar-Icon=$icon-logo
 StartupWMClass=$app_id
 Terminal=false
 Type=Application
 Categories=Development;
-X-Omarchy-Dock-Click=new
 ENTRY
   chmod 644 "$APPLICATIONS/$entry.tmp"
   mv -f "$APPLICATIONS/$entry.tmp" "$APPLICATIONS/$entry"

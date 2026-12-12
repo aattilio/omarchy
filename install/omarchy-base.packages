@@ -106,7 +106,6 @@ omaview
 omawrite
 omarchy-boot-secure
 omarchy-nvim
-omarchy-hyprland-titlebars
 omarchy-ssh-askpass
 # Local model recipes and their engine.
 omarchy-local-ai

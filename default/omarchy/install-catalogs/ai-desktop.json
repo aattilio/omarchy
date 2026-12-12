@@ -28,7 +28,7 @@
     "label": "ChatGPT Desktop",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-chatgpt",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-chatgpt",
     "when": "omarchy-region-global",
     "disabled": "omarchy-pkg-present openai-codex-desktop",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Claude Desktop",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-claude",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-claude",
     "when": "omarchy-region-global",
     "disabled": "omarchy-pkg-present claude-desktop",
     "searchTerms": [
@@ -64,7 +64,7 @@
     "label": "Herdr Desktop",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-herdr",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-herdr",
     "when": "",
     "disabled": "[[ -f \"$HOME/.local/share/herdr-app/herdr-app\" ]]",
     "searchTerms": [
@@ -76,7 +76,7 @@
     "label": "Hermes Desktop",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-hermes",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-hermes",
     "when": "",
     "disabled": "omarchy-pkg-present hermes-desktop",
     "searchTerms": [
@@ -100,7 +100,7 @@
     "label": "OpenClaw",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-openclaw",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-openclaw",
     "when": "",
     "disabled": "omarchy-pkg-present openclaw",
     "searchTerms": [
@@ -136,7 +136,7 @@
     "label": "T3 Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-ai-t3-code",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-ai-t3-code",
     "when": "",
     "disabled": "[[ -f \"$HOME/.local/share/t3code/T3-Code.AppImage\" ]]",
     "searchTerms": [

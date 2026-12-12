@@ -1,19 +1,10 @@
--- Float Steam's secondary windows (Friends List, Settings, dialogs, etc.),
--- while tiling the main Steam client so it has no duplicate titlebar and
--- never sits on top of tiled games.
-o.window("steam", { float = true, idle_inhibit = "fullscreen" })
-o.window({ class = "steam", title = "^Steam$" }, { tile = true })
-o.window({ class = "steam", title = "Friends List" }, { size = { 460, 800 } })
-
--- Games running under Proton get class steam_app_<appid>. Float them
--- rather than tiling them beside other windows. Battle.net's launcher
--- (steam_app_battlenet) keeps its own float rules.
-o.window("^steam_app_\\d+$", { float = true })
+-- Steam and its windows use the regular scrolling layout.
+o.window("steam", { idle_inhibit = "fullscreen" })
 
 -- Native Linux Steam games keep their own window class rather than
--- steam_app_<appid>, so they would open tiled beside other windows.
+-- steam_app_<appid>.
 -- Steam exports SteamGameId to every game it launches (never to the Steam
--- client itself), so fullscreen non-floating game windows as they open and
+-- client itself), so fullscreen game windows as they open and
 -- tag them as games (see games.lua, which also keeps them from idling).
 
 local function steam_game_id(pid)
@@ -34,14 +25,14 @@ hl.on("window.open", function(window)
     return
   end
 
-  -- Ignore browsers and terminals cold-started from a game (they inherit SteamGameId).
-  if o.has_tag(window, "chromium-based-browser") or o.has_tag(window, "firefox-based-browser") or o.has_tag(window, "terminal") then
+  -- Steam game dialogs can inherit SteamGameId too. Scrolling.lua tiles them,
+  -- but they are not game windows and must not be forced fullscreen.
+  if window.floating then
     return
   end
 
-  -- Leave dialogs and windows that floated on their own alone, while still
-  -- catching normal windows that a floating workspace rule floated.
-  if window.floating and not o.has_tag(window, "omarchy-mode-opened") then
+  -- Ignore browsers and terminals cold-started from a game (they inherit SteamGameId).
+  if o.has_tag(window, "chromium-based-browser") or o.has_tag(window, "firefox-based-browser") or o.has_tag(window, "terminal") then
     return
   end
 

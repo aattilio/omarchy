@@ -96,36 +96,37 @@ omarchy-shell notifications dismissAll >/dev/null
 notifications_cleared() { [[ $(omarchy-shell notifications count) == "0" ]]; }
 wait_until "notification popup closes" 15 notifications_cleared
 
-# Summoning the Apps route opens the dock app grid, which does the full
-# launcher loop: open, search by typing, launch the top hit.
-if layer_present "omarchy-dock-apps" >/dev/null 2>&1; then
-  fail "app launch test starts with app grid closed" "omarchy-dock-apps is already open"
+# Apps is an Omarchy menu submenu backed by the shared desktop app catalog.
+if layer_present "omarchy-menu" >/dev/null 2>&1; then
+  fail "app launch test starts with menu closed" "omarchy-menu is already open"
 fi
 
 if window_present "(?i)omawrite" >/dev/null 2>&1; then
   fail "app launch test starts with no Omawrite window" "an Omawrite window is already open"
 fi
 
-cleanup_app_grid() {
-  if layer_on_overlay "omarchy-dock-apps" >/dev/null 2>&1; then
-    wtype -k Escape -k Escape >/dev/null 2>&1 || true
+cleanup_apps_menu() {
+  if layer_on_overlay "omarchy-menu" >/dev/null 2>&1; then
+    omarchy-menu close >/dev/null 2>&1 || true
   fi
   close_windows "(?i)omawrite"
 }
-trap cleanup_app_grid EXIT
+trap cleanup_apps_menu EXIT
 
 omarchy-menu summon apps >/dev/null
-wait_until "app grid opens" 15 layer_on_overlay "omarchy-dock-apps"
+wait_until "Apps submenu opens" 15 layer_on_overlay "omarchy-menu"
+wait_until "Apps submenu loads its shared catalog" 20 screen_contains "Activity Monitor"
 sleep 1
-screenshot "success-app-grid-open"
+screenshot "success-apps-menu-open"
 
 wtype "omawrite"
 sleep 1
-screenshot "success-app-grid-search"
+wait_until "Apps submenu finds Omawrite" 15 screen_contains "Omawrite"
+screenshot "success-apps-menu-search"
 wtype -k Return
 
-wait_until "app grid launches the top search hit" 60 window_present "(?i)omawrite"
-wait_until "app grid closes after launching" 15 layer_absent "omarchy-dock-apps"
+wait_until "Apps submenu launches the selected app" 60 window_present "(?i)omawrite"
+wait_until "Apps submenu closes after launching" 15 layer_absent "omarchy-menu"
 
 close_windows "(?i)omawrite"
 wait_until "Omawrite window closes" 30 window_absent "(?i)omawrite"

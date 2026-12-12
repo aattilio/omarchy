@@ -193,6 +193,36 @@ for server in jack2 jack; do
 done
 pass "omarchy-reinstall-pkgs leaves pipewire-jack out where jack or jack2 is installed"
 
+# The ISO package overlay removes GNOME Keyring from Omarchy's package recipes
+# so the private omasecrets implementation can own the Secret Service file.
+patch_packages="$work/patch-packages"
+for package in omarchy omarchy-dev omarchy-settings omarchy-settings-dev; do
+  mkdir -p "$patch_packages/pkgbuilds/$package"
+done
+for package in omarchy omarchy-dev; do
+  printf "depends=(\n  'hyprland'\n  'gnome-keyring'\n)\n" >"$patch_packages/pkgbuilds/$package/PKGBUILD"
+done
+for package in omarchy-settings omarchy-settings-dev; do
+  cat >"$patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
+package() {
+  install -Dm644 default/nautilus-python/extensions/localsend.py \
+    "$pkgdir/etc/skel/.local/share/nautilus-python/extensions/localsend.py"
+  install -Dm644 default/nautilus-python/extensions/transcode.py \
+    "$pkgdir/etc/skel/.local/share/nautilus-python/extensions/transcode.py"
+}
+PKGBUILD
+done
+bash "$ROOT/.github/scripts/mine-iso-patch-pkgs.sh" "$patch_packages"
+for package in omarchy omarchy-dev; do
+  ! grep -Fxq "  'gnome-keyring'" "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package replaces the conflicting GNOME Keyring dependency"
+  grep -Fxq '  # mine replaces GNOME Keyring with omasecrets' "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package records why GNOME Keyring is removed"
+done
+grep -q 'source_path="default/nautilus-python/extensions/\$integration"' "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
+  fail "the ISO package overlay keeps optional Nautilus extensions conditional"
+pass "the mine ISO package overlay replaces GNOME Keyring with omasecrets"
+
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.
 reinstall_on() {

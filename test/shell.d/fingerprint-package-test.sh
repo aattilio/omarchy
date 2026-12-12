@@ -108,11 +108,11 @@ cat > "$scratch/bin/omarchy-shell" <<'STUB'
 echo "shell $*" >> "$CALL_LOG"
 echo "${SHELL_ANSWER:-unknown}"
 STUB
-cat > "$scratch/bin/omarchy-launch-floating-terminal-with-presentation" <<'STUB'
+cat > "$scratch/bin/omarchy-launch-presentation-terminal" <<'STUB'
 #!/bin/bash
 echo "terminal $*" >> "$CALL_LOG"
 STUB
-chmod +x "$scratch/bin/omarchy-shell" "$scratch/bin/omarchy-launch-floating-terminal-with-presentation"
+chmod +x "$scratch/bin/omarchy-shell" "$scratch/bin/omarchy-launch-presentation-terminal"
 # The real PAM step skips sudo when it is already root, so a root run of this
 # test would edit the host's /etc/pam.d. Never the real one.
 cat > "$scratch/bin/omarchy-apply-fingerprint-pam" <<'STUB'
