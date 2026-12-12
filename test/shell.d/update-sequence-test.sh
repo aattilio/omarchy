@@ -67,6 +67,7 @@ fi
 STUB
   chmod +x "$stub_bin/$step"
 done
+ln -sfn /usr/bin/cp "$stub_bin/cp"
 
 # OMARCHY_UPDATE_LOGGED stands in for the script(1) wrapper the update re-execs
 # itself under; the stubbed lock reports itself already held.
@@ -75,6 +76,7 @@ run_update() {
   STEP_LOG="$test_tmp/steps" \
     FAILING_STEP="${FAILING_STEP:-}" \
     OMARCHY_UPDATE_LOGGED=1 \
+    OMARCHY_SOURCE_PATH="${OMARCHY_TEST_SOURCE_PATH:-}" \
     PATH="$stub_bin:$PATH" \
     "$SUDO_TEST_ROOT/bin/omarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
@@ -98,6 +100,7 @@ expected_steps() {
     omarchy-update-legacy-mac-check \
     omarchy-update-keyring \
     omarchy-update-system-pkgs \
+    ${3:+omarchy-update-dev-install} \
     omarchy-update-apple-graphics \
     omarchy-migrate:--pending \
     ${2-omarchy-restart-shell} \
@@ -122,6 +125,19 @@ diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
 pass "an update where every step works runs all of them, in order"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
 pass "an unattended update approves orphan removal"
+
+mine_source="$test_tmp/mine-source"
+mkdir -p "$mine_source/bin"
+cat >"$mine_source/bin/omarchy-update-dev-install" <<'INSTALLER'
+#!/bin/bash
+printf 'omarchy-update-dev-install unattended=%s\n' "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
+INSTALLER
+chmod +x "$mine_source/bin/omarchy-update-dev-install"
+OMARCHY_TEST_SOURCE_PATH="$mine_source" run_update -y || fail "an update reinstalls the package-backed mine runtime"
+diff <(expected_steps "" omarchy-restart-shell mine) <(steps_run) >"$test_tmp/order" ||
+  fail "an update reinstalls mine after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
+pass "an update reinstalls mine after system package updates and before migrations"
+
 [[ $(cat "$test_tmp/steps.shell-args") == "-q omarchy.system-update clear" ]] ||
   fail "a finished update clears the shell update indicator" "$(cat "$test_tmp/steps.shell-args")"
 pass "a finished update clears the shell update indicator without rechecking"

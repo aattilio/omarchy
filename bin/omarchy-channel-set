@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # omarchy:summary=Set the Omarchy package channel.
-# omarchy:args=<stable|rc|edge|dev>
+# omarchy:args=<stable|rc|edge|dev|mine>
 # omarchy:requires-sudo=true
 
 set -euo pipefail
@@ -11,8 +11,18 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-usage() { echo "Usage: omarchy-channel-set [stable|rc|edge|dev]"; }
+usage() { echo "Usage: omarchy-channel-set [stable|rc|edge|dev|mine]"; }
 fail() { echo "Error: $*" >&2; exit 1; }
+
+if [[ ${1:-} == "mine" ]]; then
+  source_path=${OMARCHY_SOURCE_PATH:-}
+  [[ -n $source_path && -d $source_path/.git ]] ||
+    fail "The mine channel needs OMARCHY_SOURCE_PATH to name its source checkout."
+  branch=$(git -C "$source_path" branch --show-current)
+  [[ $branch == "mine" ]] || fail "The configured source checkout is on '$branch', not 'mine'."
+  echo "The mine channel is active at $source_path. Upstream changes merge into this branch during omarchy update."
+  exit 0
+fi
 
 confirm_dev() {
   cat <<'WARNING'
