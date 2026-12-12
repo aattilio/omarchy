@@ -105,7 +105,7 @@ hl.config({
 })
 
 -- Scroll nicely in the terminal. TUIs launched under their own app-id
--- (org.omarchy.agent in the console, org.omarchy.btop, TUI.float, ...) no longer
+-- (org.omarchy.agent in the console, org.omarchy.btop, org.omarchy.tui, ...) no longer
 -- carry the terminal's class, but their initial title is still the terminal's
 -- name, so they are matched by that to scroll at the same rate.
 local function terminal_scroll(class, title, factor)

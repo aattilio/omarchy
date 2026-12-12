@@ -22,7 +22,7 @@ cat >"$mock_bin/omarchy-cmd-missing" <<'SH'
 [[ ! -e $OMARCHY_TEST_INSTALLED_DIR/$1 ]]
 SH
 
-cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat >"$mock_bin/omarchy-launch-presentation-terminal" <<'SH'
 #!/bin/bash
 printf '%s\0' "$@" >"$OMARCHY_TEST_TERMINAL_LOG"
 SH

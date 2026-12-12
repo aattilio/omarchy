@@ -22,7 +22,7 @@ cat > "$test_tmp/bin/omarchy-cmd-missing" <<'SH'
 #!/bin/bash
 ! omarchy-cmd-present "$1"
 SH
-cat > "$test_tmp/bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat > "$test_tmp/bin/omarchy-launch-presentation-terminal" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" > "$DICTATION_INSTALL_LOG"
 SH

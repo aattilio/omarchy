@@ -48,7 +48,7 @@ ROUTER_TOOLS = [
   {"type": "function", "function": {"name": "adjust_audio", "description": "Audio mute/unmute/up/down/set (0-100)", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["mute", "unmute", "up", "down", "set"]}, "value": {"type": "integer"}}, "required": ["action"]}}},
   {"type": "function", "function": {"name": "adjust_display", "description": "Display brightness up/down/set (1-100) or nightlight", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["up", "down", "set", "nightlight"]}, "value": {"type": "integer"}}, "required": ["action"]}}},
   {"type": "function", "function": {"name": "media_control", "description": "Media play_pause/next/previous/stop/status", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["play_pause", "next", "previous", "stop", "status"]}}, "required": ["action"]}}},
-  {"type": "function", "function": {"name": "window_action", "description": "Active window close/fullscreen/float/toggle_split/center/focus/swap/move_workspace", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["close", "fullscreen", "float", "toggle_split", "center", "focus_left", "focus_right", "focus_up", "focus_down", "swap_left", "swap_right", "move_workspace"]}, "workspace": {"type": "integer"}}, "required": ["action"]}}},
+  {"type": "function", "function": {"name": "window_action", "description": "Active window close/fullscreen/focus/swap/move_workspace", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["close", "fullscreen", "focus_left", "focus_right", "focus_up", "focus_down", "swap_left", "swap_right", "move_workspace"]}, "workspace": {"type": "integer"}}, "required": ["action"]}}},
   {"type": "function", "function": {"name": "switch_workspace", "description": "Switch workspace 1-10, next, or previous", "parameters": {"type": "object", "properties": {"target": {"type": "string"}}, "required": ["target"]}}},
   {"type": "function", "function": {"name": "desktop_action", "description": "OS capture/toggle/status/timer/cancel_tasks", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["screenshot", "screenrecord", "color_picker", "lock", "screensaver", "battery", "time", "date", "power_performance", "power_balanced", "power_saver", "toggle_idle", "toggle_dnd", "toggle_bar", "toggle_animations", "clear_notifications", "set_timer", "cancel_tasks"]}, "minutes": {"type": "integer"}, "label": {"type": "string"}}, "required": ["action"]}}},
   {"type": "function", "function": {"name": "dictate_text", "description": "Type or dictate spoken text directly into the currently focused app", "parameters": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}}},
@@ -1862,9 +1862,6 @@ _MEDIA_ACTIONS = {
 }
 _WINDOW_TOGGLES = {
   "fullscreen": ('hl.dsp.window.fullscreen({ mode = "fullscreen" })', ["fullscreen", "0"], "Toggled fullscreen."),
-  "float": ('hl.dsp.window.float({ action = "toggle" })', ["togglefloating"], "Toggled floating mode."),
-  "toggle_split": ('hl.dsp.layout("togglesplit")', ["togglesplit"], "Flipped the window split."),
-  "center": ("hl.dsp.window.center()", ["centerwindow"], "Centered the window."),
 }
 _DESKTOP_SPAWNS = {
   "screenshot": (["omarchy-capture-screenshot"], "Taking a screenshot."),
@@ -1912,7 +1909,7 @@ def execute_desktop_tool(
     if panel not in _PANEL_LABELS:
       return None
     if panel == "apps":
-      launch(["omarchy-shell", "omarchy.dock", "apps"])
+      launch(["omarchy-menu", "summon", "apps"])
     else:
       target = "omarchy.agents" if panel == "local-models" else f"omarchy.{panel}"
       launch(["omarchy-shell", "shell", "summon", target])

@@ -136,7 +136,7 @@ pass "webapp remove rejects path traversal names"
 
 # TUI install/remove enforce the same name validation and desktop escaping.
 if HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "../escape" "btop" tile icon >/dev/null 2>&1; then
+  "$ROOT/bin/omarchy-tui-install" "../escape" "btop" icon >/dev/null 2>&1; then
   fail "tui install rejects a name containing a slash"
 fi
 [[ ! -e "$tmp_dir/home/.local/share/escape.desktop" ]] ||
@@ -144,7 +144,7 @@ fi
 
 tui_inject_name=$(printf 'Inject\nExec=evil')
 HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "$tui_inject_name" "btop" tile icon >/dev/null
+  "$ROOT/bin/omarchy-tui-install" "$tui_inject_name" "btop" icon >/dev/null
 tui_inject_file="$apps_dir/$tui_inject_name.desktop"
 (( $(grep -c '^Exec=' "$tui_inject_file") == 1 )) ||
   fail "tui install escapes newlines so they cannot inject a second Exec" "$(cat "$tui_inject_file")"
@@ -160,7 +160,7 @@ fi
 # Punctuation-only TUI names share a deterministic fallback icon name across
 # install and remove, and a failed icon download leaves any existing icon intact.
 HOME="$tmp_dir/home" PATH="$tmp_dir/ibin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" tile "https://example.test/icon.png" >/dev/null
+  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" "https://example.test/icon.png" >/dev/null
 punct_icon=$(sed -n 's/^Icon=//p' "$apps_dir/!!!.desktop")
 [[ $punct_icon == tui-* && -f "$icons_dir/$punct_icon.png" ]] ||
   fail "tui install stores a deterministic fallback icon for punctuation-only names" "$punct_icon"
@@ -169,7 +169,7 @@ cp "$tmp_dir/bin"/* "$tmp_dir/failbin/"
 printf '#!/bin/bash\nexit 22\n' >"$tmp_dir/failbin/curl"
 chmod +x "$tmp_dir/failbin/curl"
 if HOME="$tmp_dir/home" PATH="$tmp_dir/failbin:$PATH" \
-  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" tile "https://example.test/fail.png" >/dev/null 2>&1; then
+  "$ROOT/bin/omarchy-tui-install" "!!!" "btop" "https://example.test/fail.png" >/dev/null 2>&1; then
   fail "tui install fails when icon download fails"
 fi
 [[ -f "$icons_dir/$punct_icon.png" ]] ||

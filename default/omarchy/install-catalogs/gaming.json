@@ -4,7 +4,7 @@
     "label": "Battle.net",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-battlenet",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-battlenet",
     "when": "omarchy-hw-x86",
     "disabled": "[[ -d $HOME/Games/battlenet ]]",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "Epic Games",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-epic",
     "when": "omarchy-hw-x86",
     "disabled": "omarchy-pkg-present epic-games-launcher-bin",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Game Vibes",
     "icon": "󰊴",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-games-vibes-install",
+    "action": "omarchy-launch-presentation-terminal omarchy-games-vibes-install",
     "when": "",
     "disabled": "",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Gaming Tools",
     "icon": "󰓅",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-tools",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-tools",
     "when": "",
     "disabled": "omarchy-pkg-present mangohud gamescope gamemode && { ! omarchy-hw-x86 || omarchy-pkg-present lib32-mangohud lib32-gamemode; }",
     "searchTerms": [
@@ -53,7 +53,7 @@
     "label": "Heroic Launcher",
     "icon": "󱓟",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-heroic",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-heroic",
     "when": "omarchy-hw-x86",
     "disabled": "omarchy-pkg-present heroic-games-launcher-bin",
     "searchTerms": [
@@ -65,7 +65,7 @@
     "label": "Lutris",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-lutris",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-lutris",
     "when": "omarchy-hw-x86",
     "disabled": "omarchy-pkg-present lutris",
     "searchTerms": [
@@ -101,7 +101,7 @@
     "label": "NVIDIA GeForce NOW",
     "icon": "󰢹",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-geforce-now",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-geforce-now",
     "when": "omarchy-hw-x86 && omarchy-region-global",
     "disabled": "flatpak info com.nvidia.geforcenow",
     "searchTerms": [
@@ -113,7 +113,7 @@
     "label": "RetroArch",
     "icon": "󰯉",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-retroarch",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-retroarch",
     "when": "",
     "disabled": "omarchy-pkg-present retroarch",
     "searchTerms": [
@@ -137,7 +137,7 @@
     "label": "Steam",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-steam",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-steam",
     "when": "",
     "disabled": "omarchy-pkg-present steam",
     "searchTerms": [
@@ -149,7 +149,7 @@
     "label": "Xbox Cloud Gaming",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-xbox-cloud",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-xbox-cloud",
     "when": "omarchy-region-global",
     "disabled": "[[ -f \"$HOME/.local/share/applications/Xbox Cloud Gaming.desktop\" ]]",
     "searchTerms": [
@@ -161,7 +161,7 @@
     "label": "Xbox Controllers",
     "icon": "󰂯",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-xbox-controllers",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-gaming-xbox-controllers",
     "when": "",
     "disabled": "{ omarchy-pkg-present xpadneo || omarchy-pkg-present xpadneo-dkms; } && omarchy-apply-bluetooth-privacy --check",
     "searchTerms": [

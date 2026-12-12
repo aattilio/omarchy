@@ -21,7 +21,7 @@ omarchy-webapp-install OpenClaw "http://127.0.0.1:18789" \
   omarchy-launch-openclaw
 
 # A first install runs onboarding right here: launching the app instead would
-# open a second floating terminal for the wizard, identical to this one.
+# open a second presentation terminal for the wizard, identical to this one.
 # omarchy-openclaw-onboard runs the wizard the way this flow needs (terminal
 # prompts, gateway as a user service, and it actually returns). A machine
 # that is already onboarded goes straight to the app.

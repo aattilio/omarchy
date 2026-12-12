@@ -43,7 +43,7 @@ esac
 
 if omarchy-cmd-missing "$command"; then
   if [[ $installing == "false" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-browser --install "$browser"
+    exec omarchy-launch-presentation-terminal omarchy-default-browser --install "$browser"
   else
     omarchy-install-browser "$browser" || exit 1
   fi
@@ -52,7 +52,7 @@ elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] 
   # which go stale when an extension or its id changes. Chrome's copy is a
   # root-owned policy, so repair it where a sudo prompt can be answered.
   if [[ $installing == "false" && $browser == "chrome" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-browser --install "$browser"
+    exec omarchy-launch-presentation-terminal omarchy-default-browser --install "$browser"
   else
     [[ $installing == "true" ]] && echo "Updating $name browser extensions..."
     omarchy-install-browser-extensions "$browser" || exit 1

@@ -17,7 +17,7 @@ if _G.omarchy_default_bindings ~= false then
   require("default.hypr.bindings.clipboard")
   require("default.hypr.bindings.input-method")
   require("default.hypr.bindings.jis")
-  require("default.hypr.bindings.tiling")
+  require("default.hypr.bindings.windows")
   require("default.hypr.bindings.utilities")
   require("default.hypr.bindings.dictation")
   require_optional.module("default.hypr.bindings.applications")
@@ -30,12 +30,13 @@ require("default.hypr.looknfeel")
 require("default.hypr.qconsole")
 require("default.hypr.input")
 require("default.hypr.windows")
-require("default.hypr.bar-inset")
-require("default.hypr.pop")
 require("default.hypr.dictation-backend")
 
 -- Current theme overrides.
 require_optional.module("omarchy.current.theme.hyprland")
+
+-- Mine keeps every managed window on Hyprland's scrolling layout.
+require("default.hypr.scrolling")
 
 -- Lighter defaults for a session that renders on the CPU, over the theme's.
 require("default.hypr.software-rendering")

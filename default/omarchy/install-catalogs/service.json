@@ -4,7 +4,7 @@
     "label": "1Password",
     "icon": "󰢁",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-1password",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-1password",
     "when": "",
     "disabled": "omarchy-pkg-present 1password",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Dropbox",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-dropbox",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-dropbox",
     "when": "[[ $(getconf PAGESIZE) == 4096 ]] && omarchy-region-global",
     "disabled": "omarchy-pkg-present dropbox",
     "searchTerms": [
@@ -52,7 +52,7 @@
     "label": "Microsoft",
     "icon": "󰍲",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-microsoft",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-microsoft",
     "when": "omarchy-region-global",
     "disabled": "app_dir=\"${XDG_DATA_HOME:-$HOME/.local/share}/applications\"; [[ -f \"$app_dir/Microsoft Outlook.desktop\" && -f \"$app_dir/Microsoft Word.desktop\" && -f \"$app_dir/Microsoft Excel.desktop\" && -f \"$app_dir/Microsoft PowerPoint.desktop\" && -f \"$app_dir/Microsoft Teams.desktop\" && -f \"$app_dir/Microsoft OneDrive.desktop\" ]]",
     "searchTerms": [
@@ -64,7 +64,7 @@
     "label": "NordVPN",
     "icon": "󱇱",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-nordvpn",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-nordvpn",
     "when": "omarchy-region-global",
     "disabled": "omarchy-pkg-present nordvpn-bin",
     "searchTerms": [
@@ -88,7 +88,7 @@
     "label": "ONCE",
     "icon": "󰏖",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-once",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-once",
     "when": "",
     "disabled": "omarchy-pkg-present once-bin",
     "searchTerms": [
@@ -100,7 +100,7 @@
     "label": "Signal",
     "icon": "󰭹",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-signal",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-signal",
     "when": "omarchy-region-global",
     "disabled": "omarchy-pkg-present signal-desktop",
     "searchTerms": [
@@ -124,7 +124,7 @@
     "label": "Tailscale",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-tailscale",
+    "action": "omarchy-launch-presentation-terminal omarchy-install-service-tailscale",
     "when": "",
     "disabled": "omarchy-pkg-present tailscale",
     "searchTerms": [

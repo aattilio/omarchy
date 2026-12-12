@@ -49,6 +49,6 @@ BarIndicator {
 
   onPressed: function() {
     if (!root.bar || !root.granted) return
-    root.bar.run("omarchy-launch-floating-terminal-with-presentation omarchy-security-passwordless-login --disable")
+    root.bar.run("omarchy-launch-presentation-terminal omarchy-security-passwordless-login --disable")
   }
 }

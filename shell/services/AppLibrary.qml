@@ -19,8 +19,6 @@ Item {
 
   property var configuredHiddenEntryIds: ({})
   property var desktopHiddenEntryIds: ({})
-  // Desktop id -> X-Omarchy-Dock-Click, which Quickshell doesn't parse.
-  property var dockClickModes: ({})
 
   // Maps an icon name to a file on disk (e.g. "omacut" -> ".../apps/omacut.svg").
   // Used as a fallback for icons that Qt's themed lookup misses because they were
@@ -140,8 +138,8 @@ Item {
     var cursorTheme = Commons.Color.mode === "dark" ? "capitaine-cursors-light" : "capitaine-cursors"
     var launchEnvironment = ["env", "XCURSOR_THEME=" + cursorTheme]
     // A terminal app goes through Omarchy's TUI launcher, which names its
-    // terminal window after the command (org.omarchy.nvim), so the dock and
-    // titlebars can tell Neovim from the terminal it runs in.
+    // terminal window after the command (org.omarchy.nvim), so window rules
+    // can identify the terminal by the command it runs.
     var command = root.terminalCommand(DesktopEntries.byId(id))
     if (command.length > 0) {
       Util.execArgv(launchEnvironment.concat(["omarchy-launch-tui"].concat(command)))
@@ -201,22 +199,15 @@ Item {
 
   function loadDesktopEntryScan(rawText) {
     var hidden = ({})
-    var dockClicks = ({})
     var lines = String(rawText || "").split(/\n/)
     for (var i = 0; i < lines.length; i++) {
       var fields = lines[i].split("\t")
       var id = root.normalizeDesktopId(fields[fields.length - 1])
       if (id.length === 0) continue
       if (fields[0] === "hidden") hidden[id] = true
-      else if (fields[0] === "dock-click") dockClicks[id] = fields[1]
     }
     root.desktopHiddenEntryIds = hidden
-    root.dockClickModes = dockClicks
     root.appsChanged()
-  }
-
-  function dockClickMode(desktopId) {
-    return root.dockClickModes[root.normalizeDesktopId(desktopId)] || ""
   }
 
   function iconIndexScanCommand() {

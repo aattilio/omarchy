@@ -113,7 +113,7 @@ Panel {
     var args = signOutArgs(target)
     // Copilot signs out only inside a session of its own, in a terminal.
     if (target.providerId === "copilot") {
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", "omarchy-agent-account-remove --yes --agent copilot"])
+      Util.execArgv(["omarchy-launch-presentation-terminal", "omarchy-agent-account-remove --yes --agent copilot"])
       root.close()
       return
     }
@@ -900,7 +900,7 @@ Panel {
     var recipe = Util.shellQuote(String(model.recipe))
     var command = model.panelSetup ? "printf %s " + Util.shellQuote(String(model.output)) + "; false"
       : "omarchy-models logs " + recipe + "; logs=$?; omarchy-models dismiss " + recipe + " >/dev/null 2>&1; (exit $logs)"
-    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", command])
+    Util.execArgv(["omarchy-launch-presentation-terminal", command])
     root.close()
   }
 
@@ -938,7 +938,7 @@ Panel {
     if (!offer || offer.shortfall) return
     if (offer.link) {
       root.close()
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation", "omarchy-models link setup"])
+      Util.execArgv(["omarchy-launch-presentation-terminal", "omarchy-models link setup"])
       return
     }
     // A tailnet model not paired yet is paired with in the background, its
@@ -1126,14 +1126,14 @@ Panel {
   // Every other provider OpenCode signs in to, in its own picker.
   function openOpenCodeLogin() {
     root.close()
-    Util.execArgv(["omarchy-launch-floating-terminal-with-presentation",
+    Util.execArgv(["omarchy-launch-presentation-terminal",
                    'omarchy-install-ai-cli opencode && opencode auth login && { [[ -n $(omarchy-default-agent) ]] || omarchy-default-agent --select opencode; }'])
   }
 
   function openTerminalLogin(id) {
     root.close()
     if (id === "kimi") {
-      Util.execArgv(["omarchy-launch-floating-terminal-with-presentation",
+      Util.execArgv(["omarchy-launch-presentation-terminal",
                      'omarchy-install-ai-cli kimi && kimi login && { omarchy-shell omarchy.agents showAgent kimi true >/dev/null 2>&1 || true; } && { omarchy-agent-launcher kimi || true; } && { omarchy-agent-usage-update --force kimi || true; } && { [[ -n $(omarchy-default-agent) ]] || omarchy-default-agent --select kimi; }'])
     }
   }

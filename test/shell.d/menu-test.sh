@@ -94,7 +94,7 @@ assertDeepEqual(
 const shippedMenu = fs.readFileSync(path.join(root, 'default/omarchy/omarchy-menu.jsonc'), 'utf8')
 const goodRows = menu.parseMenuJsonc(shippedMenu)
 const appsEntry = goodRows.find(item => item.id === 'apps')
-assertEqual(appsEntry.kind, 'menu', 'Apps opens as a submenu instead of dispatching a dock action')
+assertEqual(appsEntry.kind, 'menu', 'Apps opens as a submenu')
 assertEqual(appsEntry.provider, 'apps', 'Apps submenu loads the shared app catalog')
 assert(goodRows.length > 0, 'menu reads the shipped file')
 assertEqual(menu.keepMenuRows(goodRows, shippedMenu.slice(0, Math.floor(shippedMenu.length / 2)), true), goodRows, 'menu keeps its rows when the shipped file is read half-written')
@@ -206,7 +206,7 @@ const appActionFor = require('vm').runInNewContext(`({ ${actionForSource} }).act
 })
 assertEqual(
   appActionFor('voxtype-bin'),
-  'omarchy-launch-floating-terminal-with-presentation omarchy-install-dictation-voxtype',
+  'omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype',
   'the Apps catalog configures Voxtype before returning to the picker'
 )
 
@@ -385,29 +385,6 @@ assert(
   assertDeepEqual(checked({ background: 'none' }), ['clear'], 'menu checks Clear Bar while the bar has no background')
   assertDeepEqual(checked({ transparent: true }), ['clear'], 'menu checks Clear Bar for a bar made transparent before backgrounds')
   assertDeepEqual(checked({ transparent: false }), ['opaque'], 'menu checks Opaque Bar for a bar explicitly opaque before backgrounds')
-  fs.rmSync(home, { recursive: true, force: true })
-}
-
-// Exactly the dock's current position is checked, and a shell.json without
-// one has the dock at the bottom.
-{
-  const os = require('os')
-  const { execFileSync } = require('child_process')
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'menu-dock-position-'))
-  fs.mkdirSync(path.join(home, '.config/omarchy'), { recursive: true })
-  const checked = dock => {
-    fs.writeFileSync(path.join(home, '.config/omarchy/shell.json'), JSON.stringify({ version: 1, dock }))
-    return ['top', 'bottom', 'left', 'right'].filter(position => {
-      try {
-        execFileSync('bash', ['-c', defaultById[`appearance.dock.position.${position}`].checked], { env: { ...process.env, HOME: home, OMARCHY_PATH: root, PATH: `${root}/bin:${process.env.PATH}` } })
-        return true
-      } catch (e) {
-        return false
-      }
-    })
-  }
-  assertDeepEqual(checked(undefined), ['bottom'], 'menu checks Bottom Dock while no position is set')
-  assertDeepEqual(checked({ position: 'left' }), ['left'], 'menu checks Left Dock while the dock is on the left')
   fs.rmSync(home, { recursive: true, force: true })
 }
 

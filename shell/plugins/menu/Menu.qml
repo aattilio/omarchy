@@ -390,7 +390,7 @@ Item {
       script: "[[ $(omarchy-boot-backend) == systemd-boot ]] || exit 0; omarchy-snapshot list 2>/dev/null | while IFS=$'\\t' read -r n title; do [[ -z $n ]] && continue; printf '%s\\t%s\\t\\n' \"$title\" \"$n\"; done",
       icon: "\udb80\udc6f",
       volatile: true,
-      actionFor: function(value) { return "omarchy-launch-floating-terminal-with-presentation omarchy-snapshot boot " + Util.shellQuote(value) }
+      actionFor: function(value) { return "omarchy-launch-presentation-terminal omarchy-snapshot boot " + Util.shellQuote(value) }
     },
     // Rows carry a fourth field (the English name) so searching "danish"
     // finds the row labeled with its native name; mergeProviderRows turns
@@ -411,14 +411,14 @@ Item {
         // its package alone doesn't supply, so it goes through the gaming
         // installer that sets those up.
         if (value === "epic-games-launcher-bin")
-          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic"
+          return "omarchy-launch-presentation-terminal omarchy-install-gaming-epic"
         if (value === "voxtype-bin")
-          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-dictation-voxtype"
+          return "omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype"
         if (value === "sunshine")
-          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-service-sunshine"
+          return "omarchy-launch-presentation-terminal omarchy-install-service-sunshine"
         if (value === "voxtype-bin")
-          return "omarchy-launch-floating-terminal-with-presentation omarchy-install-dictation-voxtype"
-        return "omarchy-launch-floating-terminal-with-presentation omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
+          return "omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype"
+        return "omarchy-launch-presentation-terminal omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
       }
     },
     "install-ai-desktop": installCatalogProvider("ai-desktop", ""),
@@ -443,7 +443,7 @@ Item {
       icon: icon,
       volatile: true,
       actionFor: function(value) {
-        return "omarchy-launch-floating-terminal-with-presentation omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
+        return "omarchy-launch-presentation-terminal omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
       }
     }
   }

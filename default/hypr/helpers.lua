@@ -16,15 +16,6 @@ o.chromium_browsers = "((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]
 
 o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_browser\\.zen|librewolf|io\\.gitlab\\.librewolf-community)"
 
--- Apps that draw their own header with a close button: these browsers and
--- Omarchy's PDF reader and disk utility. Floating workspaces give them no
--- titlebar. Web apps keep theirs, having no tab strip to drag the window by.
---
--- Their maximize requests stay suppressed: Hyprland reports every app as
--- maximized and takes any maximize request as a toggle, so a browser's request
--- to return to "maximized" after leaving fullscreen would maximize a normal window.
-o.self_framed_apps = "(" .. o.chromium_browsers .. "|omadoc|omadisk)"
-
 local function file_exists(path)
   local file = io.open(path, "r")
   if file then
@@ -357,15 +348,7 @@ function o.software_rendering_defaults()
     and not file_exists(paths.home .. "/.local/state/omarchy/toggles/animations-without-gpu")
 end
 
--- What makes apps float on their own account, so a floating workspace can
--- leave their floating to them: the class and title patterns of rules that
--- float them, the tags rules float, and the patterns of rules that tag them.
-o.floating_apps = { class = {}, title = {}, tags = {}, tagged = {} }
--- Helpers reload before workspace modes, so discard the previous config's hook.
-o.floating_apps_changed = nil
-
 function o.window(match, rules)
-  local floating_changed = false
   rules.match = rules.match or {}
 
   if type(match) == "string" then
@@ -376,36 +359,7 @@ function o.window(match, rules)
     end
   end
 
-  if rules.float == true then
-    -- Only a rule floating a tag alone floats everything with that tag; one
-    -- that also names a class or title floats just those, recorded below.
-    if type(rules.match.tag) == "string" and rules.match.class == nil and rules.match.title == nil then
-      o.floating_apps.tags[rules.match.tag] = true
-      floating_changed = true
-    end
-    for _, key in ipairs({ "class", "title" }) do
-      if type(rules.match[key]) == "string" then
-        table.insert(o.floating_apps[key], rules.match[key])
-        floating_changed = true
-      end
-    end
-  end
-
-  if type(rules.tag) == "string" and rules.tag:sub(1, 1) == "+" then
-    local tag = rules.tag:sub(2)
-    o.floating_apps.tagged[tag] = o.floating_apps.tagged[tag] or {}
-    for _, key in ipairs({ "class", "title" }) do
-      if type(rules.match[key]) == "string" then
-        table.insert(o.floating_apps.tagged[tag], { key = key, pattern = rules.match[key] })
-        floating_changed = true
-      end
-    end
-  end
-
   hl.window_rule(rules)
-  if floating_changed and o.floating_apps_changed then
-    o.floating_apps_changed()
-  end
 end
 
 -- Opt a window in to Omarchy's standard active/inactive transparency. The tag

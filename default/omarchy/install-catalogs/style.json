@@ -16,7 +16,7 @@
     "label": "Icons",
     "icon": "󰠱",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-icons-install",
+    "action": "omarchy-launch-presentation-terminal omarchy-icons-install",
     "when": "",
     "disabled": "",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Theme",
     "icon": "󰸌",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation omarchy-theme-install",
+    "action": "omarchy-launch-presentation-terminal omarchy-theme-install",
     "when": "",
     "disabled": "",
     "searchTerms": [

@@ -33,5 +33,5 @@ else
     echo "No installer available for dictation backend: $backend" >&2
     exit 1
   fi
-  omarchy-launch-floating-terminal-with-presentation "$installer"
+  omarchy-launch-presentation-terminal "$installer"
 fi

@@ -42,7 +42,7 @@ esac
 
 if omarchy-cmd-missing "$editor"; then
   if [[ $installing == "false" ]]; then
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-editor --install "$selection"
+    exec omarchy-launch-presentation-terminal omarchy-default-editor --install "$selection"
   else
     case "$selection" in
     plain) echo "Installing $name..."; omarchy-pkg-add plain ;;

@@ -4,7 +4,7 @@
     "label": "Amp",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli amp'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli amp'",
     "when": "",
     "disabled": "omarchy-pkg-present amp-cli",
     "searchTerms": [
@@ -16,7 +16,7 @@
     "label": "Antigravity",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli agy'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli agy'",
     "when": "",
     "disabled": "omarchy-pkg-present antigravity-cli",
     "searchTerms": [
@@ -28,7 +28,7 @@
     "label": "Claude Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli claude'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli claude'",
     "when": "",
     "disabled": "omarchy-pkg-present claude-code",
     "searchTerms": [
@@ -40,7 +40,7 @@
     "label": "Codex",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli codex'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli codex'",
     "when": "",
     "disabled": "omarchy-pkg-present openai-codex",
     "searchTerms": [
@@ -52,7 +52,7 @@
     "label": "Crush",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli crush'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli crush'",
     "when": "",
     "disabled": "omarchy-pkg-present crush-bin",
     "searchTerms": [
@@ -64,7 +64,7 @@
     "label": "Cursor CLI",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli cursor-agent'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli cursor-agent'",
     "when": "",
     "disabled": "omarchy-pkg-present cursor-cli",
     "searchTerms": [
@@ -76,7 +76,7 @@
     "label": "DeepSeek Harness",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli dsh'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli dsh'",
     "when": "",
     "disabled": "omarchy-pkg-present deepseek-dsh",
     "searchTerms": [
@@ -88,7 +88,7 @@
     "label": "Devin",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli devin'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli devin'",
     "when": "",
     "disabled": "omarchy-pkg-present devin-cli",
     "searchTerms": [
@@ -100,7 +100,7 @@
     "label": "Freebuff",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli freebuff'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli freebuff'",
     "when": "",
     "disabled": "omarchy-pkg-present freebuff",
     "searchTerms": [
@@ -112,7 +112,7 @@
     "label": "GitHub Copilot",
     "icon": "",
     "iconFont": "",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli copilot'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli copilot'",
     "when": "",
     "disabled": "omarchy-pkg-present github-copilot-cli",
     "searchTerms": [
@@ -124,7 +124,7 @@
     "label": "Grok Build",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli grok'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli grok'",
     "when": "",
     "disabled": "omarchy-pkg-present grok-cli",
     "searchTerms": [
@@ -136,7 +136,7 @@
     "label": "Kilo",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli kilo'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli kilo'",
     "when": "",
     "disabled": "omarchy-pkg-present kilocode-cli",
     "searchTerms": [
@@ -148,7 +148,7 @@
     "label": "Kimi Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli kimi'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli kimi'",
     "when": "",
     "disabled": "omarchy-pkg-present kimi-code",
     "searchTerms": [
@@ -160,7 +160,7 @@
     "label": "MiniMax Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli mcode'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli mcode'",
     "when": "",
     "disabled": "omarchy-pkg-present minimax-code",
     "searchTerms": [
@@ -172,7 +172,7 @@
     "label": "Muse Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli muse'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli muse'",
     "when": "",
     "disabled": "omarchy-pkg-present muse-code",
     "searchTerms": [
@@ -184,7 +184,7 @@
     "label": "Oh My Pi",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli omp'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli omp'",
     "when": "",
     "disabled": "omarchy-pkg-present oh-my-pi",
     "searchTerms": [
@@ -208,7 +208,7 @@
     "label": "OpenCode",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli opencode'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli opencode'",
     "when": "",
     "disabled": "omarchy-pkg-present opencode",
     "searchTerms": [
@@ -220,7 +220,7 @@
     "label": "Ori",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli ori'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli ori'",
     "when": "",
     "disabled": "omarchy-pkg-present openrouter-ori",
     "searchTerms": [
@@ -232,7 +232,7 @@
     "label": "Qwen Code",
     "icon": "",
     "iconFont": "omarchy",
-    "action": "omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli qwen'",
+    "action": "omarchy-launch-presentation-terminal 'omarchy-install-ai-cli qwen'",
     "when": "",
     "disabled": "omarchy-pkg-present qwen-code",
     "searchTerms": [

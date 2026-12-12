@@ -46,7 +46,7 @@ omarchy-notification-wait || true
 if [[ -n $snapshot ]]; then
   omarchy-notification-send -u critical --transient -g "󰁯" "$(omarchy-i18n boot.runningSnapshot.title "$snapshot")" \
     "$(omarchy-i18n boot.runningSnapshot.body)" \
-    --exec omarchy-launch-floating-terminal-with-presentation omarchy-snapshot restore "$snapshot"
+    --exec omarchy-launch-presentation-terminal omarchy-snapshot restore "$snapshot"
 fi
 
 if [[ -n $notice_id && $(cat "$seen_file" 2>/dev/null) != "$notice_id" ]]; then

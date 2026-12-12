@@ -27,7 +27,7 @@ if ! omarchy-cmd-present openclaw && omarchy-pkg-present openclaw; then
       exit 1
     fi
   else
-    exec omarchy-launch-floating-terminal-with-presentation 'omarchy-install-openclaw-cli --now && omarchy-launch-openclaw'
+    exec omarchy-launch-presentation-terminal 'omarchy-install-openclaw-cli --now && omarchy-launch-openclaw'
   fi
 fi
 
@@ -48,7 +48,7 @@ if [[ ! -f $HOME/.openclaw/openclaw.json ]]; then
     # finishing it lands the user in the app. Single quotes so $HOME expands
     # in the spawned terminal.
     # shellcheck disable=SC2016
-    exec omarchy-launch-floating-terminal-with-presentation \
+    exec omarchy-launch-presentation-terminal \
       'omarchy-openclaw-onboard && [[ -f $HOME/.openclaw/openclaw.json ]] && omarchy-launch-openclaw'
   fi
 fi

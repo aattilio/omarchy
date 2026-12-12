@@ -35,7 +35,7 @@ ShellRoot {
 
   // Defer post-reveal service/panel/watcher startup by one tick after
   // startupPending clears so the reveal frame commits to Wayland before
-  // heavier deferred services (dock, idle, overlays) compile on the main thread.
+  // heavier deferred services compile on the main thread.
   Timer {
     id: deferredStartupTimer
     interval: 50
@@ -65,7 +65,7 @@ ShellRoot {
       if (event.name !== "changefloatingmode") return
       const change = event.data.match(/^(?:0x)?([a-fA-F0-9]+),1$/)
       if (change)
-        Quickshell.execDetached(["hyprctl", "eval", 'if o and o.enforce_tiled_window then o.enforce_tiled_window("address:0x' + change[1] + '") end'])
+        Quickshell.execDetached(["hyprctl", "eval", 'if o and o.enforce_scrolling_window then o.enforce_scrolling_window("address:0x' + change[1] + '") end'])
     }
   }
 
@@ -1877,7 +1877,7 @@ ShellRoot {
       shell.toggle("omarchy.menu", JSON.stringify({ menu: entry.target }))
     } else if (entry.kind === "ipc") {
       // "media.next" runs the media service's own IPC handler for next;
-      // dotted plugin targets like "omarchy.dock.apps" dispatch through
+      // dotted plugin targets dispatch through
       // IpcRegistry in-process.
       var dot = entry.target.lastIndexOf(".")
       var target = entry.target.slice(0, dot)

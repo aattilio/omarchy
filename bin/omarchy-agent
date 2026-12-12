@@ -67,7 +67,7 @@ while (($#)); do
       shift
       ;;
     # A launcher of its own (Codex, Claude Code, Grok Build) gives its windows
-    # their own class, so the dock keeps them under that launcher.
+    # their own class, so Hyprland can identify their windows precisely.
     --app-id=*)
       app_id=${1#--app-id=}
       shift
@@ -153,13 +153,13 @@ fi
 if [[ $check_only != "true" ]] && omarchy-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && omarchy-pkg-present openclaw; }; then
   # An agent you still have a sign-in for can be missing its CLI: removed, or
   # signed in to on another machine and copied over. Launching it installs the
-  # CLI first and then opens as asked, in this terminal or a floating one.
+  # CLI first and then opens as asked, in this terminal or a presentation one.
   if omarchy-install-ai-cli --package "$agent" &>/dev/null; then
     if [[ -t 0 ]]; then
       omarchy-install-ai-cli "$agent" || exit 1
     else
       printf -v relaunch '%q ' omarchy-agent "${launch_args[@]}"
-      exec omarchy-launch-floating-terminal-with-presentation "omarchy-install-ai-cli $agent && ${relaunch% }"
+      exec omarchy-launch-presentation-terminal "omarchy-install-ai-cli $agent && ${relaunch% }"
     fi
   else
     echo "$agent is not installed. Choose an installed agent with: omarchy default agent <name>" >&2

@@ -3,7 +3,7 @@ name: omarchy
 description: >
   REQUIRED for end-user customization of an Omarchy desktop, and when editing ANY file in ~/.config/
   (hypr, omarchy, alacritty, foot, kitty, ghostty). Triggers: Hyprland, keybindings, monitors, window
-  rules, gaps, borders, blur, opacity, animations, workspaces, the bar, dock and widgets, themes, fonts,
+  rules, gaps, borders, blur, opacity, animations, workspaces, the bar and widgets, themes, fonts,
   backgrounds, terminal config, default apps (browser, terminal, editor), web apps, installing software,
   environment variables, keyboard layouts, language, power profiles, night light, idle, lock screen,
   screenshots, screen recording, reminders, and user-facing omarchy commands. Not for Omarchy source
@@ -25,7 +25,7 @@ Deeper instructions for common areas live next to this file. Read the
 matching guide before starting:
 
 - [`hyprland.md`](hyprland.md) - keybindings, monitors, window look and feel, keyboard and touchpad, window rules
-- [`shell.md`](shell.md) - the Omarchy shell: bar layout, dock, built-in widgets, idle behavior
+- [`shell.md`](shell.md) - the Omarchy shell: bar layout, built-in widgets, idle behavior
 - [`theming.md`](theming.md) - switching and tweaking themes, backgrounds, fonts, icons, and the boot screen
 - [`apps.md`](apps.md) - default apps, web app and TUI launchers, installing and removing software
 - [`system.md`](system.md) - environment variables, toggles, language, power, network, audio, security, updates
@@ -103,7 +103,7 @@ Omarchy is built on:
 |-----------|---------|-----------------|
 | **Arch Linux** | Base OS | `/etc/`, `~/.config/` |
 | **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
-| **Omarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/omarchy/shell.json` |
+| **Omarchy shell** | Bar, notifications, panels, OSD (Quickshell) | `~/.config/omarchy/shell.json` |
 | **Launcher/menus** | Quickshell menu | `~/.config/omarchy/extensions/omarchy-menu.jsonc` |
 | **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
 | **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
@@ -145,7 +145,7 @@ Run `omarchy --help` for the full list. The most common groups:
 | `omarchy toggle` | Toggle feature on/off | `omarchy toggle idle` |
 | `omarchy theme` | Theme and background | `omarchy theme set <name>` |
 | `omarchy font` / `icons` | Monospace font, app icon set | `omarchy font set <name>` |
-| `omarchy bar` / `dock` | Bar and dock layout | `omarchy bar position bottom` |
+| `omarchy bar` | Bar layout | `omarchy bar position bottom` |
 | `omarchy hyprland` | Windows, monitors, layouts | `omarchy hyprland monitor scaling --monitor DP-1 1.5` |
 | `omarchy display` | Text scaling everywhere | `omarchy display text size 14` |
 | `omarchy device` | Touchpad, touchscreen, keyboard top row | `omarchy device touchpad off` |

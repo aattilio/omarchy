@@ -435,7 +435,7 @@ pass "update lock requires a private non-symlink runtime directory"
 # A notification action has no terminal. During an update, a terminal opened
 # for the switch would cover the updater's reboot prompt, so the offer goes back
 # up instead, and the terminal opens only once no update holds the lock.
-write_stub omarchy-launch-floating-terminal-with-presentation 'touch "$CHROME_SWITCH_LAUNCHED"'
+write_stub omarchy-launch-presentation-terminal 'touch "$CHROME_SWITCH_LAUNCHED"'
 write_stub omarchy-notification-wait 'exit 0'
 write_stub omarchy-notification-send 'printf "%s\n" "$*" >>"$CHROME_SWITCH_NOTIFIED"'
 write_stub omarchy-i18n 'printf "%s\n" "$1"'

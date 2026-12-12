@@ -30,7 +30,7 @@ if [[ ! -t 0 ]]; then
     omarchy-notification-send --transient -g 󰊯 "$(omarchy-i18n update.alreadyRunning)"
     exec "$0" --offer
   else
-    exec omarchy-launch-floating-terminal-with-presentation omarchy-default-browser-switch-to-chrome
+    exec omarchy-launch-presentation-terminal omarchy-default-browser-switch-to-chrome
   fi
 fi
 
@@ -52,13 +52,5 @@ if pkill -x chromium; then
     sleep 0.2
   done
 fi
-
-mapfile -t pinned < <(omarchy-dock pinned)
-for i in "${!pinned[@]}"; do
-  if [[ ${pinned[i]} == "chromium" ]]; then
-    pinned[i]=google-chrome
-    omarchy-dock pinned "${pinned[@]}" >/dev/null
-  fi
-done
 
 omarchy-launch-browser

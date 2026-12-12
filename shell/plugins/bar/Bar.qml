@@ -56,7 +56,7 @@ Item {
   property bool useTransparentForeground: false
   property bool transparent: false
   // A soft edge gradient behind a clear bar when the wallpaper strip cannot
-  // hold readable contrast on its own, matching the dock's mist.
+  // hold readable contrast on its own, matching the bar's mist.
   property bool barMist: false
   // The shell has just started. A bar going clear at runtime keeps its
   // background until its text color is known, but at startup there is no bar
@@ -1893,7 +1893,7 @@ Item {
 
   // Soft background-tinted mist behind a clear bar when the wallpaper strip
   // cannot hold readable contrast on its own. Lives on the bottom layer so it
-  // softens only the wallpaper and never clouds tiled or floating windows.
+  // softens only the wallpaper and never clouds application windows.
   // Stays mapped (empty) while in clear mode so fading in never loses its
   // opening frames to a ~150ms Wayland layer-surface remap.
   // How much of the mist is up, 0 to 1, moving with the text it sits behind

@@ -9,7 +9,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 mkdir -p "$test_tmp/bin"
 
 export OMARCHY_TEST_TRANSCODE_LOG="$test_tmp/transcode.log"
-cat >"$test_tmp/bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
+cat >"$test_tmp/bin/omarchy-launch-presentation-terminal" <<'SH'
 #!/bin/bash
 exec bash -c "$1"
 SH
@@ -21,7 +21,7 @@ case $1 in
   cancel) exit 130 ;;
 esac
 SH
-chmod +x "$test_tmp/bin/omarchy-launch-floating-terminal-with-presentation" "$test_tmp/bin/omarchy-transcode"
+chmod +x "$test_tmp/bin/omarchy-launch-presentation-terminal" "$test_tmp/bin/omarchy-transcode"
 export PATH="$test_tmp/bin:$ROOT/bin:$PATH"
 
 if omarchy-transcode-files good fail later; then

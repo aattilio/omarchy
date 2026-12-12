@@ -48,7 +48,7 @@ fi
 # running on its own rather than as a child the shell would take down with it.
 uninstall_in_terminal() {
   echo "terminal"
-  omarchy-launch-floating-terminal-with-presentation "$1" &>/dev/null &
+  omarchy-launch-presentation-terminal "$1" &>/dev/null &
 }
 
 desktop_file=""
