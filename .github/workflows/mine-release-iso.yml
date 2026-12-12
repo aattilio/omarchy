@@ -152,10 +152,11 @@ jobs:
               ./bin/omarchy-iso-test "$iso" --sync-all "$OMARCHY_PATH" --no-preview
             '
       - uses: actions/upload-artifact@v7.0.2
+        if: always()
         with:
           name: mine-release-iso-${{ github.run_number }}
           path: |
             src/omarchy-iso/release/*.iso
             src/omarchy-iso/test-runs/**
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
