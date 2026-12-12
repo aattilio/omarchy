@@ -127,6 +127,23 @@ jobs:
               if marker not in source:
                   raise SystemExit("ISO package builder changed; update the mine overlay")
               builder.write_text(source.replace(marker, addition, 1))
+
+          builder = Path("src/omarchy-iso/builder/build-iso.sh")
+          source = builder.read_text()
+          marker = "mapfile -t image_packages < <(image_package_list)\n"
+          addition = marker + "\n".join([
+              "if [[ -f /omarchy-source/install/omarchy-base.packages ]] &&",
+              "  grep -qx omasecrets /omarchy-source/install/omarchy-base.packages; then",
+              '  echo "mine uses omasecrets; omitting gnome-keyring from the installed root image" >&2',
+              "  mapfile -t image_packages < <(",
+              '    printf "%s\\n" "${image_packages[@]}" | grep -Fxv gnome-keyring',
+              "  )",
+              "fi",
+          ]) + "\n"
+          if addition not in source:
+              if marker not in source:
+                  raise SystemExit("ISO root image package list changed; update the mine overlay")
+              builder.write_text(source.replace(marker, addition, 1))
       - name: Build mine ISO
         working-directory: src/omarchy-iso
         env:
