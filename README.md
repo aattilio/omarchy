@@ -84,6 +84,10 @@ The manual lives in [`manual/`](manual/), which is its authoritative source.
 - [Troubleshooting](manual/50-troubleshooting.md)
 - [FAQ](manual/51-faq.md)
 
+## The downstream `local` branch
+
+This fork tracks Omarchy's `quattro` branch while keeping its personal changes on `local`. The update flow, local desktop choices, and automation boundaries are documented in [`docs/local-runtime.md`](docs/local-runtime.md).
+
 ## License
 
 Omarchy is released under the [MIT License](https://opensource.org/licenses/MIT).
