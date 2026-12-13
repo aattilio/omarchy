@@ -604,6 +604,8 @@ printf '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","c
   // Streaming thinking, live tool-call drafting, and step completion across all 5 agents.
   const streamBin = fs.mkdtempSync(path.join(os.tmpdir(), 'vibes-stream-bin-'));
   const claudeArgsFile = path.join(streamBin, 'claude-args.txt');
+  const agyArgsFile = path.join(streamBin, 'agy-args.txt');
+  const codexArgsFile = path.join(streamBin, 'codex-args.txt');
   const writeMockJsonl = (name, records, prelude = '') => {
     const body = records.map(r => `cat <<'JSON'\n${JSON.stringify(r)}\nJSON`).join('\n');
     fs.writeFileSync(path.join(streamBin, name), `#!/bin/bash\n${prelude}${body}\n`, { mode: 0o755 });
@@ -639,7 +641,7 @@ printf '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","c
     { event: 'step_update', step_update: { conversation_id: 'agy-1', step_index: 2, state: 'DONE', step_type: 'tool', tool_name: 'view_file', duration_seconds: 0.2, tool_info: { name: 'view_file', parameters: { Path: 'index.html' } } } },
     { event: 'step_update', step_update: { conversation_id: 'agy-1', step_index: 3, state: 'ACTIVE', step_type: 'agent_response', text_delta: 'Tuned camera.' } },
     { event: 'result', result: { conversation_id: 'agy-1', status: 'SUCCESS', response: 'Tuned camera.' } },
-  ]);
+  ], `printf '%s\\n' "$*" > "${agyArgsFile}"\n`);
   writeMockJsonl('codex', [
     { type: 'thread.started', thread_id: 'cx-1' },
     { type: 'item.updated', item: { id: 'r1', type: 'reasoning', text: '**Tuning gravity**' } },
@@ -648,7 +650,7 @@ printf '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","c
     { type: 'item.completed', item: { id: 'fc1', type: 'file_change', changes: [{ path: 'index.html', kind: 'update' }] } },
     { type: 'item.updated', item: { id: 'm1', type: 'agent_message', text: 'Gravity' } },
     { type: 'item.completed', item: { id: 'm1', type: 'agent_message', text: 'Gravity updated.' } },
-  ]);
+  ], `printf '%s\\n' "$*" > "${codexArgsFile}"\n`);
   writeMockJsonl('opencode', [
     { type: 'reasoning', sessionID: 'oc-1', part: { type: 'reasoning', text: 'Checking audio synth' } },
     { type: 'tool_use', sessionID: 'oc-1', part: { type: 'tool', callID: 'oc-t1', tool: 'edit', state: { status: 'completed', input: { file_path: 'index.html' } } } },
@@ -712,16 +714,21 @@ printf '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","c
 
     const claudeEvs = await collectTurn('claude');
     assert.match(fs.readFileSync(claudeArgsFile, 'utf8'), /--include-partial-messages/, 'claude must enable --include-partial-messages');
+    assert.match(fs.readFileSync(claudeArgsFile, 'utf8'), /--permission-mode acceptEdits --tools Read,Write,Edit,Glob,Grep/, 'claude must keep shell and unrestricted tools unavailable');
     assert.equal(joinText(claudeEvs, 'agent:thinking'), 'Checking physics loop', 'claude thinking must stream once without assistant-message duplication');
     assert.equal(joinText(claudeEvs, 'agent:delta'), 'Boosted speed.', 'claude text must stream once without assistant-message duplication');
     assert.ok(claudeEvs.some(e => e.type === 'agent:activity' && e.id === 'tu1' && e.label === 'Editing index.html' && e.state === 'done'));
 
     const agyEvs = await collectTurn('agy');
+    assert.match(fs.readFileSync(agyArgsFile, 'utf8'), /--sandbox --mode=accept-edits/, 'agy must stay sandboxed and approve only workspace edits');
+    assert.doesNotMatch(fs.readFileSync(agyArgsFile, 'utf8'), /dangerously-skip-permissions/, 'agy must not disable its sandbox or approvals');
     assert.equal(joinText(agyEvs, 'agent:thinking'), 'Inspecting layout');
     assert.equal(joinText(agyEvs, 'agent:delta'), 'Tuned camera.');
     assert.ok(agyEvs.some(e => e.type === 'agent:activity' && e.label === 'Reading index.html' && e.state === 'done'), 'agy tool_info.parameters.Path must format file label');
 
     const codexEvs = await collectTurn('codex');
+    assert.match(fs.readFileSync(codexArgsFile, 'utf8'), /--sandbox workspace-write --ask-for-approval never/, 'codex must limit writes to the workspace sandbox');
+    assert.doesNotMatch(fs.readFileSync(codexArgsFile, 'utf8'), /dangerously-bypass-approvals-and-sandbox/, 'codex must retain its sandbox');
     assert.equal(joinText(codexEvs, 'agent:thinking'), '**Tuning gravity**\nLowering fall speed.', 'codex reasoning snapshots must emit incremental deltas without duplication');
     assert.equal(joinText(codexEvs, 'agent:delta'), 'Gravity updated.', 'codex agent_message snapshots must emit incremental deltas without duplication');
     assert.ok(codexEvs.some(e => e.type === 'agent:activity' && e.label === 'Editing index.html' && e.state === 'done'));
