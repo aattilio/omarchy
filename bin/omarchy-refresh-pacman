@@ -21,8 +21,8 @@ if [[ -z $channel ]]; then
   channel=$(omarchy-channel-current) || exit 1
   case "$channel" in
     stable | rc | edge) ;;
-    # A linked checkout uses the edge packages, just like channel-set dev.
-    dev) channel=edge ;;
+    # Development and the local downstream branch both use the edge packages.
+    dev | local) channel=edge ;;
     unknown) channel=$(omarchy_pacman_default_channel "$platform") || exit 1 ;;
     *)
       echo "Cannot tell this machine's channel. No repository configuration changed." >&2

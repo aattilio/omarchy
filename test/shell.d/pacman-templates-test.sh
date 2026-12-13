@@ -203,17 +203,17 @@ PY
 done
 pass "a refresh renders and copies the named channel, or the platform default when the current channel is unknown, then runs the hook and the upgrade"
 
-for channel in stable rc edge dev; do
+for channel in stable rc edge dev local; do
   reset_boundary
   SUDO_TEST_CHANNEL=$channel refresh || fail "refresh preserves $channel" "$(cat "$boundary_tmp/output")"
   expected=$channel
-  [[ $channel != "dev" ]] || expected=edge
+  [[ $channel != "dev" && $channel != "local" ]] || expected=edge
   grep -F "step:cp $SUDO_TEST_ROOT/default/pacman/pacman-$expected.conf " "$SUDO_TEST_LOG" >/dev/null ||
     fail "$channel refresh uses $expected repositories" "$(events)"
   grep -F "step:cp $SUDO_TEST_ROOT/default/pacman/mirrorlist-$expected " "$SUDO_TEST_LOG" >/dev/null ||
     fail "$channel refresh uses $expected mirrors" "$(events)"
 done
-pass "a refresh with no channel preserves stable, rc and edge, and uses edge for a linked dev checkout"
+pass "a refresh with no channel preserves stable, rc and edge, and uses edge for dev and local source checkouts"
 
 reset_boundary
 SUDO_TEST_CHANNEL=edge SUDO_TEST_CHANNEL_FAIL=1 refresh rc || fail "explicit rc overrides current edge without detecting it"
