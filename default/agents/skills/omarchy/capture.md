@@ -11,6 +11,11 @@ commit them without explicit authorization.
 
 ## Screenshots
 
+Never capture, record, or read the active desktop with OCR without the user's
+explicit, current permission for that specific capture. Do not take screenshots
+silently. For automated visual checks, use a disposable VM with synthetic
+content and keep its captures local.
+
 ```bash
 omarchy screenshot                            # Interactive smart-region flow
 omarchy capture screenshot region             # Select a region
