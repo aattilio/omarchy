@@ -16,13 +16,13 @@ jobs:
   sync:
     if: >-
       github.repository == 'aattilio/omarchy' &&
-      github.ref == 'refs/heads/quattro' &&
+      github.ref == 'refs/heads/local' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: quattro
+          ref: local
           fetch-depth: 0
       - name: Configure Git identity
         run: |
