@@ -72,6 +72,9 @@ exit 0
 '
 
 write_stub git '#!/bin/bash
+if [[ $1 == "-C" && ${3:-} == "branch" ]]; then
+  exec /usr/bin/git "$@"
+fi
 printf "git" >>"$OMARCHY_CHANNEL_TEST_LOG"
 for arg in "$@"; do printf "\t%s" "$arg" >>"$OMARCHY_CHANNEL_TEST_LOG"; done
 printf "\n" >>"$OMARCHY_CHANNEL_TEST_LOG"
@@ -325,12 +328,20 @@ pass "current channel detects package-backed edge"
 pass "current channel honors a dev link outside ~/omarchy"
 
 /usr/bin/git init --quiet -b local "$test_tmp/local-source"
+/usr/bin/git -C "$test_tmp/local-source" -c user.name=test -c user.email=test@example.invalid commit --quiet --allow-empty -m initial
+[[ $(current_channel edge dev "$test_tmp/local-source") == "local" ]] ||
+  fail "current channel reports local for a local source checkout"
+pass "current channel reports local for a local source checkout"
+
+/usr/bin/git -C "$test_tmp/local-source" switch -c feature/test >/dev/null
 [[ $(current_channel edge dev "$test_tmp/local-source") == "dev" ]] ||
-  fail "current channel reports dev for a local source checkout"
-pass "current channel reports dev for a local source checkout"
+  fail "current channel keeps dev for a development branch"
+pass "current channel keeps dev for a development branch"
+
+/usr/bin/git -C "$test_tmp/local-source" switch local >/dev/null
 
 [[ $(OMARCHY_TEST_VERSION_CHANNEL=edge OMARCHY_TEST_PACKAGES=dev \
   OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/local-source" \
-  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
-  fail "current channel reports dev when its runtime is package-backed"
-pass "current channel reports dev independently of the runtime path"
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "local" ]] ||
+  fail "current channel reports local when its runtime is package-backed"
+pass "current channel reports local independently of the runtime path"
