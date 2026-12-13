@@ -263,7 +263,7 @@ Sourced by every entry point that needs the env set:
 ```
 /etc/profile.d/omarchy.sh                      (system login shells)
 /etc/skel/.bashrc                              (interactive shells)
-/usr/share/uwsm/env.d/10-omarchy               (Hyprland session via uwsm)
+/usr/share/uwsm/env.d/10-omarchy               (Hyprland session via omarchy-system-session)
 /usr/share/omarchy/default/bash/envs           (SSH / non-login bash)
 ```
 
@@ -327,7 +327,7 @@ machine-wide repairs should no-op when another user already applied them.
 
 Each graphical user has `omarchy-migrate-notify.service`, started once per login
 through `WantedBy=graphical-session.target` and ordered after that target so
-notification actions can safely launch through UWSM. The `omarchy-pkgs`
+the notifier runs once the graphical session is ready. The `omarchy-pkgs`
 PKGBUILD has shipped `omarchy-update-user-notify.service` as a symlink onto
 it, so users enabled under the old unit name keep working before they reach
 migration `1785095882`.
