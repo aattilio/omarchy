@@ -1,5 +1,7 @@
 echo "Hide the dock until the pointer reaches its edge, unless workspaces float by default"
 
+omarchy-cmd-present omarchy-dock || exit 0
+
 # The dock only used to show on floating workspaces, so a desktop that tiles by
 # default never had one in the way. It now shows on every workspace, so there
 # it stays hidden, and a desktop that floats by default keeps it out until the

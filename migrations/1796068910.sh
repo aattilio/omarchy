@@ -1,5 +1,7 @@
 echo "Move the dock to the right when the bar is at the bottom"
 
+omarchy-cmd-present omarchy-dock || exit 0
+
 # The dock now shows on every workspace, and on the bar's edge it stacks on top
 # of the bar, so a bar moved to the bottom sends the dock to the right. A
 # shell.json that can't be read fails here, leaving the migration pending.
