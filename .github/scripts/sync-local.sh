@@ -34,6 +34,7 @@ merge_ref() {
 }
 
 git fetch --no-tags "$upstream_remote" refs/heads/quattro:refs/remotes/upstream/quattro
+git push origin refs/remotes/upstream/quattro:refs/heads/quattro
 git fetch origin "+refs/heads/$remote_branch:refs/remotes/origin/$remote_branch"
 git switch --force-create "$remote_branch" "refs/remotes/origin/$remote_branch"
 merge_ref refs/remotes/upstream/quattro "upstream/quattro"
