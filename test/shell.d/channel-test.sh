@@ -325,12 +325,12 @@ pass "current channel detects package-backed edge"
 pass "current channel honors a dev link outside ~/omarchy"
 
 /usr/bin/git init --quiet -b local "$test_tmp/local-source"
-[[ $(current_channel edge dev "$test_tmp/local-source") == "local" ]] ||
-  fail "current channel reports local for a local source checkout"
-pass "current channel reports local for a local source checkout"
+[[ $(current_channel edge dev "$test_tmp/local-source") == "dev" ]] ||
+  fail "current channel reports dev for a local source checkout"
+pass "current channel reports dev for a local source checkout"
 
 [[ $(OMARCHY_TEST_VERSION_CHANNEL=edge OMARCHY_TEST_PACKAGES=dev \
   OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/local-source" \
-  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "local" ]] ||
-  fail "current channel reports local when its runtime is package-backed"
-pass "current channel reports local independently of the runtime path"
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
+  fail "current channel reports dev when its runtime is package-backed"
+pass "current channel reports dev independently of the runtime path"
