@@ -240,6 +240,9 @@
   "appearance.workspace-layout.floating": {
     "label": "Flottanti"
   },
+  "appearance.workspace-layout.cycle": {
+    "label": "Layout abilitati"
+  },
   "trigger.toggle": {
     "label": "Attiva/Disattiva"
   },
