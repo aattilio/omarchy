@@ -199,6 +199,31 @@ assertDeepEqual(
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
 const menuQml = fs.readFileSync(path.join(root, 'shell/plugins/menu/Menu.qml'), 'utf8')
+const mergeAppRowsFn = menuQml.match(/function mergeAppRows\(\) \{[\s\S]*?\n  \}/)[0]
+let mergedAppRows = []
+const appLibrary = {
+  sortedEntries: () => [{ entry: { id: 'brave', icon: 'brave', keywords: ['browser'] } }],
+  entryName: () => 'Brave',
+  entrySubtext: () => 'Browser'
+}
+const appMenu = {
+  appLibrary,
+  items: {},
+  itemOrder: [],
+  opened: false,
+  rebuildDisplay() {}
+}
+require('vm').runInNewContext(`${mergeAppRowsFn}\nmergeAppRows()`, {
+  root: appMenu,
+  MenuModel: {
+    mergeAppRows(items, itemOrder, rows) {
+      mergedAppRows = rows
+      return { items, itemOrder }
+    }
+  }
+})
+assertEqual(mergedAppRows.length, 1, 'Apps provider creates rows from installed desktop entries')
+assertEqual(mergedAppRows[0].disabled, '', 'Apps provider leaves installed apps selectable')
 const appProvider = menuQml.slice(menuQml.indexOf('"install-apps":'))
 const actionForSource = appProvider.match(/actionFor: function\(value\) \{[\s\S]*?\n      \}/)[0]
 const appActionFor = require('vm').runInNewContext(`({ ${actionForSource} }).actionFor`, {
