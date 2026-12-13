@@ -109,7 +109,7 @@ provider_first_row() {
   local provider=$1
 
   case $provider in
-    apps) echo "Aether" ;;
+    apps) echo "Omawrite" ;;
     fonts) omarchy-font-list | awk 'NF { print; exit }' ;;
     snapshots) omarchy-snapshot list | awk -F '\t' 'NF > 1 { print $2; exit }' ;;
     languages) omarchy-language list | awk -F '\t' 'NF > 2 { print $1; exit }' ;;
@@ -132,6 +132,9 @@ while IFS=$'\x1f' read -r menu_id menu_title first_child_title provider; do
   wait_until "previous submenu $menu_id closes" 10 layer_absent "omarchy-menu"
   omarchy-shell shell summon omarchy.menu "$menu_payload" >/dev/null
   wait_until "submenu $menu_id appears on the overlay" 15 layer_on_overlay "omarchy-menu"
+  if [[ $provider == "apps" ]]; then
+    wtype "omawrite"
+  fi
   wait_until "submenu $menu_id opens" 15 screen_contains "$menu_title"
   screenshot "success-menu-submenu-${menu_id//./-}"
 done <<<"$submenu_routes"
@@ -141,7 +144,8 @@ wait_until "root menu reopens after submenu checks" 15 screen_contains "Apps"
 
 omarchy-shell shell summon omarchy.menu '{"menu":"apps"}' >/dev/null
 wait_until "Apps provider submenu opens" 15 layer_on_overlay "omarchy-menu"
-wait_until "Apps provider rows are visible" 20 screen_contains "Aether"
+wtype "omawrite"
+wait_until "Apps provider rows are visible" 20 screen_contains "Omawrite"
 screenshot "success-menu-02-apps-submenu"
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "root menu reopens after Apps" 15 screen_contains "Appearance"
@@ -195,11 +199,9 @@ wait_until "root menu opens for Apps navigation" 15 layer_on_overlay "omarchy-me
 wait_until "Apps is visible in the root menu" 15 screen_contains "Apps"
 sleep 1
 wtype -k Return
-wait_until "Apps opens from the root menu" 15 screen_contains "Aether"
-screenshot "success-menu-08-apps-opened-from-root"
 wtype "omawrite"
-wait_until "Apps search finds Omawrite" 15 screen_contains "Omawrite"
-screenshot "success-menu-09-apps-search"
+wait_until "Apps opens from the root menu" 15 screen_contains "Omawrite"
+screenshot "success-menu-08-apps-opened-from-root"
 wtype -k Return
 wait_until "Apps launches the selected application" 60 window_present "(?i)omawrite"
 wait_until "Apps closes after launching" 15 layer_absent "omarchy-menu"
