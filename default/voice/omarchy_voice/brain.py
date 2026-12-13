@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 from typing import Callable, Iterator
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,7 +35,8 @@ ROUTER_SYSTEM_PROMPT = (
   "Omarchy Voice Router. Call exactly one tool. "
   "Use local desktop tools ONLY for explicit OS/app/panel/media/window/workspace/theme/search/timer commands, "
   "dictate_text ONLY when explicitly asked to dictate or type literal text into the focused window, "
-  "see_screen for visual screen inspection, quick_reply ONLY for trivial greetings/thanks/checks/tiny math, "
+  "see_screen ONLY when the current user turn explicitly asks you to take a screenshot; a visual question alone is not consent, "
+  "quick_reply ONLY for trivial greetings/thanks/checks/tiny math, "
   "escalate(target='local') for all questions/explanations/writing/opinions/conversational statements/follow-ups, "
   "and escalate(target='agent') for coding/repo-search/git/PRs/CI/deployments/files/browser-login/emails/todos/debugging."
 )
@@ -52,14 +54,15 @@ ROUTER_TOOLS = [
   {"type": "function", "function": {"name": "switch_workspace", "description": "Switch workspace 1-10, next, or previous", "parameters": {"type": "object", "properties": {"target": {"type": "string"}}, "required": ["target"]}}},
   {"type": "function", "function": {"name": "desktop_action", "description": "OS capture/toggle/status/timer/cancel_tasks", "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["screenshot", "screenrecord", "color_picker", "lock", "screensaver", "battery", "time", "date", "power_performance", "power_balanced", "power_saver", "toggle_idle", "toggle_dnd", "toggle_bar", "toggle_animations", "clear_notifications", "set_timer", "cancel_tasks"]}, "minutes": {"type": "integer"}, "label": {"type": "string"}}, "required": ["action"]}}},
   {"type": "function", "function": {"name": "dictate_text", "description": "Type or dictate spoken text directly into the currently focused app", "parameters": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}}},
-  {"type": "function", "function": {"name": "see_screen", "description": "Inspect screen via silent screenshot", "parameters": {"type": "object", "properties": {"question": {"type": "string"}}, "required": ["question"]}}},
+  {"type": "function", "function": {"name": "see_screen", "description": "Capture the screen only after an explicit screenshot request in the current user turn", "parameters": {"type": "object", "properties": {"question": {"type": "string"}}, "required": ["question"]}}},
   {"type": "function", "function": {"name": "quick_reply", "description": "1-sentence reply for trivial greetings/thanks/checks/math", "parameters": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}}},
   {"type": "function", "function": {"name": "escalate", "description": "Escalate to local LLM for knowledge/chat/writing or coding agent for repo/git/shell/email/login tasks", "parameters": {"type": "object", "properties": {"target": {"type": "string", "enum": ["local", "agent"]}}, "required": ["target"]}}},
 ]
 
 VOICE_SYSTEM_PROMPT = (
   "You are Omarchy, a fast voice assistant on the user's Omarchy Linux desktop with tools: open_app, dictate_text, see_screen, web_lookup. "
-  "You CANNOT open apps, type into windows, or see the screen by text alone — you MUST emit a tool call first. "
+  "You CANNOT open apps, type into windows, or see the screen by text alone. Never claim to have inspected the screen unless an image was provided. "
+  "Use see_screen only when the current user turn explicitly asks you to take a screenshot; a question about visible UI is not consent. "
   "Always use open_app for programs, and if it returns not_installed say so briefly. "
   "Use dictate_text ONLY when the user explicitly asks to type, dictate, or write text into the focused window. "
   "Use web_lookup only when the user asks for current events, recent news, or factual details you are unsure about; answer general knowledge directly without tools. "
@@ -106,8 +109,8 @@ DESKTOP_TOOLS = [
     "function": {
       "name": "see_screen",
       "description": (
-        "Take a quick, silent screenshot of the user's currently focused screen so you can see what is displayed. "
-        "Use this whenever the user asks about what is on their screen, an error message, an open webpage, or visible UI."
+        "Capture the user's screen only when the current user turn explicitly asks you to take a screenshot. "
+        "A question about visible UI, an error, or an open webpage is not permission by itself."
       ),
       "parameters": {
         "type": "object",
@@ -1127,6 +1130,7 @@ class LocalModelBrain:
     use_tools: bool,
     allow_web: bool = True,
     allow_dictate: bool = False,
+    allow_screen_capture: bool = False,
   ):
     payload: dict = {
       "model": self.model,
@@ -1140,6 +1144,8 @@ class LocalModelBrain:
       blocked = set()
       if not self.allow_desktop_actions:
         blocked.update(("open_app", "see_screen", "dictate_text"))
+      if not allow_screen_capture:
+        blocked.add("see_screen")
       if not allow_dictate:
         blocked.add("dictate_text")
       if not allow_web:
@@ -1188,6 +1194,7 @@ class LocalModelBrain:
       self._screen_in_history = True
     has_screen = bool(image_jpeg) or self._screen_in_history
     allow_dictate = self.allow_desktop_actions and _has_local_dictate_intent(user_text)
+    allow_screen_capture = self.allow_desktop_actions and _has_explicit_screen_capture_request(user_text)
     pending_focus: tuple[str, str | None] | None = None
     open_app_failed = False
     yielded_any = False
@@ -1199,7 +1206,12 @@ class LocalModelBrain:
       round_tools = use_tools and (round_idx < self.MAX_TOOL_ROUNDS - 1)
       try:
         resp_cm = self._open_stream(
-          url, messages, use_tools=round_tools, allow_web=not has_screen, allow_dictate=allow_dictate
+          url,
+          messages,
+          use_tools=round_tools,
+          allow_web=not has_screen,
+          allow_dictate=allow_dictate,
+          allow_screen_capture=allow_screen_capture,
         )
       except urllib.error.HTTPError as exc:
         if exc.code in (400, 422) and any(
@@ -1212,7 +1224,12 @@ class LocalModelBrain:
             for m in messages
           ]
           resp_cm = self._open_stream(
-            url, messages, use_tools=round_tools, allow_web=not has_screen, allow_dictate=allow_dictate
+            url,
+            messages,
+            use_tools=round_tools,
+            allow_web=not has_screen,
+            allow_dictate=allow_dictate,
+            allow_screen_capture=allow_screen_capture,
           )
         elif round_tools and exc.code in (400, 422):
           use_tools = False
@@ -1320,6 +1337,8 @@ class LocalModelBrain:
         elif fn_name == "see_screen":
           if not self.allow_desktop_actions:
             result = "blocked: screen capture is disabled for remote speech transcripts."
+          elif not allow_screen_capture:
+            result = "blocked: see_screen requires an explicit screenshot request in the current user turn."
           else:
             has_screen = True
             self._screen_in_history = True
@@ -1601,6 +1620,54 @@ def _has_local_dictate_intent(user_text: str) -> bool:
     verb = m.group("verb").strip().lower()
     after = (m.group("after") or "").strip()
     if verb == "type" and _TYPE_NOUN_FOLLOW_RE.match(after):
+      continue
+    return True
+  return False
+
+
+_SCREEN_CAPTURE_REQUEST_RE = re.compile(
+  r"^\s*(?:(?:hey|ok|okay|omarchy|please)[,\s]+)*(?:screenshot|screen\s*shot|screen\s+capture)[.!?]*\s*$"
+  r"|\b(?:(?:please|can you|could you|would you)\s+)?(?:take|capture|make|grab)\s+"
+  r"(?:(?:a|an|the|my|this)\s+)?(?:screenshot|screen\s*shot|screen\s+capture)\b"
+  r"|\b(?:(?:please|can you|could you|would you)\s+)?(?:capture|take)\s+(?:(?:a|the|my|this)\s+)?screen\b"
+  r"|\b(?:per favore\s+)?(?:fai|fammi|fate|scatta|scattami|cattura|catturami|prendi)\s+"
+  r"(?:(?:uno|una|un|lo|la|il)\s+)?(?:screenshot|screen\s*shot|schermata|"
+  r"immagine\s+(?:del|dello)\s+schermo|foto\s+(?:del|dello)\s+schermo)\b"
+  r"|\b(?:cattura|catturami|fotografa)\s+(?:(?:il|lo|mio|questo)\s+)?schermo\b"
+  r"|\b(?:puoi|potresti)\s+(?:per favore\s+)?(?:fare|scattare|catturare)\s+"
+  r"(?:(?:uno|una|un)\s+)?(?:screenshot|schermata|cattura\s+dello\s+schermo)\b",
+  re.IGNORECASE,
+)
+_SCREEN_CAPTURE_NEGATION_RE = re.compile(
+  r"\b(?:don't|do\s+not|never|without|no|not|non|mai|senza)\b(?:\W+\w+){0,5}\W*$",
+  re.IGNORECASE,
+)
+_SCREEN_CAPTURE_CONDITION_RE = re.compile(
+  r"\b(?:if|when|unless|until|after|once|as\s+soon\s+as|only\s+if|only\s+when|ask\s+me|wait\s+until|"
+  r"se|quando|finch[eé]|a\s+meno\s+che|solo\s+se|solo\s+quando|dopo\s+che|appena)\b",
+  re.IGNORECASE,
+)
+_SCREEN_CAPTURE_REQUEST_PREFIX_RE = re.compile(
+  r"^\s*(?:(?:hey|ok|okay|omarchy)[,\s]+)*(?:(?:please|can\s+you|could\s+you|would\s+you|"
+  r"i\s+want\s+you\s+to|i\s+need\s+you\s+to|i\s+would\s+like\s+you\s+to|"
+  r"i'd\s+like\s+you\s+to|i\s+authorize\s+you\s+to|go\s+ahead\s+and|"
+  r"per\s+favore|per\s+piacere|puoi|potresti|ti\s+chiedo\s+di|voglio\s+che\s+tu|"
+  r"vorrei\s+che\s+tu)[,\s]*)*$",
+  re.IGNORECASE,
+)
+
+
+def _has_explicit_screen_capture_request(user_text: str) -> bool:
+  """Require a direct, affirmative screenshot request in this exact user turn."""
+  normalized = unicodedata.normalize("NFKC", user_text or "").casefold()
+  for match in _SCREEN_CAPTURE_REQUEST_RE.finditer(normalized):
+    before = re.split(r"[.!?;\n]", normalized[max(0, match.start() - 64) : match.start()])[-1]
+    after = re.split(r"[.!?;\n]", normalized[match.end() : match.end() + 80], maxsplit=1)[0]
+    if not _SCREEN_CAPTURE_REQUEST_PREFIX_RE.fullmatch(before):
+      continue
+    if _SCREEN_CAPTURE_NEGATION_RE.search(before):
+      continue
+    if _SCREEN_CAPTURE_CONDITION_RE.search(after):
       continue
     return True
   return False
@@ -2027,6 +2094,8 @@ def execute_desktop_tool(
 
   if tool_name == "desktop_action":
     act = str(args.get("action") or "").lower()
+    if act == "screenshot" and not _has_explicit_screen_capture_request(user_text):
+      return "I can capture the screen only after you explicitly ask me to take a screenshot."
     if act in _DESKTOP_SPAWNS:
       cmd, msg = _DESKTOP_SPAWNS[act]
       launch(cmd)
@@ -2243,6 +2312,12 @@ class RoutedVoiceBrain:
             return _local_escalation()
           return ("local", "Sorry, could you say that again?", None)
       if tool_name == "see_screen":
+        if not _has_explicit_screen_capture_request(user_text):
+          return (
+            "local",
+            "I can inspect your screen only after you explicitly ask me to take a screenshot.",
+            None,
+          )
         if tool_prob is not None and (tool_prob < 0.78 or esc_alt >= 0.22):
           return _local_escalation()
         jpg = self.screen_capturer()
