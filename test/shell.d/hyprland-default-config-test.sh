@@ -145,7 +145,7 @@ check_startup_cursor_theme() {
   fi
 
   OMARCHY_PATH="$ROOT" HOME="$home" XDG_STATE_HOME="$home/.local/state" \
-    CURSOR_EXPECTED="$expected" PATH="$ROOT/bin:$PATH" lua - <<'LUA'
+    CURSOR_EXPECTED="$expected" PATH="$ROOT/bin:$PATH" lua - <<'LUA' || fail "Hyprland chooses the theme-matched cursor variant on startup" "$mode"
 package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
 
 local environment = {}
