@@ -48,7 +48,7 @@ omarchy-debug --no-sudo --print
 # include in the issue.
 ```
 
-**Capture the problem on screen.** A screenshot or short recording of the bug is often worth more than the description: `omarchy capture screenshot region`, or `omarchy screenrecord --fullscreen` and `omarchy screenrecord --stop-recording`. Keep recordings short and focused on the misbehavior. When the bug or feature is visual, attach the capture with `gh --attach` wherever you file, comment, or open a PR (below).
+**Use visual evidence only with consent.** Never capture, record, or OCR the active user's desktop or application content without their explicit, current authorization for that specific capture. Prefer a disposable VM with synthetic content. Keep captures local; do not attach or upload them to GitHub or another service without separate, explicit authorization. When capture is not authorized, describe the issue and use non-visual diagnostics instead. For an authorized capture, keep it short and focused on the misbehavior: `omarchy capture screenshot region`, or `omarchy screenrecord --fullscreen` and `omarchy screenrecord --stop-recording`.
 
 For screen-recording failures specifically, rerun with `OMARCHY_SCREENRECORD_DEBUG=true` and paste the contents of `$XDG_RUNTIME_DIR/omarchy-screenrecord.log` (or `${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/omarchy-screenrecord.log` without a session runtime directory).
 
