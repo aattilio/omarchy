@@ -235,6 +235,22 @@
   "appearance.windows.one-window-ratio-off": {
     "label": "1-Window Ratio Off"
   },
+  "appearance.workspace-layout": {
+    "label": "Workspace Layout",
+    "title": "Default Workspace Layout"
+  },
+  "appearance.workspace-layout.dwindle": {
+    "label": "Tiling"
+  },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Scrolling"
+  },
+  "appearance.workspace-layout.floating": {
+    "label": "Floating"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
   "appearance.voice-effect": {
     "label": "Voice Effect"
   },

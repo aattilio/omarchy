@@ -8,9 +8,8 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
 file="$state/workspace-layout-cycle"
-# This local installation uses scrolling exclusively.
-layouts=(scrolling)
-cycle=(scrolling)
+layouts=(dwindle scrolling floating)
+default_cycle=(scrolling)
 
 read_cycle() {
   local -a saved=()
@@ -18,7 +17,7 @@ read_cycle() {
   if [[ -r $file ]]; then
     mapfile -t saved <"$file"
   fi
-  for layout in "${cycle[@]}"; do
+  for layout in "${layouts[@]}"; do
     for entry in "${saved[@]}"; do
       if [[ $entry == $layout ]]; then
         printf '%s\n' "$layout"
@@ -36,7 +35,7 @@ contains_mode() {
 }
 
 cycle=$(read_cycle)
-enabled=${cycle:-$(printf '%s\n' "${layouts[@]}")}
+enabled=${cycle:-$(printf '%s\n' "${default_cycle[@]}")}
 
 case ${1-} in
   "")
@@ -48,18 +47,55 @@ case ${1-} in
     exit
     ;;
   --resolve)
-    if [[ -z $cycle ]] || contains_mode "$cycle" "${2-}"; then
+    if contains_mode "$enabled" "${2-}"; then
       printf '%s\n' "${2-}"
     else
-      printf '%s\n' "${cycle%%$'\n'*}"
+      printf '%s\n' "${enabled%%$'\n'*}"
     fi
     exit 0
     ;;
 esac
 
+if [[ ${1-} == "choose" && $# == 1 ]]; then
+  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  selected=()
+  for i in "${!layouts[@]}"; do
+    if contains_mode "$enabled" "${layouts[i]}"; then
+      selected+=(--selected "${labels[i]}")
+    fi
+  done
+
+  result=$(omarchy-menu-select "$(omarchy-i18n layout.cycleTitle)" "${labels[@]}" -- --multiple \
+    --on-change '["omarchy-hyprland-workspace-layout-cycle","--selection"]' "${selected[@]}") || exit $?
+  set --
+  for i in "${!layouts[@]}"; do
+    if jq -e --arg label "${labels[i]}" 'index($label) != null' <<<"$result" >/dev/null; then
+      set -- "$@" "${layouts[i]}"
+    fi
+  done
+elif [[ ${1-} == "--selection" && $# == 2 ]]; then
+  result=$2
+  if ! jq -e 'type == "array" and all(.[]; type == "string")' <<<"$result" >/dev/null; then
+    echo "Invalid workspace layout selection" >&2
+    exit 1
+  fi
+  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  set --
+  for i in "${!layouts[@]}"; do
+    if jq -e --arg label "${labels[i]}" 'index($label) != null' <<<"$result" >/dev/null; then
+      set -- "$@" "${layouts[i]}"
+    fi
+  done
+fi
+
+if (( $# == 0 )); then
+  omarchy-notification-send "$(omarchy-i18n layout.cycleRequired)"
+  exit 1
+fi
+
 for layout; do
   case $layout in
-    scrolling) ;;
+    dwindle|scrolling|floating) ;;
     *)
       echo "Unknown workspace layout: $layout" >&2
       exit 1

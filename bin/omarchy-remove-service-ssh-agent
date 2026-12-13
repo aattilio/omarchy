@@ -39,6 +39,7 @@ if grep -Fqx -e "SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/omarchy-ssh-agent/ssh-agent" -e 
   systemctl --user unset-environment SSH_AUTH_SOCK
 dbus-update-activation-environment --systemd --unset=SSH_AUTH_SOCK 2>/dev/null || true
 fi
+systemctl --user unset-environment SSH_ASKPASS SSH_ASKPASS_REQUIRE 2>/dev/null || true
 
 if grep -Fqx "SSH_ASKPASS=/usr/bin/omarchy-ssh-askpass" <<<"$manager_environment"; then
   systemctl --user unset-environment SSH_ASKPASS
