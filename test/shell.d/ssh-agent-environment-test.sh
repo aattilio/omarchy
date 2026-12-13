@@ -26,11 +26,13 @@ chmod +x "$stub_bin/systemctl"
 systemd_env_file="$config/environment.d/90-gcr-ssh-agent.conf"
 legacy_env_file="$home/.config/environment.d/90-gcr-ssh-agent.conf"
 touch "$systemd_env_file" "$legacy_env_file"
+touch "$test_dir/tpm-device" "$config/gcr-agent-active"
 
 prepare_session() {
+  local session_socket=$1 manager_socket=${2:-$1}
   env HOME=$home XDG_CONFIG_HOME=$config XDG_CONFIG_DIRS="$test_dir/no-system-config" \
     XDG_DATA_HOME="$test_dir/no-user-data" XDG_DATA_DIRS="$test_dir/no-system-data" XDG_RUNTIME_DIR=$runtime \
-    SSH_AUTH_SOCK="$1" PATH="$stub_bin:/usr/bin:/bin" \
+    SSH_AUTH_SOCK="$session_socket" UWSM_MANAGER_SSH_AUTH_SOCK="$manager_socket" PATH="$stub_bin:/usr/bin:/bin" \
     python3 "$test_dir/uwsm-manager-test.py"
 }
 
@@ -47,7 +49,7 @@ manager = {
     key: os.environ[key]
     for key in ("HOME", "PATH", "XDG_CONFIG_HOME", "XDG_CONFIG_DIRS", "XDG_DATA_DIRS", "XDG_RUNTIME_DIR")
 }
-manager["SSH_AUTH_SOCK"] = os.environ["SSH_AUTH_SOCK"]
+manager["SSH_AUTH_SOCK"] = os.environ.get("UWSM_MANAGER_SSH_AUTH_SOCK", os.environ["SSH_AUTH_SOCK"])
 
 
 class FakeManager:
@@ -82,17 +84,20 @@ print(manager.get("SSH_AUTH_SOCK", "unset"))
 PY
 
 HOME=$home XDG_CONFIG_HOME=$config XDG_RUNTIME_DIR=$runtime PATH="$stub_bin:$PATH" \
+  OMARCHY_TPM_DEVICE="$test_dir/tpm-device" \
   "$ROOT/bin/omarchy-security-ssh-agent" >"$test_dir/setup.log"
-[[ $(prepare_session "$runtime/old-agent") == "$runtime/gcr/ssh" ]] ||
+[[ $(prepare_session "$runtime/old-agent" "$runtime/gcr/ssh") == "$runtime/gcr/ssh" ]] ||
   fail "UWSM session preparation exports the active gcr socket over an old value"
 [[ ! -e $systemd_env_file ]] || fail "setup retires the manager-start-only environment file"
 [[ ! -e $legacy_env_file ]] || fail "setup also retires the legacy file under the default config path"
 pass "setup exports the socket from the UWSM session environment"
 
 touch "$systemd_env_file" "$legacy_env_file"
+rm -f "$config/gcr-agent-active"
 HOME=$home XDG_CONFIG_HOME=$config XDG_RUNTIME_DIR=$runtime PATH="$stub_bin:$PATH" \
+  OMARCHY_TPM_DEVICE="$test_dir/tpm-device" \
   "$ROOT/bin/omarchy-security-ssh-agent" --disable >"$test_dir/remove.log"
-[[ $(prepare_session "$runtime/gcr/ssh") == "unset" ]] ||
+[[ $(prepare_session "$runtime/gcr/ssh" "$runtime/gcr/ssh") == "unset" ]] ||
   fail "UWSM session preparation removes the stale socket restored from the prior login"
 [[ $(prepare_session "$runtime/other-agent/ssh") == "$runtime/other-agent/ssh" ]] ||
   fail "UWSM session preparation preserves another agent's socket"
