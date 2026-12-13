@@ -10,6 +10,10 @@ The update saves a copy of the local runtime installer before system packages ar
 
 The downstream `local-release-iso.yml` workflow builds and tests the local ISO in GitHub Actions. Its daily schedule runs at midnight in Europe/Rome. Do not build the release ISO locally.
 
+## Agent permission boundaries
+
+`omarchy-agent` launches harnesses in their regular permission mode by default; `--ask-for-approval` remains accepted as a compatibility no-op. A task is passed directly only when the harness keeps its interactive approval flow, otherwise the launcher leaves it on the clipboard and opens the interactive session. Game Vibes Studio keeps Antigravity in sandboxed accept-edits mode, Claude limited to file tools, and Codex inside its workspace-write sandbox. Voice Codex sessions use read-only or workspace-write sandboxing; voice Claude sessions use accept-edits mode and file tools only. These boundaries prevent those unattended child processes from inheriting unrestricted shell and filesystem access.
+
 ## Personal desktop choices
 
 The private runtime keeps the scrolling Hyprland layout as its only selectable layout. The workspace bar uses numeric workspace labels. Everforest is part of the maintained theme set; optional themes remain user-removable through the hidden-themes preference, which hides menu entries without deleting upstream theme data. Keep only the themes and icon sets actually used on this machine installed or exposed in its menus.

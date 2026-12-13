@@ -14,6 +14,7 @@ systemctl_log="$test_tmp/systemctl.log"
 tui_log="$test_tmp/tui.log"
 notify_log="$test_tmp/notify.log"
 nm_online_log="$test_tmp/nm-online.log"
+clipboard_log="$test_tmp/clipboard.log"
 
 mkdir -p "$mock_bin" "$work_dir"
 
@@ -33,6 +34,11 @@ SH
 cat >"$mock_bin/nm-online" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$OMARCHY_TEST_NM_ONLINE_LOG"
+SH
+
+cat >"$mock_bin/wl-copy" <<'SH'
+#!/bin/bash
+cat >"$OMARCHY_TEST_CLIPBOARD_FILE"
 SH
 
 cat >"$mock_bin/omarchy-default-agent" <<'SH'
@@ -80,6 +86,7 @@ run_resume() {
     OMARCHY_TEST_TUI_LOG="$tui_log" \
     OMARCHY_TEST_NOTIFY_LOG="$notify_log" \
     OMARCHY_TEST_NM_ONLINE_LOG="$nm_online_log" \
+    OMARCHY_TEST_CLIPBOARD_FILE="$clipboard_log" \
     "$ROOT/bin/omarchy-agent-resume" "$@"
 }
 
@@ -137,7 +144,7 @@ grep -qxF -- "-q -t 30" "$nm_online_log" || fail "run waits for network via nm-o
 tui_out=$(cat "$tui_log")
 [[ $tui_out == *"PWD=$work_dir"* ]] || fail "run switches to saved working directory" "$tui_out"
 printf -v expected_title '%q' "--title=◆ Antigravity"
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent $expected_title agy --dangerously-skip-permissions --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent $expected_title agy --conversation conv-123 --prompt-interactive Check\\ boot\\ logs "* ]] ||
   fail "run launches agy with exact conversation ID and prompt" "$tui_out"
 pass "agy resume disarms without daemon-reload, waits for network under systemd, and launches in saved dir"
 
@@ -152,7 +159,7 @@ HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" XDG_STATE_HOME="$test_hom
 run_resume run
 ! run_resume --active || fail "claude resume auto-disarms after run"
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --permission-mode auto --resume sess-456 -- Inspect\\ crash "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME=$test_home/.claude-work CLAUDE_CONFIG_DIR=$test_home/.claude-work claude --resume sess-456 -- Inspect\\ crash "* ]] ||
   fail "claude resume carries CLAUDE_CONFIG_DIR and pin and passes --resume" "$tui_out"
 pass "claude resume preserves account home and pin through uwsm launch"
 
@@ -161,7 +168,7 @@ rm -f "$tui_log"
 OMARCHY_TEST_ACCOUNT_HOME="" run_resume set --agent codex --continue --dir "$work_dir" --prompt "Resume Main" >/dev/null
 OMARCHY_TEST_ACCOUNT_HOME="$test_home/.codex-work" run_resume run
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex --approve-for-me resume --last -- Resume\\ Main "* ]] ||
+[[ $tui_out == *"ARGS=--app-id=org.omarchy.agent env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex resume --last -- Resume\\ Main "* ]] ||
   fail "codex Main account stays pinned even after switching active account" "$tui_out"
 pass "Main account is preserved across account switches before login"
 
@@ -244,7 +251,7 @@ rm -f "$tui_log"
 run_resume set --agent codex --continue --dir "$work_dir" --prompt-file "$prompt_file" >/dev/null
 run_resume run
 tui_out=$(cat "$tui_log")
-[[ $tui_out == *"codex --approve-for-me resume --last -- \$'Line one\\nLine two' "* ]] ||
+[[ $tui_out == *"codex resume --last -- \$'Line one\\nLine two' "* ]] ||
   fail "codex --continue passes --last and full prompt after --" "$tui_out"
 pass "codex --continue passes multi-line --prompt-file and off is idempotent"
 
@@ -252,25 +259,26 @@ pass "codex --continue passes multi-line --prompt-file and off is idempotent"
 rm -f "$tui_log"
 run_resume set --agent pi --session pi-1 --dir "$work_dir" --prompt "Check GPU" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent pi --session pi-1 Check\\ GPU "* ]] ||
-  fail "pi resume passes --session and prompt" "$(cat "$tui_log")"
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent pi --session pi-1 "* ]] ||
+  fail "pi resume keeps task out of automatic execution" "$(cat "$tui_log")"
+[[ $(<"$clipboard_log") == "Check GPU" ]] || fail "pi resume puts the initial task on the clipboard for approval"
 
 rm -f "$tui_log"
 run_resume set --agent opencode --continue --dir "$work_dir" --prompt "Check logs" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent opencode --auto --continue --prompt Check\\ logs "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent opencode --continue --prompt Check\\ logs "* ]] ||
   fail "opencode --continue passes --continue and --prompt" "$(cat "$tui_log")"
 
 rm -f "$tui_log"
 run_resume set --agent kilo --session kl-1 --dir "$work_dir" --prompt "-leading-dash" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent kilo --auto --session kl-1 --prompt=-leading-dash "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent kilo --session kl-1 --prompt=-leading-dash "* ]] ||
   fail "kilo resume passes --session and bound --prompt=" "$(cat "$tui_log")"
 
 rm -f "$tui_log"
 run_resume set --agent hermes --dir "$work_dir" --prompt "Verify audio" >/dev/null
 run_resume run
-[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent env -u HERMES_SESSION_SOURCE hermes chat --yolo --tui --query=Verify\\ audio "* ]] ||
+[[ $(cat "$tui_log") == *"ARGS=--app-id=org.omarchy.agent env -u HERMES_SESSION_SOURCE hermes chat --tui --query=Verify\\ audio "* ]] ||
   fail "hermes opens fresh session through omarchy-agent" "$(cat "$tui_log")"
 pass "pi, opencode, kilo, and hermes launch with exact flags through omarchy-agent"
 

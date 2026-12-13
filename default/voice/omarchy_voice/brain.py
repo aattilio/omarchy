@@ -1422,7 +1422,17 @@ class DefaultAgentBrain:
   def _build_command(self, prompt: str, temp_img: Path | None = None) -> list[str] | None:
     if self.agent_id == "claude" and shutil.which("claude"):
       if self.allow_desktop_actions:
-        return ["claude", "--permission-mode", "auto", "-p", prompt, "--output-format", "text"]
+        return [
+          "claude",
+          "--permission-mode",
+          "acceptEdits",
+          "--tools",
+          "Read,Write,Edit,Glob,Grep",
+          "-p",
+          prompt,
+          "--output-format",
+          "text",
+        ]
       return [
         "claude",
         "--permission-mode",
@@ -1437,7 +1447,7 @@ class DefaultAgentBrain:
     if self.agent_id == "codex" and shutil.which("codex"):
       cmd = ["codex", "exec", "--skip-git-repo-check"]
       if self.allow_desktop_actions:
-        cmd.append("--dangerously-bypass-approvals-and-sandbox")
+        cmd.extend(["--sandbox", "workspace-write", "--ask-for-approval", "never"])
       else:
         cmd.extend(["--sandbox", "read-only"])
       cmd.append("--ephemeral")

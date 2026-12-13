@@ -1513,6 +1513,12 @@ codex_args_file = tmp / "codex-args.json"
   encoding="utf-8",
 )
 (agent_bin / "codex").chmod(0o755)
+claude_args_file = tmp / "claude-args.json"
+(agent_bin / "claude").write_text(
+  f"#!/usr/bin/env python3\nimport json, os, sys\nopen({str(claude_args_file)!r}, 'w').write(json.dumps({{'argv': sys.argv[1:], 'cwd': os.getcwd()}}))\nprint('ok')\n",
+  encoding="utf-8",
+)
+(agent_bin / "claude").chmod(0o755)
 proj_dir = tmp / "proj"
 proj_dir.mkdir()
 old_path = os.environ.get("PATH", "")
@@ -1526,11 +1532,19 @@ try:
   assert "--sandbox" in rec_remote["argv"] and "read-only" in rec_remote["argv"], rec_remote
   assert "--dangerously-bypass-approvals-and-sandbox" not in rec_remote["argv"], rec_remote
   assert Path(rec_remote["cwd"]).resolve() == proj_dir.resolve(), rec_remote
-  # Local session (allow_desktop_actions=True): full access + preserved caller project directory
+  # Local session (allow_desktop_actions=True): workspace writes, without leaving the sandbox
   "".join(DefaultAgentBrain("codex", allow_desktop_actions=True).stream_reply("review this repo", []))
   rec_local = json.loads(codex_args_file.read_text(encoding="utf-8"))
-  assert "--dangerously-bypass-approvals-and-sandbox" in rec_local["argv"], rec_local
+  assert "--sandbox" in rec_local["argv"] and "workspace-write" in rec_local["argv"], rec_local
+  assert "--ask-for-approval" in rec_local["argv"] and "never" in rec_local["argv"], rec_local
+  assert "--dangerously-bypass-approvals-and-sandbox" not in rec_local["argv"], rec_local
   assert Path(rec_local["cwd"]).resolve() == proj_dir.resolve(), rec_local
+  # Claude voice replies can edit files but do not get shell or browser tools.
+  "".join(DefaultAgentBrain("claude", allow_desktop_actions=True).stream_reply("review this repo", []))
+  rec_claude = json.loads(claude_args_file.read_text(encoding="utf-8"))
+  assert "acceptEdits" in rec_claude["argv"], rec_claude
+  assert "Read,Write,Edit,Glob,Grep" in rec_claude["argv"], rec_claude
+  assert "auto" not in rec_claude["argv"], rec_claude
 finally:
   os.chdir(old_cwd)
   os.environ["PATH"] = old_path

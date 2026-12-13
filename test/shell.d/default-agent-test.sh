@@ -191,7 +191,7 @@ echo '{"modelUsage":{"kimi-k3":{"inputTokens":5},"deepseek-v4.1-flash":{"inputTo
 : >"$launch_log"
 PATH="$provider_bin:$PATH" XDG_STATE_HOME="$test_tmp/provider-state" omarchy-agent --provider fireworks
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == *'OPENCODE_CONFIG_CONTENT={"model":"fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash"}'*"opencode --auto --standalone" ]] ||
+[[ ${launch_args[*]} == *'OPENCODE_CONFIG_CONTENT={"model":"fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash"}'*"opencode --standalone" ]] ||
   fail "agent launcher opens a provider in OpenCode on its most-used model: ${launch_args[*]}"
 pass "agent launcher opens a provider in OpenCode on its most-used model"
 
@@ -520,13 +520,14 @@ assert_launch() {
   assert_launched "$agent" "forwards the interactive prompt" "$@"
 }
 
-assert_bypass() {
+assert_safe_launch() {
   local agent=$1
   shift
 
   printf '%s\n' "$agent" >"$agent_file"
-  omarchy-agent
-  assert_launched "$agent" "skips permission prompts" "$@"
+  : >"$clipboard_log"
+  omarchy-agent --prompt "Review this project"
+  assert_launched "$agent" "keeps approval prompts enabled by default" "$@"
 }
 
 assert_approval_prompt() {
@@ -548,48 +549,48 @@ assert_approval_prompt_with_task() {
   assert_launched "$agent" "keeps approval prompts enabled for an initial task" "$@"
 }
 
-assert_launch pi pi "Review this project"
-assert_launch omp omp --auto-approve -- "Review this project"
-assert_launch opencode opencode --auto --prompt "Review this project"
-assert_launch ori ori code --interactive --prompt "Review this project"
-assert_launch claude env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME= claude --permission-mode auto -- "Review this project"
-assert_launch codex env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex --approve-for-me -- "Review this project"
-assert_launch muse muse --approval-mode never -- "Review this project"
-assert_launch crush crush run "Review this project"
-assert_launch grok env -u GROK_HOME OMARCHY_AGENT_GROK_HOME= grok --permission-mode bypassPermissions -- "Review this project"
-assert_launch cursor-agent cursor-agent --yolo --trust agent -- "Review this project"
-assert_launch hermes env -u HERMES_SESSION_SOURCE hermes chat --yolo --tui "--query=Review this project"
-assert_launch agy agy --dangerously-skip-permissions --prompt-interactive "Review this project"
-assert_launch copilot copilot --allow-all --interactive "Review this project"
-assert_launch kimi kimi --prompt "Review this project"
-assert_launch qwen qwen --yolo "--prompt-interactive=Review this project"
+assert_safe_launch pi pi
+assert_safe_launch omp omp -- "Review this project"
+assert_safe_launch opencode opencode --prompt "Review this project"
+assert_safe_launch ori ori code --interactive --prompt "Review this project"
+assert_safe_launch claude env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME= claude -- "Review this project"
+assert_safe_launch codex env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex -- "Review this project"
+assert_safe_launch muse muse -- "Review this project"
+assert_safe_launch crush crush
+assert_safe_launch grok env -u GROK_HOME OMARCHY_AGENT_GROK_HOME= grok -- "Review this project"
+assert_safe_launch cursor-agent cursor-agent agent -- "Review this project"
+assert_safe_launch hermes env -u HERMES_SESSION_SOURCE hermes chat --tui "--query=Review this project"
+assert_safe_launch agy agy --prompt-interactive "Review this project"
+assert_safe_launch copilot copilot --interactive "Review this project"
+assert_safe_launch kimi kimi
+assert_safe_launch qwen qwen "--prompt-interactive=Review this project"
 printf '%s\n' qwen >"$agent_file"
 omarchy-agent-prompt '-n --help; echo literal'
-assert_launched qwen "keeps an option-like prompt literal" qwen --yolo "--prompt-interactive=-n --help; echo literal"
+assert_launched qwen "keeps an option-like prompt literal" qwen "--prompt-interactive=-n --help; echo literal"
 # DSH's browser UI takes no prompt, and its headless profile would run one with
 # full access in a window that closes with the answer.
 : >"$notification_history"
 printf '%s\n' dsh >"$agent_file"
 omarchy-agent-prompt '-n --help; echo literal'
-assert_launched dsh "opens its browser UI for a prompt" env DSH_PERMISSION_MODE=danger-full-access dsh web
+assert_launched dsh "opens its browser UI for a prompt" dsh web
 [[ $(<"$clipboard_log") == '-n --help; echo literal' ]] || fail "DSH launcher puts the prompt on the clipboard"
 mapfile -d '' -t notification_args <"$notification_history"
-[[ ${notification_args[*]} == *"DeepSeek Harness takes no starting prompt"* ]] || fail "DSH launcher says where the prompt went"
-assert_launch mcode mcode -- "Review this project"
+[[ ${notification_args[*]} == *"To keep you in control, the task for DeepSeek Harness is on the clipboard."* ]] || fail "DSH launcher says where the prompt went"
+assert_safe_launch mcode mcode -- "Review this project"
 : >"$notification_history"
-assert_launch freebuff freebuff
-assert_launch kilo kilo --auto "--prompt=Review this project"
-assert_launch devin devin --permission-mode dangerous --respect-workspace-trust false -- "Review this project"
-assert_launch amp bash -c 'printf "%s\n" "$1" | exec "$0" --dangerously-allow-all' amp "Review this project"
+assert_safe_launch freebuff freebuff
+assert_safe_launch kilo kilo "--prompt=Review this project"
+assert_safe_launch devin devin -- "Review this project"
+assert_safe_launch amp bash -c 'printf "%s\n" "$1" | exec "$0"' amp "Review this project"
 : >"$clipboard_log"
 : >"$notification_history"
-assert_launch vibe vibe --yolo
+assert_safe_launch vibe vibe
 [[ $(<"$clipboard_log") == "Review this project" ]] || fail "Vibe launcher puts the prompt on the clipboard"
 mapfile -d '' -t notification_args <"$notification_history"
 [[ ${notification_args[*]} == *"Mistral Vibe takes no starting prompt"* ]] || fail "Vibe launcher says where the prompt went"
 : >"$clipboard_log"
 : >"$notification_history"
-assert_launch freebuff freebuff
+assert_safe_launch freebuff freebuff
 [[ $(<"$clipboard_log") == "Review this project" ]] || fail "Freebuff launcher puts the prompt on the clipboard"
 mapfile -d '' -t notification_args <"$notification_history"
 [[ ${notification_args[*]} == *"Freebuff takes no starting prompt"* ]] || fail "Freebuff launcher says where the prompt went"
@@ -598,42 +599,23 @@ pass "agent launcher adapts initial prompts for every supported agent"
 literal_muse_prompt=$'--disable-sandbox !Crash {$(touch must-not-run)}\ntrailing\\ '
 printf '%s\n' "muse" >"$agent_file"
 omarchy-agent-prompt "$literal_muse_prompt"
-assert_launched muse "separates prompt text from options" muse --approval-mode never -- "$literal_muse_prompt"
+assert_launched muse "separates prompt text from options" muse -- "$literal_muse_prompt"
 pass "Muse receives option-like prompts as one literal argument"
 
 literal_hermes_prompt=$' --help !Crash /quit {$(touch must-not-run)}\ntrailing\\ '
 printf '%s\n' "hermes" >"$agent_file"
 omarchy-agent-prompt "$literal_hermes_prompt"
 assert_launched hermes "binds its literal initial prompt" env -u HERMES_SESSION_SOURCE \
-  hermes chat --yolo --tui "--query=$literal_hermes_prompt"
+  hermes chat --tui "--query=$literal_hermes_prompt"
 pass "Hermes receives prompted launches as one literal query argument"
 
-assert_bypass pi pi
-assert_bypass omp omp --auto-approve
-assert_bypass opencode opencode --auto
-assert_bypass ori ori code
-assert_bypass claude env -u CLAUDE_CONFIG_DIR OMARCHY_AGENT_CLAUDE_HOME= claude --permission-mode auto
-assert_bypass codex env -u CODEX_HOME OMARCHY_AGENT_CODEX_HOME= codex --approve-for-me
-assert_bypass muse muse --approval-mode never
-assert_bypass crush crush --yolo
-assert_bypass grok env -u GROK_HOME OMARCHY_AGENT_GROK_HOME= grok --permission-mode bypassPermissions
-assert_bypass cursor-agent cursor-agent --yolo --trust
-assert_bypass hermes hermes --yolo
-assert_bypass agy agy --dangerously-skip-permissions
-assert_bypass copilot copilot --allow-all
-assert_bypass kimi kimi --yolo
-assert_bypass qwen qwen --yolo
-assert_bypass dsh env DSH_PERMISSION_MODE=danger-full-access dsh web
-assert_bypass mcode mcode
+printf '%s\n' opencode >"$agent_file"
 : >"$clipboard_log"
 : >"$notification_history"
-assert_bypass freebuff freebuff
-assert_bypass kilo kilo --auto
-assert_bypass devin devin --permission-mode dangerous --respect-workspace-trust false
-assert_bypass amp amp --dangerously-allow-all
-assert_bypass vibe vibe --yolo
-[[ ! -s $clipboard_log && ! -s $notification_history ]] || fail "Freebuff launcher leaves the clipboard alone without a prompt"
-pass "agent launcher skips permission prompts for every supported agent"
+omarchy-agent
+assert_launched opencode "keeps approval prompts enabled when no task is given" opencode
+[[ ! -s $clipboard_log && ! -s $notification_history ]] || fail "a launch without an initial task leaves the clipboard alone"
+pass "agent launcher uses approval-safe defaults without an initial task"
 
 assert_approval_prompt omp omp
 assert_approval_prompt opencode opencode
@@ -710,7 +692,7 @@ pass "crash diagnosis opts into approval prompts before passing crash metadata"
 printf '%s\n' "opencode" >"$agent_file"
 omarchy-agent
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode" ]] ||
   fail "agent launcher starts the selected agent without an initial prompt"
 pass "agent launcher starts the selected agent without an initial prompt"
 
@@ -725,7 +707,7 @@ pass "make starts the named agent on the task"
 
 omarchy-agent-prompt --inline "Review this project"
 mapfile -d '' -t inline_args <"$inline_log"
-[[ ${inline_args[*]} == "opencode --auto --prompt Review this project" ]] ||
+[[ ${inline_args[*]} == "opencode --prompt Review this project" ]] ||
   fail "inline agent launcher runs in the current terminal"
 pass "inline agent launcher runs in the current terminal"
 
@@ -734,7 +716,7 @@ pass "inline agent launcher runs in the current terminal"
 : >"$launch_log"
 omarchy agent
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode" ]] ||
   fail "omarchy agent routes to the launcher"
 
 # With an agent chosen there is nothing to pick, so the keybinding launches.
@@ -742,7 +724,7 @@ mapfile -d '' -t launch_args <"$launch_log"
 : >"$menu_log"
 omarchy-agent --pick
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode" ]] ||
   fail "--pick launches once an agent is chosen"
 [[ ! -s $menu_log ]] || fail "--pick opens no menu once an agent is chosen"
 pass "--pick launches once an agent is chosen"
@@ -833,7 +815,7 @@ rm "$mock_bin/omarchy-models"
 : >"$launch_log"
 omarchy agent prompt "Review this project"
 mapfile -d '' -t launch_args <"$launch_log"
-[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --auto --prompt Review this project" ]] ||
+[[ ${launch_args[*]} == "--app-id=org.omarchy.agent opencode --prompt Review this project" ]] ||
   fail "omarchy agent prompt routes the prompt to the launcher"
 
 : >"$launch_log"
@@ -912,18 +894,17 @@ mapfile -d '' -t inline_args <"$inline_log"
 pass "installing OpenClaw as default agent sets up its runtime"
 
 : >"$launch_log"
+: >"$clipboard_log"
 omarchy agent prompt "Review this project"
 mapfile -d '' -t launch_args <"$launch_log"
 # Element-wise: the prompt must travel as one argv entry, which a space-joined
 # comparison could not tell apart from a prompt split into words.
-[[ ${#launch_args[@]} == 5 &&
+[[ ${#launch_args[@]} == 3 &&
   ${launch_args[0]} == "--app-id=org.omarchy.agent" &&
   ${launch_args[1]} == "omarchy-launch-openclaw" &&
-  ${launch_args[2]} == "--tui" &&
-  ${launch_args[3]} == "--message" &&
-  ${launch_args[4]} == "Review this project" ]] ||
-  fail "OpenClaw receives prompts through --message" "argv: ${launch_args[*]}"
-pass "OpenClaw receives prompts through --message"
+  ${launch_args[2]} == "--tui" && $(<"$clipboard_log") == "Review this project" ]] ||
+  fail "OpenClaw keeps prompted launch interactive and uses approval clipboard" "argv: ${launch_args[*]}"
+pass "OpenClaw uses approval clipboard for starting tasks"
 
 # With the package and no openclaw command, the launcher sets OpenClaw up, so
 # the agent hands over to it rather than calling OpenClaw missing.
