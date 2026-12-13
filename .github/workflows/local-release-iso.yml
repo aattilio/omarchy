@@ -144,6 +144,31 @@ jobs:
               if marker not in source:
                   raise SystemExit("ISO root image package list changed; update the local overlay")
               builder.write_text(source.replace(marker, addition, 1))
+      - name: Match ISO shortcuts to the scrolling layout
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+
+          test = Path("src/omarchy-iso/bin/omarchy-iso-test")
+          source = test.read_text()
+          marker = '  capture_console "success-shortcut-desktop-02-scrolling-tiled"'
+          replacement = r"""  press meta_l-t
+            if ! wait_for_guest_state "scrolling keeps the active window tiled" 15 \
+              ssh_session "hyprctl -j activewindow | jq -e '.class == \"foot\" and .floating == false'"; then
+              capture_console "failure-shortcut-scrolling-tiled"
+              return 1
+            fi
+            capture_console "success-shortcut-desktop-02-scrolling-tiled"
+          """
+          start = source.find("  press meta_l-t", source.find("verify_desktop_shortcuts() {"))
+          end = source.find("\n  press meta_l-shift-2", start)
+          if start < 0 or end < 0:
+              if marker not in source:
+                  raise SystemExit("ISO floating shortcut check changed; update the local scrolling-layout assertion")
+          else:
+              source = source[:start] + replacement.rstrip() + source[end:]
+              test.write_text(source)
+          PYCODE
       - name: Build local ISO
         working-directory: src/omarchy-iso
         env:
