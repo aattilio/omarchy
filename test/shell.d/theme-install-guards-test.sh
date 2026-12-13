@@ -18,7 +18,11 @@ mkdir -p "$mock_bin"
 cat >"$mock_bin/git" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$OMARCHY_TEST_GIT_CALLS"
-[[ $1 == "clone" ]] && mkdir -p "${*: -1}"
+[[ ${OMARCHY_TEST_GIT_FAIL:-0} != 1 ]] || exit 1
+if [[ $1 == "clone" ]]; then
+  mkdir -p "${*: -1}"
+  printf 'replacement\n' >"${*: -1}/replacement.toml"
+fi
 exit 0
 SH
 
@@ -28,7 +32,7 @@ exit 1
 SH
 
 for command in omarchy-theme-set omarchy-notification-send omarchy-menu-select; do
-  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$OMARCHY_TEST_THEME_CALLS"\nexit 0\n' >"$mock_bin/$command"
+  printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$OMARCHY_TEST_THEME_CALLS"\n[[ ${OMARCHY_TEST_THEME_FAIL:-0} != 1 ]] || exit 1\nexit 0\n' >"$mock_bin/$command"
 done
 
 chmod +x "$mock_bin"/*
@@ -42,6 +46,8 @@ install_theme() {
 
   HOME="$test_tmp/home" PATH="${2-$mock_bin:$ROOT/bin:$PATH}" \
     OMARCHY_TEST_GIT_CALLS="$git_calls" OMARCHY_TEST_THEME_CALLS="$theme_calls" \
+    OMARCHY_TEST_GIT_FAIL="${OMARCHY_TEST_GIT_FAIL:-0}" \
+    OMARCHY_TEST_THEME_FAIL="${OMARCHY_TEST_THEME_FAIL:-0}" \
     bash "$ROOT/bin/omarchy-theme-install" "$1" >"$test_tmp/out" 2>&1 || return $?
 }
 
@@ -122,7 +128,7 @@ pass "a URL whose name would be shell syntax never reaches git"
 # to keep working.
 install_theme "https://github.com/example/omarchy-tokyo_night.2-theme.git" ||
   fail "omarchy-theme-install accepts the punctuation a theme name uses"
-grep -Fq "/themes/tokyo_night.2" "$git_calls" ||
+grep -Fq "/themes/.tokyo_night.2." "$git_calls" ||
   fail "omarchy-theme-install derives a name carrying an underscore and a dot" "$(cat "$git_calls")"
 
 pass "a theme name may still hold an underscore, a dot, and a dash"
@@ -132,12 +138,12 @@ pass "a theme name may still hold an underscore, a dot, and a dash"
 # keeps both rather than stranding a repo that names itself with them.
 install_theme "https://github.com/example/omarchy-c++-theme.git" ||
   fail "omarchy-theme-install accepts a name holding a plus"
-grep -Fq "/themes/c++" "$git_calls" ||
+grep -Fq "/themes/.c++." "$git_calls" ||
   fail "omarchy-theme-install derives a name carrying a plus" "$(cat "$git_calls")"
 
 install_theme "https://github.com/example/_private.git" ||
   fail "omarchy-theme-install accepts a name starting with an underscore"
-grep -Fq "/themes/_private" "$git_calls" ||
+grep -Fq "/themes/._private." "$git_calls" ||
   fail "omarchy-theme-install derives a name starting with an underscore" "$(cat "$git_calls")"
 
 pass "a plus and a leading underscore are still usable theme names"
@@ -147,13 +153,13 @@ pass "a plus and a leading underscore are still usable theme names"
 # the theme name and the allowlist above refuses a repo that clones fine.
 install_theme "git@example.com:omarchy-blue-theme.git" ||
   fail "omarchy-theme-install accepts a home-relative scp-style URL"
-grep -Fq "/themes/blue" "$git_calls" ||
+grep -Fq "/themes/.blue." "$git_calls" ||
   fail "omarchy-theme-install names the theme after the repo, not the whole URL" "$(cat "$git_calls")"
 
 # A colon that is part of a local path, not an scp separator, keeps its prefix.
 install_theme "/srv/git:mirrors/omarchy-blue-theme.git" ||
   fail "omarchy-theme-install accepts a local path holding a colon"
-grep -Fq "/themes/blue" "$git_calls" ||
+grep -Fq "/themes/.blue." "$git_calls" ||
   fail "omarchy-theme-install reads a colon after a slash as part of the path" "$(cat "$git_calls")"
 
 pass "an scp-style URL with no slash after the colon still names the theme"
@@ -179,16 +185,40 @@ fi
 # basename reads a leading dash as an option once the scp-style prefix is gone.
 install_theme "host:-s/foo.git" || fail "omarchy-theme-install accepts a normal scp-style URL"
 grep -Fq -- "-- host:-s/foo.git" "$git_calls" || fail "omarchy-theme-install passes the URL after --" "$(cat "$git_calls")"
-grep -Fq "/themes/foo" "$git_calls" || fail "omarchy-theme-install derives 'foo', not '.git'" "$(cat "$git_calls")"
+grep -Fq "/themes/.foo." "$git_calls" || fail "omarchy-theme-install derives 'foo', not '.git'" "$(cat "$git_calls")"
 
 pass "a dash inside the path does not become a basename option"
 
 # And the ordinary case still works.
 install_theme "https://github.com/example/omarchy-cool-theme.git" || fail "omarchy-theme-install clones a normal URL"
-grep -Fq "/themes/cool" "$git_calls" || fail "omarchy-theme-install derives the theme name" "$(cat "$git_calls")"
+grep -Fq "/themes/.cool." "$git_calls" || fail "omarchy-theme-install derives the theme name" "$(cat "$git_calls")"
 grep -Fxq "cool" "$theme_calls" || fail "omarchy-theme-install applies the theme it installed" "$(cat "$theme_calls")"
 
 pass "an ordinary theme URL still clones and applies"
+
+# A failed replacement clone must not delete an installed theme or its local
+# edits before a usable replacement has been fetched.
+existing_theme="$test_tmp/home/.config/omarchy/themes/cool"
+rm -rf -- "$existing_theme"
+mkdir -p "$existing_theme"
+printf 'user customization\n' >"$existing_theme/user.toml"
+if OMARCHY_TEST_GIT_FAIL=1 install_theme "https://github.com/example/omarchy-cool-theme.git"; then
+  fail "omarchy-theme-install reports a failed replacement clone"
+fi
+[[ -f $existing_theme/user.toml ]] || fail "a failed replacement clone preserves the installed theme and user edits"
+[[ -z $(find "$test_tmp/home/.config/omarchy/themes" -maxdepth 1 -type d \( -name '.cool.*' -o -name '.cool.backup.*' \) -print -quit) ]] ||
+  fail "a failed replacement clone leaves no staging or backup directories"
+pass "a failed replacement clone preserves the installed theme and user edits"
+
+if OMARCHY_TEST_THEME_FAIL=1 install_theme "https://github.com/example/omarchy-cool-theme.git"; then
+  fail "omarchy-theme-install reports a failed theme application"
+fi
+[[ -f $existing_theme/user.toml ]] || fail "a failed theme application restores the previous theme and user edits"
+[[ ! -e $test_tmp/home/.config/omarchy/themes/cool/replacement.toml ]] ||
+  fail "a failed theme application removes the incomplete replacement"
+[[ -z $(find "$test_tmp/home/.config/omarchy/themes" -maxdepth 1 -type d \( -name '.cool.*' -o -name '.cool.backup.*' \) -print -quit) ]] ||
+  fail "a failed theme application leaves no staging or backup directories"
+pass "a failed theme application restores the previous theme and user edits"
 
 # omarchy-theme-remove joins its argument into the path it deletes.
 remove_theme() {
