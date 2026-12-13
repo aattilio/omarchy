@@ -24,6 +24,10 @@ Three documentation trees, split by genre and audience:
 - `docs/` - reference on how the system is shaped (file layout, update pipeline, theming, shell architecture), for anyone working on the codebase; skills link here for depth
 - `manual/` - end-user documentation for using Omarchy, published; never codebase internals
 
+# Visual Data and Screenshots
+
+Never capture, record, or OCR the active user's desktop or application content without their explicit, current authorization for that specific capture. Use an isolated disposable VM for visual verification whenever possible. VM acceptance tests may capture only synthetic test content required by the test; keep those artifacts in the local test-run directory and do not upload, publish, or commit them without explicit authorization. Tell the user before any requested live-session capture and state what will be captured and where it will be stored.
+
 # Style
 
 - In markdown documents (`plans/`, `docs/`, `manual/`), write full lines — no hard wrapping at 80 columns; break only at structural boundaries like headings and list items
@@ -110,7 +114,7 @@ The experience should be the same on every platform. When a package or feature i
 
 ## Private `local` checkout
 
-The `local` branch is a personal downstream child of Omarchy's upstream `quattro` branch. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream changes with `-X ours` so conflicting local changes win. The user authorizes pushing this private branch only to `aattilio/omarchy` for its dedicated ISO CI. Never create a pull request whose head or base is `local`, and never send commits from this child checkout to Omacom. Propose shared work from a separate feature branch created from the current upstream default branch. Keep personal menu, theme, cursor, and application preferences in `local` only unless the user explicitly asks for a separate upstream proposal.
+The `local` branch is a personal downstream child of Omarchy's upstream `quattro` branch and is the default branch of the private `aattilio/omarchy` fork. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream changes with `-X ours` so conflicting local changes win. The user authorizes pushing this private branch only to `aattilio/omarchy` for its dedicated ISO CI. Never use `local` as a PR head sent upstream or send commits from this child checkout to Omacom; PRs to Omacom use a feature branch based on the upstream default and target `quattro`. Propose shared work from a separate feature branch. Keep personal menu, theme, cursor, and application preferences in `local` only unless the user explicitly asks for a separate upstream proposal.
 
 Every six hours, CI fetches Omacom's `quattro` branch and the user's open pull requests against `omacom/omarchy`, then merges them into `local`, preserving local changes on conflicts. The flow is one-way: upstream Omarchy and the user's Omacom pull requests can enter `local`; `local` never flows to Omacom.
 
