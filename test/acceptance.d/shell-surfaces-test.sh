@@ -115,7 +115,7 @@ trap cleanup_apps_menu EXIT
 
 omarchy-menu summon apps >/dev/null
 wait_until "Apps submenu opens" 15 layer_on_overlay "omarchy-menu"
-wait_until "Apps submenu loads its shared catalog" 20 screen_contains "Activity Monitor"
+wait_until "Apps submenu loads its shared catalog" 20 screen_contains "Aether"
 sleep 1
 screenshot "success-apps-menu-open"
 
