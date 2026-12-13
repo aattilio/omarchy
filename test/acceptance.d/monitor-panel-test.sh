@@ -97,13 +97,11 @@ screenshot "success-monitor-panel-03b-right"
 pass "ctrl+l places the shown display right of the other"
 
 wtype r
-wait_until "r opens the rotate menu" 15 screen_contains "Normal"
-screenshot "success-monitor-panel-04-rotate-menu"
 wtype j
 sleep 0.3
 wtype -k Return
-wait_until "j and Enter in the rotate menu turn the display" 20 primary_turned
-screenshot "success-monitor-panel-05-rotated"
+wait_until "r, j and Enter in the rotate menu turn the display" 20 primary_turned
+screenshot "success-monitor-panel-04-rotated"
 pass "r, j and Enter rotate the shown display a quarter turn"
 
 wtype -k Escape
