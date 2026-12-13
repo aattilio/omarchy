@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set the layout of workspaces without one of their own: dwindle, scrolling, or floating
+# omarchy:summary=Show or set the default workspace layout
 # omarchy:args=[dwindle|scrolling|floating]
 # omarchy:examples=omarchy hyprland workspace layout default | omarchy hyprland workspace layout default scrolling
 
@@ -98,5 +98,4 @@ printf 'o.workspace_mode({ default = "%s" })\n' "$1" >"$DEFAULT_FILE"
 
 omarchy-restart-hyprctl
 omarchy-shell -q omarchy.workspaces refresh
-omarchy-shell -q omarchy.dock refresh
 notify_layout "$MESSAGE"

@@ -4,6 +4,8 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/base-test.sh"
 
+export OMARCHY_WORKSPACE_LAYOUTS="dwindle,scrolling,floating"
+
 # Reload this session's Hyprland, as a desktop does, even when run over ssh.
 export HYPRLAND_INSTANCE_SIGNATURE=test
 
@@ -93,7 +95,7 @@ grep -qxF 'o.workspace_mode({ default = "scrolling" })' "$modes_dir/default.lua"
 [[ $(run omarchy-hyprland-workspace-layout-default) == "scrolling" ]] || fail "the saved default is reported"
 grep -qx 'reload' "$fake/hyprctl.log" || fail "a new default reloads Hyprland"
 grep -qF 'omarchy-shell -q omarchy.workspaces refresh' "$fake/commands.log" || fail "a new default refreshes the bar"
-grep -qF 'omarchy-shell -q omarchy.dock refresh' "$fake/commands.log" || fail "a new default refreshes the dock"
+! grep -qF 'omarchy-shell -q omarchy.dock refresh' "$fake/commands.log" || fail "a new default skips the removed dock"
 pass "the default layout is saved, applied, and shown"
 
 printf '%s\n' dwindle scrolling floating >"$state_home/omarchy/workspace-layout-cycle"
