@@ -876,6 +876,7 @@ printf '⣿⣷⣄ ⢀⣴⣿\n' >"$oem/bundle/logo.txt"
 # A logo in braille dots needs them added to the console font, beside the text
 # that screen shows. A console that cannot take them shows Omarchy's logo.
 (
+  export LC_ALL=C.utf8
   agreement_form
   source <(sed -n '/^brand_console_font() {/,/^}/p' "$ROOT/bin/omarchy-provision-owner")
   OMARCHY_PATH=$ROOT OMARCHY_FORM_LANGUAGE=de

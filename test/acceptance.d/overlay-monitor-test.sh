@@ -43,7 +43,8 @@ monitor_contains() {
   local snapshot="$ARTIFACTS/monitor-text-$$.png"
   local status=0
 
-  if timeout 10 grim -o "$monitor" -s 2 "$snapshot" 2>/dev/null; then
+  menu_on_monitor "$monitor" || return 1
+  if timeout 10 grim -s 2 "$snapshot" 2>/dev/null; then
     tesseract "$snapshot" stdout --psm 11 2>/dev/null | grep -Fi -- "$text" >/dev/null || status=$?
   else
     status=1

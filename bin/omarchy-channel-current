@@ -6,6 +6,14 @@ set -euo pipefail
 
 # Dev is a linked source checkout. An explicitly configured private source
 # checkout takes precedence so its branch can be reported as the local channel.
+if [[ -z ${OMARCHY_SOURCE_PATH:-} && $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
+  source_branch=$(/usr/bin/git -C "$OMARCHY_PATH" branch --show-current 2>/dev/null || true)
+  if [[ $source_branch == "local" ]]; then
+    echo local
+    exit 0
+  fi
+fi
+
 if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
   if [[ $(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || true) == "local" ]]; then
     echo local

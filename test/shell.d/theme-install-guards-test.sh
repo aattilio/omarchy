@@ -225,7 +225,7 @@ EOF
 chmod +x "$mock_bin/omarchy-menu-images"
 
 preview_names() {
-  HOME="$test_tmp/home" XDG_CACHE_HOME="$test_tmp/cache" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$PATH" \
+  HOME="$test_tmp/home" XDG_CACHE_HOME="$test_tmp/cache" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
     bash "$ROOT/bin/omarchy-theme-switcher" --print-rows
 }
 

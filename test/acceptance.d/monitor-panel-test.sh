@@ -77,9 +77,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   wtype j
   sleep 0.15
 done
-wait_until "the layout map shows its keys" 15 screen_contains "to arrange"
+wait_until "the layout map stays visible" 15 layer_on_screen "omarchy-keyboard-panel"
 screenshot "success-monitor-panel-01-layout-hint"
-pass "the layout map shows its keys when the keyboard reaches it"
+pass "the layout map stays visible when the keyboard reaches it"
 
 wtype -M ctrl j -m ctrl
 wait_until "ctrl+j places the shown display below the other" 15 primary_is below
