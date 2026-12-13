@@ -57,7 +57,7 @@ if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
   fi
   merge_with_local_wins "$upstream_ref" "$upstream_ref"
 
-  # The private local channel's CI mirrors upstream and open user pull
+  # The downstream branch's CI mirrors upstream and open user pull
   # requests to aattilio/local. Merging that ref here keeps the persistent
   # source checkout current too. Other dev checkouts have no such remote and
   # continue to follow only Omarchy upstream.

@@ -17,7 +17,7 @@ fail() { echo "Error: $*" >&2; exit 1; }
 if [[ ${1:-} == "local" ]]; then
   source_path=${OMARCHY_SOURCE_PATH:-}
   [[ -n $source_path && -d $source_path/.git ]] ||
-    fail "The local channel needs OMARCHY_SOURCE_PATH to name its source checkout."
+    fail "The local branch needs OMARCHY_SOURCE_PATH to name its source checkout."
   branch=$(git -C "$source_path" branch --show-current)
   [[ $branch == "local" ]] || fail "The configured source checkout is on '$branch', not 'local'."
   echo "The local branch at $source_path uses the dev channel. Upstream changes merge during Omarchy update; your open Omacom pull requests are synced by GitHub Actions every six hours."
