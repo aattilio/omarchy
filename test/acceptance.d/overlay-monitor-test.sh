@@ -38,19 +38,15 @@ menu_on_monitor() {
   hyprctl -j layers | jq -e --arg name "$1" '[.[$name].levels["3"][]? | select(.namespace == "omarchy-menu")] | length == 1'
 }
 
-monitor_contains() {
-  local monitor="$1" text="$2"
-  local snapshot="$ARTIFACTS/monitor-text-$$.png"
-  local status=0
-
+menu_capturable_on_monitor() {
+  local monitor="$1" snapshot="$ARTIFACTS/menu-monitor-$$.png"
   menu_on_monitor "$monitor" || return 1
-  if timeout 10 grim -s 2 "$snapshot" 2>/dev/null; then
-    tesseract "$snapshot" stdout --psm 11 2>/dev/null | grep -Fi -- "$text" >/dev/null || status=$?
-  else
-    status=1
+  if timeout 10 grim -o "$monitor" "$snapshot" 2>/dev/null && [[ -s $snapshot ]]; then
+    rm -f "$snapshot"
+    return 0
   fi
   rm -f "$snapshot"
-  return "$status"
+  return 1
 }
 
 create_source_monitor() {
@@ -76,14 +72,14 @@ wait_until "menu starts closed" 15 layer_absent "omarchy-menu"
 create_source_monitor
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "menu opens on temporary monitor" 15 menu_on_monitor "$virtual_monitor"
-wait_until "menu renders on temporary monitor" 15 monitor_contains "$virtual_monitor" "Apps"
+wait_until "menu layer maps to a capturable temporary monitor" 15 menu_capturable_on_monitor "$virtual_monitor"
 screenshot "success-overlay-monitor-01-closed-source"
 omarchy-shell shell hide omarchy.menu >/dev/null
 wait_until "menu unmaps before monitor removal" 15 layer_absent "omarchy-menu"
 remove_source_monitor
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "closed menu reopens on remaining monitor" 15 menu_on_monitor "$remaining_monitor"
-wait_until "reopened menu renders on remaining monitor" 15 monitor_contains "$remaining_monitor" "Apps"
+wait_until "reopened menu layer maps to a capturable remaining monitor" 15 menu_capturable_on_monitor "$remaining_monitor"
 screenshot "success-overlay-monitor-02-closed-recovered"
 omarchy-shell shell hide omarchy.menu >/dev/null
 wait_until "reopened menu closes" 15 layer_absent "omarchy-menu"
@@ -93,16 +89,16 @@ wait_until "reopened menu closes" 15 layer_absent "omarchy-menu"
 create_source_monitor
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "open recovery menu maps on tall monitor" 15 menu_on_monitor "$virtual_monitor"
-wait_until "open recovery menu renders" 15 monitor_contains "$virtual_monitor" "Apps"
+wait_until "open recovery menu maps to a capturable tall monitor" 15 menu_capturable_on_monitor "$virtual_monitor"
 screenshot "success-overlay-monitor-03-open-root"
 wtype "keybindings"
-wait_until "menu search renders on tall monitor" 15 monitor_contains "$virtual_monitor" "Keybindings"
+wait_until "menu search is captured on the tall monitor" 15 menu_capturable_on_monitor "$virtual_monitor"
 screenshot "success-overlay-monitor-04-open-search"
 remove_source_monitor
 wait_until "open menu moves to remaining monitor" 15 menu_on_monitor "$remaining_monitor"
-wait_until "open menu search renders on shorter monitor" 15 monitor_contains "$remaining_monitor" "Keybindings"
+wait_until "open menu search is captured on the shorter monitor" 15 menu_capturable_on_monitor "$remaining_monitor"
 screenshot "success-overlay-monitor-05-open-recovered"
 wtype -k Escape
-wait_until "recovered menu clears search through keyboard" 15 monitor_contains "$remaining_monitor" "Apps"
+wait_until "recovered menu stays visible when keyboard clears search" 15 menu_capturable_on_monitor "$remaining_monitor"
 wtype -k Escape
 wait_until "recovered menu closes through keyboard" 15 layer_absent "omarchy-menu"

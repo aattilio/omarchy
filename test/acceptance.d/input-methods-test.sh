@@ -25,14 +25,19 @@ paths=("$config_home/fcitx5" "$config_home/fontconfig/conf.d/50-omarchy-input-me
 python "$ROOT/test/acceptance.d/input-method-state.py" backup "$work/state" "${paths[@]}"
 
 notification_monitor=""
+browser_server=""
 cleanup() {
   local status=$?
   if [[ -n $notification_monitor ]]; then
     kill "$notification_monitor" 2>/dev/null || true
     wait "$notification_monitor" 2>/dev/null || true
   fi
+  if [[ -n $browser_server ]]; then
+    kill "$browser_server" 2>/dev/null || true
+    wait "$browser_server" 2>/dev/null || true
+  fi
   close_windows '^org\.omarchy\.ime-test$'
-  close_windows '^org\.omarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^chrome-.*_omarchy-ime-entry\.html-Default$'
+  close_windows '^org\.omarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^chrome-.*_entry.html-Default$'
   systemctl --user stop omarchy-fcitx5.service || status=1
   python "$ROOT/test/acceptance.d/input-method-state.py" restore "$work/state" || status=1
   busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null || status=1
@@ -64,6 +69,8 @@ SH
 chmod +x "$work/reader"
 
 cat > "$work/entry.py" <<'PY'
+import pathlib
+import sys
 import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk
@@ -73,6 +80,7 @@ def activate(app):
   window = Gtk.ApplicationWindow(application=app, title="GTK input test")
   window.set_default_size(600, 160)
   entry = Gtk.Entry()
+  entry.connect("changed", lambda widget: pathlib.Path(sys.argv[1]).write_text(widget.get_text()))
   window.set_child(entry)
   window.present()
   entry.grab_focus()
@@ -91,14 +99,56 @@ ApplicationWindow {
   TextField {
     anchors.fill: parent
     focus: true
+    onTextChanged: console.log("OMARCHY_INPUT_TEXT=" + text)
   }
 }
 QML
 
 cat > "$work/omarchy-ime-entry.html" <<'HTML'
 <!doctype html><meta charset="utf-8"><title>Browser input test</title>
-<input autofocus style="font-size:32px;width:90%" aria-label="Input test">
+<h1>Browser input test</h1>
+<input autofocus style="font-size:32px;width:90%" aria-label="Input test" oninput="fetch('/text',{method:'POST',body:this.value})">
+<script>window.addEventListener('load', () => document.querySelector('input').focus())</script>
 HTML
+
+cat > "$work/browser-fixture.py" <<'PY'
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import sys
+
+page = Path(sys.argv[1])
+result = Path(sys.argv[2])
+
+class Handler(BaseHTTPRequestHandler):
+  def do_GET(self):
+    sys.stderr.write(f"GET {self.path}\n")
+    sys.stderr.flush()
+    if self.path != "/entry.html":
+      self.send_error(404)
+      return
+    content = page.read_bytes()
+    self.send_response(200)
+    self.send_header("Content-Type", "text/html; charset=utf-8")
+    self.send_header("Content-Length", str(len(content)))
+    self.end_headers()
+    self.wfile.write(content)
+
+  def do_POST(self):
+    if self.path != "/text":
+      self.send_error(404)
+      return
+    content = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+    result.write_bytes(content)
+    sys.stderr.write(f"POST {self.path} {len(content)} bytes\n")
+    sys.stderr.flush()
+    self.send_response(204)
+    self.end_headers()
+
+  def log_message(self, *_args):
+    pass
+
+ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+PY
 
 # wtype sends each symbol through a keymap it makes up, so its keys have no
 # real position. An engine kept on QWERTY positions under another Latin layout
@@ -133,11 +183,42 @@ compose() {
 
 verify_text() {
   case "$method" in
-    mozc) grep -Fxq "日本語" "$work/result" || fail "$1 commits Japanese" ;;
-    hangul) grep -Fxq "한글" "$work/result" || fail "$1 commits Korean" ;;
-    *) python -c 'import pathlib,sys; assert any("\u4e00" <= c <= "\u9fff" for c in pathlib.Path(sys.argv[1]).read_text())' "$work/result" || fail "$1 commits Han characters" ;;
+    mozc) grep -Fxq "日本語" "$work/result" || fail "$1 commits Japanese" "observed: $(cat "$work/result")" ;;
+    hangul) grep -Fxq "한글" "$work/result" || fail "$1 commits Korean" "observed: $(cat "$work/result")" ;;
+    *) python -c 'import pathlib,sys; assert any("\u4e00" <= c <= "\u9fff" for c in pathlib.Path(sys.argv[1]).read_text())' "$work/result" || fail "$1 commits Han characters" "observed: $(cat "$work/result")" ;;
   esac
   pass "$1 commits composed text"
+}
+
+gtk_committed_text() {
+  case "$method" in
+    mozc) grep -Fxq "日本語" "$1" ;;
+    hangul) grep -Fxq "한글" "$1" ;;
+    *) python -c 'import pathlib,sys; assert any("\u4e00" <= c <= "\u9fff" for c in pathlib.Path(sys.argv[1]).read_text())' "$1" ;;
+  esac
+}
+
+qt_committed_text() {
+  local marker="$1" line value
+  line=$(journalctl --user -b --no-pager -o cat | grep -F -- "$marker" | tail -n 1) || return 1
+  [[ -n $line ]] || return 1
+  value=${line#*"$marker"}
+  case "$method" in
+    mozc) [[ $value == "日本語" ]] || return 1 ;;
+    hangul) [[ $value == "한글" ]] || return 1 ;;
+    *) python -c 'import sys; raise SystemExit(0 if any("\u4e00" <= char <= "\u9fff" for char in sys.argv[1]) else 1)' "$value" || return 1 ;;
+  esac
+  printf '%s' "$value" >"$work/result"
+}
+
+browser_fixture_ready() {
+  python - <<'PY'
+from urllib.request import urlopen
+
+with urlopen("http://127.0.0.1:8765/entry.html", timeout=1) as response:
+  return_code = response.status
+raise SystemExit(0 if return_code == 200 else 1)
+PY
 }
 
 installed=()
@@ -150,6 +231,12 @@ for method in mozc hangul pinyin chewing cangjie5; do
   for retained in "${installed[@]}"; do
     jq -e --arg method "$retained" '.data[1] | any(.[0] == $method)' <<< "$info" >/dev/null || fail "$retained is still registered"
   done
+
+  if [[ -z $browser_server ]]; then
+    python "$work/browser-fixture.py" "$work/omarchy-ime-entry.html" "$work/result" >"$work/browser-fixture.log" 2>&1 &
+    browser_server=$!
+    wait_until "browser input fixture starts" 10 browser_fixture_ready
+  fi
   owner_pid=$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus GetConnectionUnixProcessID s org.fcitx.Fcitx5 | awk '{print $2}')
   unit_pid=$(systemctl --user show omarchy-fcitx5.service --property MainPID --value)
   [[ $owner_pid == "$unit_pid" ]] || fail "Fcitx bus owner is the supervised process"
@@ -169,22 +256,26 @@ for method in mozc hangul pinyin chewing cangjie5; do
   rm -f "$work/result"
 
   for toolkit in gtk qt browser; do
+    qt_marker="OMARCHY_INPUT_${method}_$(date +%s%N)="
+    sed "s/OMARCHY_INPUT_TEXT=/$qt_marker/" "$work/entry.qml" >"$work/entry-$method.qml"
     case "$toolkit" in
-      gtk) command="python $work/entry.py"; class='^org\.omarchy\.ime-test-gtk$' ;;
-      qt) command="qml6 $work/entry.qml"; class='^org\.qt-project\.qml6?$' ;;
-      browser) command="google-chrome-stable --user-data-dir=$work/chrome --no-first-run --app=file://$work/omarchy-ime-entry.html"; class='^chrome-.*_omarchy-ime-entry\.html-Default$' ;;
+      gtk) command="python $work/entry.py $work/result"; class='^org\.omarchy\.ime-test-gtk$' ;;
+      qt) command="qml6 $work/entry-$method.qml"; class='^org\.qt-project\.qml6?$' ;;
+      browser) command="google-chrome-stable --user-data-dir=$work/chrome --no-first-run --no-proxy-server --app=http://127.0.0.1:8765/entry.html"; class='^chrome-.*_entry.html-Default$' ;;
     esac
     launch_app "omarchy-launch-app -- $command"
     wait_until "$method $toolkit opens" 30 window_present "$class"
+    rm -f "$work/result"
     sleep 1
     compose
     screenshot "success-input-$method-$toolkit-composition"
     wtype -k Return
     fcitx5-remote -c
-    wl-copy --clear
-    wtype -M ctrl -k a -k c -m ctrl
-    sleep 0.3
-    wl-paste --no-newline > "$work/result" || fail "$method $toolkit copies committed text"
+    case "$toolkit" in
+      gtk) wait_until "$method GTK records composed text" 10 gtk_committed_text "$work/result" ;;
+      qt) wait_until "$method Qt records composed text" 10 qt_committed_text "$qt_marker" ;;
+      browser) wait_until "$method browser records composed text" 10 gtk_committed_text "$work/result" ;;
+    esac
     verify_text "$method $toolkit"
     screenshot "success-input-$method-$toolkit-committed"
     close_windows "$class"
