@@ -65,7 +65,7 @@ case $NEW_MODE in
     SET_MESSAGE=$(omarchy-i18n layout.workspaceScrolling)
     UNSAVED_MESSAGE=$(omarchy-i18n layout.workspaceScrollingUnsaved)
     ;;
-  *)
+  floating)
     SET_MESSAGE=$(omarchy-i18n layout.workspaceFloating)
     UNSAVED_MESSAGE=$(omarchy-i18n layout.workspaceFloatingUnsaved)
     ;;
@@ -92,10 +92,9 @@ else
   notify_layout "$UNSAVED_MESSAGE"
 fi
 
-# The bar shows the focused workspace's layout, and the dock shows on floating ones.
+# The bar shows the focused workspace's layout.
 if (( APPLIED )); then
   omarchy-shell -q omarchy.workspaces refresh
-  omarchy-shell -q omarchy.dock refresh
 fi
 
 # A workspace starting to float sets up its titlebars as the mode applies. The

@@ -4,6 +4,8 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/base-test.sh"
 
+export OMARCHY_WORKSPACE_LAYOUTS="dwindle,scrolling,floating"
+
 require_command lua
 
 tmpdir=$(mktemp -d)
@@ -124,6 +126,22 @@ fi
 [[ $(cycle --resolve dwindle) == "scrolling" ]] || fail "a disabled layout resolves to scrolling"
 pass "scrolling is the local default, with other layouts opt-in"
 
+local_cycle=$(env -u OMARCHY_WORKSPACE_LAYOUTS "$ROOT/bin/omarchy-hyprland-workspace-layout-cycle")
+[[ $local_cycle == "scrolling" ]] || fail "the local profile enables only scrolling" "$local_cycle"
+if env -u OMARCHY_WORKSPACE_LAYOUTS "$ROOT/bin/omarchy-hyprland-workspace-layout-cycle" --allows dwindle; then
+  fail "the local profile refuses dwindle"
+fi
+[[ $(env -u OMARCHY_WORKSPACE_LAYOUTS "$ROOT/bin/omarchy-hyprland-workspace-layout-cycle" --resolve floating) == "scrolling" ]] ||
+  fail "a legacy local layout resolves to scrolling"
+env -u OMARCHY_WORKSPACE_LAYOUTS LUA_PATH="$ROOT/?.lua;;" lua -e 'local selection = require("default.hypr.workspace-layout-selection"); assert(selection.fallback == "scrolling" and selection.allows("scrolling") and not selection.allows("dwindle") and not selection.allows("floating"))'
+legacy_state_home="$tmpdir/local-state"
+mkdir -p "$legacy_state_home/omarchy"
+printf '%s\n' dwindle floating >"$legacy_state_home/omarchy/workspace-layout-cycle"
+[[ $(env -u OMARCHY_WORKSPACE_LAYOUTS XDG_STATE_HOME="$legacy_state_home" "$ROOT/bin/omarchy-hyprland-workspace-layout-cycle") == "scrolling" ]] ||
+  fail "the local profile ignores legacy enabled layouts"
+env -u OMARCHY_WORKSPACE_LAYOUTS XDG_STATE_HOME="$legacy_state_home" LUA_PATH="$ROOT/?.lua;;" lua -e 'local selection = require("default.hypr.workspace-layout-selection"); assert(selection.fallback == "scrolling" and not selection.allows("dwindle") and not selection.allows("floating"))'
+pass "the local profile rejects other layouts in the CLI and Hyprland module"
+
 cycle dwindle floating
 toggle
 [[ $(saved_mode) == "floating" ]] || fail "the cycle skips disabled scrolling"
@@ -162,8 +180,8 @@ grep -q "set to scrolling" "$notification_log" ||
   fail "the new mode is announced" "$(cat "$notification_log")"
 grep -qx -- "-q omarchy.workspaces refresh" "$notification_log" ||
   fail "the bar is asked to show the new layout" "$(cat "$notification_log")"
-grep -qx -- "-q omarchy.dock refresh" "$notification_log" ||
-  fail "the dock is asked to follow the new layout" "$(cat "$notification_log")"
+! grep -qx -- "-q omarchy.dock refresh" "$notification_log" ||
+  fail "the removed dock is not refreshed" "$(cat "$notification_log")"
 if grep -q "could not be saved" "$notification_log"; then
   fail "a saved mode is announced as saved" "$(cat "$notification_log")"
 fi

@@ -8,8 +8,29 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
 file="$state/workspace-layout-cycle"
-layouts=(dwindle scrolling floating)
+layouts=()
 default_cycle=(scrolling)
+
+IFS=, read -r -a configured_layouts <<<"${OMARCHY_WORKSPACE_LAYOUTS:-scrolling}"
+for layout in "${configured_layouts[@]}"; do
+  case $layout in
+    dwindle|scrolling|floating)
+      [[ " ${layouts[*]} " == *" $layout "* ]] || layouts+=("$layout")
+      ;;
+  esac
+done
+(( ${#layouts[@]} > 0 )) || layouts=(scrolling)
+if [[ " ${layouts[*]} " != *" scrolling "* ]]; then
+  default_cycle=("${layouts[0]}")
+fi
+
+layout_label() {
+  case $1 in
+    dwindle) omarchy-i18n layout.tiling ;;
+    scrolling) omarchy-i18n layout.scrolling ;;
+    floating) omarchy-i18n layout.floating ;;
+  esac
+}
 
 read_cycle() {
   local -a saved=()
@@ -32,6 +53,14 @@ contains_mode() {
     *$'\n'"$2"$'\n'*) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+layout_enabled() {
+  local layout
+  for layout in "${layouts[@]}"; do
+    [[ $layout == "$1" ]] && return 0
+  done
+  return 1
 }
 
 cycle=$(read_cycle)
@@ -57,11 +86,13 @@ case ${1-} in
 esac
 
 if [[ ${1-} == "choose" && $# == 1 ]]; then
-  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  labels=()
   selected=()
-  for i in "${!layouts[@]}"; do
-    if contains_mode "$enabled" "${layouts[i]}"; then
-      selected+=(--selected "${labels[i]}")
+  for layout in "${layouts[@]}"; do
+    label=$(layout_label "$layout")
+    labels+=("$label")
+    if contains_mode "$enabled" "$layout"; then
+      selected+=(--selected "$label")
     fi
   done
 
@@ -79,7 +110,8 @@ elif [[ ${1-} == "--selection" && $# == 2 ]]; then
     echo "Invalid workspace layout selection" >&2
     exit 1
   fi
-  labels=("$(omarchy-i18n layout.tiling)" "$(omarchy-i18n layout.scrolling)" "$(omarchy-i18n layout.floating)")
+  labels=()
+  for layout in "${layouts[@]}"; do labels+=("$(layout_label "$layout")"); done
   set --
   for i in "${!layouts[@]}"; do
     if jq -e --arg label "${labels[i]}" 'index($label) != null' <<<"$result" >/dev/null; then
@@ -94,13 +126,10 @@ if (( $# == 0 )); then
 fi
 
 for layout; do
-  case $layout in
-    dwindle|scrolling|floating) ;;
-    *)
-      echo "Unknown workspace layout: $layout" >&2
-      exit 1
-      ;;
-  esac
+  layout_enabled "$layout" || {
+    echo "Workspace layout is not enabled: $layout" >&2
+    exit 1
+  }
 done
 
 mkdir -p "$state"
@@ -112,20 +141,11 @@ mv -fT "$temp" "$file"
 if [[ ${result+x} ]]; then
   omarchy-restart-hyprctl
   omarchy-shell -q omarchy.workspaces refresh >/dev/null 2>&1 || true
-  omarchy-shell -q omarchy.dock refresh >/dev/null 2>&1 || true
   selected_labels=()
-  for layout in "$@"; do
-    for i in "${!layouts[@]}"; do
-      if [[ ${layouts[i]} == $layout ]]; then
-        selected_labels+=("${labels[i]}")
-        break
-      fi
-    done
-  done
+  for layout in "$@"; do selected_labels+=("$(layout_label "$layout")"); done
   jq -cn '$ARGS.positional' --args "${selected_labels[@]}"
   exit 0
 fi
 
 omarchy-restart-hyprctl
 omarchy-shell -q omarchy.workspaces refresh || true
-omarchy-shell -q omarchy.dock refresh || true
