@@ -9,7 +9,16 @@ tests. Creating an artifact is not sufficient: inspect it for clipping,
 overlap, incorrect spacing, stale state, focus problems, and visual
 regressions before finishing.
 
-Take a full-screen screenshot without opening the editor:
+Never capture, record, or OCR the active user's desktop or application content
+without their explicit, current authorization for that specific capture. Prefer
+an isolated disposable VM with synthetic test content. Keep VM acceptance
+artifacts local; do not upload or commit them without explicit authorization.
+If live-session capture is necessary, tell the user what will be captured and
+where it will be stored before capturing it.
+
+Capture only a disposable VM with synthetic content, or a live session the user explicitly approved for this specific capture. If neither applies, do not capture; use non-visual checks and explain the limitation. Keep captures in a local test artifact directory unless the user separately authorizes sharing them.
+
+For an authorized capture, save a full-screen screenshot without opening the editor:
 
 ```bash
 omarchy capture screenshot fullscreen save
@@ -17,8 +26,8 @@ omarchy capture screenshot fullscreen save
 
 The command writes to Omasnap's configured screenshot directory. Use `omarchy screenshot` for the interactive capture flow, which saves and copies the capture and shows its notification. Use `omarchy screenshot --editor=overlay` to test annotation before output. Capture reference and candidate states as separate images when changing a layer-shell surface or layout, then compare both.
 
-Record a short full-screen video for animation, transition, timing, capture, or
-screen-recording changes:
+For animation, transition, timing, capture, or screen-recording changes, record
+a short video only in the same approved environment:
 
 ```bash
 omarchy screenrecord --fullscreen
@@ -30,13 +39,13 @@ The stop command prints the saved video path in the configured Videos
 directory. Review the recording before finishing, and keep it short and focused
 on the changed behavior.
 
-The pull request carries the evidence: put the before/after screenshots, and the recording when motion is involved, in the Screenshots section of `.github/pull_request_template.md`. `gh pr create --body` skips the template, so add that section yourself. The `Check visual evidence` workflow flags PRs touching the shell, configs, themes, or package lists that have neither captures nor a `No visible change: <reason>` line. Upload captures to the PR; never commit them.
+Do not upload captures to a pull request or another service without explicit authorization. If a visual change needs review, keep synthetic VM captures local and report their local artifact path; never use a screenshot from the user's session as review evidence. The `Check visual evidence` workflow flags PRs touching the shell, configs, themes, or package lists that have neither captures nor a `No visible change: <reason>` line, so request authorization before uploading any capture required by that workflow.
 
 ## Checking motion frame by frame
 
 Motion goes wrong in a frame or two, too fast to see at full speed: two texts showing at once in a crossfade, a blank frame between two panels, a card that jumps instead of morphing, a panel growing from the wrong point. Record the change and read it a frame at a time. Follow [`motion.md`](motion.md) for what the motion should be.
 
-Run the branch's shell, not the installed one. The running shell loads plugins from `$OMARCHY_PATH`, and its launcher relaunches it if killed, so stop it and start the worktree's through Hyprland. This takes over the desktop, so tell whoever is at it first with `omarchy-notification-send` and wait a few seconds.
+Run the branch's shell in a disposable VM whenever possible. A live session capture or a shell takeover requires the user's explicit approval first; a notification is not a substitute for approval. The running shell loads plugins from `$OMARCHY_PATH`, and its launcher relaunches it if killed, so stop it and start the worktree's through Hyprland only after approval.
 
 Put their shell back with `omarchy-restart-shell` as soon as the check is done, before you turn to anything else, and never end a turn with the worktree's shell running. While it runs, `omarchy-shell` cannot reach the desktop, so theme switches and updates fail without a word, and the user cannot tell why. `omarchy-restart-shell` stops every Omarchy shell, the worktree's included, and starts the session's own. A check usually spans several tool calls, so a `trap` in one of them does not cover it; relaunching between edits is fine, but the restore is yours to run.
 

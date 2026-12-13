@@ -3,6 +3,12 @@
 Read this before taking screenshots or screen recordings, extracting text from
 the screen, or sharing files with other machines.
 
+Never capture, record, or OCR the active user's desktop or application content
+without their explicit, current authorization for that specific capture. Use a
+disposable VM with synthetic test content for automated visual verification
+whenever possible. Keep VM test captures local and do not share, upload, or
+commit them without explicit authorization.
+
 ## Screenshots
 
 ```bash
