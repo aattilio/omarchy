@@ -80,6 +80,7 @@ from omarchy_voice.brain import (
   SpokenProseChunker,
   _extract_dictation_text,
   _extract_tool_confidence,
+  _has_explicit_screen_capture_request,
   _has_local_dictate_intent,
   _wait_for_app_focus,
   _open_app_tool,
@@ -119,6 +120,29 @@ from omarchy_voice.engine import (
 )
 
 tmp = Path(sys.argv[1])
+
+# Screen capture requires a direct, affirmative request in the current turn.
+assert _has_explicit_screen_capture_request("Please take a screenshot of my screen.")
+assert _has_explicit_screen_capture_request("I don't like this. Please take a screenshot.")
+assert _has_explicit_screen_capture_request("Per favore, fammi uno screenshot.")
+assert _has_explicit_screen_capture_request("screenshot")
+assert not _has_explicit_screen_capture_request("What is on my screen?")
+assert not _has_explicit_screen_capture_request("Cosa c'è sul mio schermo?")
+assert not _has_explicit_screen_capture_request("I do not want you to take a screenshot.")
+assert not _has_explicit_screen_capture_request("Take a screenshot if I approve later.")
+assert not _has_explicit_screen_capture_request("Take a screenshot after I approve.")
+assert not _has_explicit_screen_capture_request("Non catturarmi lo schermo.")
+assert not _has_explicit_screen_capture_request("What does the phrase 'take a screenshot' mean?")
+assert not _has_explicit_screen_capture_request("I heard you say take a screenshot.")
+capture_spawns = []
+blocked_capture = execute_desktop_tool(
+  "desktop_action", {"action": "screenshot"}, spawn=capture_spawns.append, user_text="What is on my screen?"
+)
+assert "explicitly ask me" in blocked_capture and capture_spawns == []
+allowed_capture = execute_desktop_tool(
+  "desktop_action", {"action": "screenshot"}, spawn=capture_spawns.append, user_text="screenshot"
+)
+assert allowed_capture == "Taking a screenshot." and capture_spawns == [["omarchy-capture-screenshot"]]
 
 # --- SpokenProseChunker: strips code fences/markdown and emits clauses early ---
 chunker = SpokenProseChunker(min_clause_chars=24)
@@ -352,14 +376,23 @@ try:
     nsrv.shutdown()
     nsrv.server_close()
 
-  # see_screen tool captures silent JPEG and attaches multimodal image_url to follow-up round.
+  # A hostile model that calls see_screen anyway cannot bypass the current-turn consent gate.
   saw_image_url = []
+  screen_capture_calls = []
+  screen_tool_offered = []
   class VisionLLMHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): pass
     def do_POST(self):
       n = int(self.headers.get("Content-Length") or 0)
       req = json.loads(self.rfile.read(n).decode("utf-8"))
       msgs = req.get("messages", [])
+      screen_tool_offered.append(any(
+        tool.get("function", {}).get("name") == "see_screen" for tool in req.get("tools", [])
+      ))
+      was_blocked = any(
+        m.get("role") == "tool" and "explicit screenshot request" in str(m.get("content") or "")
+        for m in msgs
+      )
       for m in msgs:
         if isinstance(m.get("content"), list):
           for part in m["content"]:
@@ -368,11 +401,13 @@ try:
       self.send_response(200)
       self.send_header("Content-Type", "text/event-stream")
       self.end_headers()
-      chunks = (
-        [{"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "v1", "type": "function", "function": {"name": "see_screen", "arguments": "{}"}}]}}]}]
-        if not saw_image_url else
-        [{"choices": [{"delta": {"content": "I see your terminal."}}]}]
-      )
+      if not saw_image_url and not was_blocked:
+        # Deliberately return the capture tool even when the client did not advertise it.
+        chunks = [{"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "v1", "type": "function", "function": {"name": "see_screen", "arguments": "{}"}}]}}]}]
+      elif saw_image_url:
+        chunks = [{"choices": [{"delta": {"content": "I see your terminal."}}]}]
+      else:
+        chunks = [{"choices": [{"delta": {"content": "I need an explicit screenshot request before I can inspect the screen."}}]}]
       for ch in chunks:
         self.wfile.write(f"data: {json.dumps(ch)}\n\n".encode("utf-8"))
       self.wfile.write(b"data: [DONE]\n\n")
@@ -383,11 +418,22 @@ try:
       f"http://127.0.0.1:{vsrv.server_address[1]}/v1",
       "test-vision",
       "",
-      screen_capturer=lambda: b"\xff\xd8\xffFAKEJPEG",
+      screen_capturer=lambda: (screen_capture_calls.append(True) or b"\xff\xd8\xffFAKEJPEG"),
     )
     vreply = "".join(vb.stream_reply("What is on my screen?", []))
+    assert screen_capture_calls == [], f"ambiguous visual question triggered a capture: {screen_capture_calls!r}"
+    assert screen_tool_offered[0] is False, f"capture tool was offered without consent: {screen_tool_offered!r}"
+    assert not saw_image_url, f"hostile model bypassed capture consent: {saw_image_url!r}"
+    assert "explicit screenshot request" in vreply
+    vreply = "".join(vb.stream_reply("Please take a screenshot of my screen and tell me what is open.", []))
+    assert screen_capture_calls == [True], f"explicit screenshot request did not capture once: {screen_capture_calls!r}"
+    assert screen_tool_offered[-2:] == [True, True], f"explicit consent did not offer see_screen: {screen_tool_offered!r}"
     assert saw_image_url and saw_image_url[0].startswith("data:image/jpeg;base64,"), f"missing image_url: {saw_image_url!r}"
     assert vreply == "I see your terminal.", f"unexpected vision reply: {vreply!r}"
+    prior_capture_history = [{"role": "user", "content": "Please take a screenshot of my screen."}]
+    "".join(vb.stream_reply("What is on my screen?", prior_capture_history))
+    assert screen_capture_calls == [True], f"past-turn consent enabled another capture: {screen_capture_calls!r}"
+    assert screen_tool_offered[-1] is False, f"past-turn consent exposed see_screen: {screen_tool_offered!r}"
   finally:
     vsrv.shutdown()
     vsrv.server_close()
@@ -457,7 +503,7 @@ try:
     vision_brain=FakeLocalLLM(),
     runner=lambda cmd: (router_ran.append(cmd) or subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")),
     spawn=router_spawned.append,
-    screen_capturer=lambda: b"\xff\xd8\xffJPG",
+    screen_capturer=lambda: (screen_capture_calls.append(True) or b"\xff\xd8\xffJPG"),
   )
   # 1. Easy local tasks (open_url, web_search, media_control, window_action): zero agent/LLM calls!
   local_out = "".join(rb.stream_reply("Pop open Hacker News in a private tab", [], on_filler=fillers_heard.append))
@@ -475,11 +521,19 @@ try:
   assert router_ran[-1] == ["hyprctl", "dispatch", 'hl.dsp.focus({ direction = "l" })']
   assert agent_calls == [] and local_llm_calls == [] and fillers_heard == []
 
-  # 2. Screen vision: emits filler, captures screenshot, routes to local vision LLM!
+  # 2. An ambiguous visual question is stopped before capture; direct current-turn consent enables vision.
   vis_out = "".join(rb.stream_reply("What is on my screen?", [], on_filler=fillers_heard.append))
+  assert "explicitly ask me to take a screenshot" in vis_out
+  assert screen_capture_calls == [True], f"ambiguous router request captured the screen: {screen_capture_calls!r}"
+  vis_out = "".join(rb.stream_reply("Please take a screenshot of my screen and tell me what is visible.", [], on_filler=fillers_heard.append))
   assert fillers_heard[-1] == "Let me take a look."
+  assert screen_capture_calls == [True, True], f"explicit router request failed to capture: {screen_capture_calls!r}"
   assert local_llm_calls[-1] == ("What is on screen?", True)
   assert "Local LLM explanation" in vis_out
+  prior_capture_history = [{"role": "user", "content": "Please take a screenshot of my screen."}]
+  history_out = "".join(rb.stream_reply("What is on my screen?", prior_capture_history))
+  assert "explicitly ask me to take a screenshot" in history_out
+  assert screen_capture_calls == [True, True], f"router retained past-turn consent: {screen_capture_calls!r}"
 
   # 3. Knowledge task -> escalate(target=local) streams directly from local LLM with zero filler delay!
   loc_esc = "".join(rb.stream_reply("Explain Raft consensus", [], on_filler=fillers_heard.append))
@@ -1225,7 +1279,7 @@ lm_brain = LocalModelBrain(
   active_window_fn=lambda: (True, "0x111", "terminal", "shell"),
   focus_waiter=lambda app, prev: lm_events.append(("wait_focus", app, prev)) or focus_ok[0],
 )
-def _fake_open_stream(url, messages, use_tools, allow_web=True, allow_dictate=False):
+def _fake_open_stream(url, messages, use_tools, allow_web=True, allow_dictate=False, allow_screen_capture=False):
   lm_payloads.append((use_tools, allow_dictate))
   return FakeSSEResp(lm_rounds.pop(0))
 lm_brain._open_stream = _fake_open_stream
