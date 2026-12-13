@@ -279,10 +279,14 @@ pass "a bundled theme can be hidden and restored without changing its files"
 printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 personal_theme_folders=$(HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" --folders)
 grep -Fxq tokyo-night <<<"$personal_theme_folders" || fail "the local picker keeps the active theme"
+grep -Fxq starship <<<"$personal_theme_folders" || fail "the local picker keeps Starship available after switching themes"
 grep -Fxq retro-82 <<<"$personal_theme_folders" || fail "the local picker keeps Retro 82"
 grep -Fxq everforest <<<"$personal_theme_folders" || fail "the local picker keeps Everforest"
 ! grep -Fxq gruvbox <<<"$personal_theme_folders" || fail "the local picker hides other bundled themes"
-pass "the local picker shows only the active theme, Retro 82, and Everforest"
+printf 'everforest\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
+personal_theme_folders=$(HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" --folders)
+grep -Fxq starship <<<"$personal_theme_folders" || fail "Starship remains selectable when Everforest is active"
+pass "the local picker keeps Starship, Retro 82, and Everforest selectable"
 
 # The image-based theme picker still needs a removable row when an otherwise
 # valid theme has no preview or background image.
