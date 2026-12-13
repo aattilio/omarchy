@@ -497,6 +497,7 @@ var GUARD_READERS = [
   "omarchy-default-dictation",
   "omarchy-dns",
   "omarchy-hyprland-corners",
+  "omarchy-hyprland-workspace-layout-default",
   "omarchy-hyprland-window-transparency",
   "omarchy-region",
   "omarchy-shell notifications isDnd",
