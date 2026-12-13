@@ -398,6 +398,11 @@ pass "restart stops a worktree's shell and leaves other Quickshell configs alone
 restart_with_test_display() {
   local runtime=$1 deadline=$2
   shift 2
+  local -a command_args=()
+  if [[ ${1:-} == "--cover" ]]; then
+    command_args+=("$1")
+    shift
+  fi
 
   env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE "$@" \
     PATH="$restart_bin:$PATH" \
@@ -410,7 +415,7 @@ restart_with_test_display() {
     OMARCHY_TEST_DISPATCH_LOG="$dispatch_log" \
     OMARCHY_TEST_IPC_LOG="$ipc_log" \
     OMARCHY_TEST_SESSION_PATH="$restart_root" \
-    timeout "$deadline" "$ROOT/bin/omarchy-restart-shell"
+    timeout "$deadline" "$ROOT/bin/omarchy-restart-shell" "${command_args[@]}"
 }
 
 # SSH callers inherit neither a display nor a Hyprland signature.
@@ -422,7 +427,7 @@ cover_log="$test_tmp/restart-cover.log"
 : >"$cover_log"
 : >"$restart_log"
 
-restart_with_test_display "$runtime_dir" 5 || fail "restart from a displayless caller succeeds"
+restart_with_test_display "$runtime_dir" 5 --cover || fail "restart from a displayless caller succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
@@ -430,6 +435,21 @@ restart_pid_one=""
 [[ $(grep -c '/restart-cover.qml' "$cover_log") == 1 ]] || fail "restart over SSH still holds the cover" "$(cat "$cover_log")"
 grep -F ' display=wayland-1' "$cover_log" >/dev/null || fail "the SSH cover renders on the session's recovered display" "$(cat "$cover_log")"
 pass "restart over SSH recovers the display and keeps holding the cover"
+
+# Ordinary restarts do not capture the live screens. A cover requires an
+# explicit --cover request.
+cover_log="$test_tmp/restart-no-cover.log"
+: >"$cover_log"
+: >"$restart_log"
+sleep 30 &
+restart_pid_one=$!
+printf '%s\n' "$restart_pid_one" >"$restart_state"
+restart_with_test_display "$runtime_dir" 5 || fail "restart without a cover succeeds"
+wait "$restart_pid_one" 2>/dev/null || true
+restart_pid_one=""
+[[ $(<"$restart_state") == 303 ]] || fail "restart without a cover brings up a fresh shell"
+[[ ! -s $cover_log ]] || fail "restart without --cover does not start a screen capture" "$(cat "$cover_log")"
+pass "restart does not capture screens unless --cover is requested"
 
 # Without a display, the restart should reach the launch and report its readiness failure.
 runtime_dir_headless="$test_tmp/runtime-headless"
@@ -441,7 +461,7 @@ restart_pid_one=$!
 printf '%s\n' "$restart_pid_one" >"$restart_state"
 
 headless_status=0
-headless_output=$(restart_with_test_display "$runtime_dir_headless" 90 WAYLAND_DISPLAY=wayland-missing 2>&1) || headless_status=$?
+headless_output=$(restart_with_test_display "$runtime_dir_headless" 90 --cover WAYLAND_DISPLAY=wayland-missing 2>&1) || headless_status=$?
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
@@ -457,7 +477,7 @@ printf '%s\n' "$restart_pid_one" >"$restart_state"
 : >"$cover_log"
 : >"$restart_log"
 
-restart_with_test_display "$runtime_dir" 5 "WAYLAND_DISPLAY=$runtime_dir/wayland-2" || fail "restart with a display succeeds"
+restart_with_test_display "$runtime_dir" 5 --cover "WAYLAND_DISPLAY=$runtime_dir/wayland-2" || fail "restart with a display succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
@@ -485,7 +505,7 @@ env -u XDG_RUNTIME_DIR -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNAT
   OMARCHY_TEST_IPC_LOG="$ipc_log" \
   OMARCHY_TEST_SESSION_PATH="$restart_root" \
   OMARCHY_TEST_SESSION_RUNTIME_DIR="$runtime_dir" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart without XDG_RUNTIME_DIR succeeds"
+  timeout 5 "$ROOT/bin/omarchy-restart-shell" --cover || fail "restart without XDG_RUNTIME_DIR succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""
@@ -515,7 +535,7 @@ env -u XDG_RUNTIME_DIR -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
   OMARCHY_TEST_IPC_LOG="$ipc_log" \
   OMARCHY_TEST_SESSION_PATH="$restart_root" \
   OMARCHY_TEST_SESSION_RUNTIME_DIR="$test_tmp/missing-runtime" \
-  timeout 5 "$ROOT/bin/omarchy-restart-shell" || fail "restart with missing runtime dir succeeds"
+  timeout 5 "$ROOT/bin/omarchy-restart-shell" --cover || fail "restart with missing runtime dir succeeds"
 
 wait "$restart_pid_one" 2>/dev/null || true
 restart_pid_one=""

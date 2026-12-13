@@ -1,7 +1,20 @@
 #!/bin/bash
 
 # omarchy:summary=Restart the Omarchy shell
-# omarchy:examples=omarchy restart shell
+# omarchy:args=[--cover]
+# omarchy:examples=omarchy restart shell --cover
+
+cover=0
+while (( $# > 0 )); do
+  case "$1" in
+    --cover) cover=1 ;;
+    *)
+      echo "Usage: omarchy-restart-shell [--cover]" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 # Non-PAM callers (e.g. Tailscale SSH) leave XDG_RUNTIME_DIR unset, which
 # breaks libwayland-client resolving a relative WAYLAND_DISPLAY and leaves
@@ -113,7 +126,7 @@ fi
 cover_socket="$runtime_dir/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/restart-cover.sock"
 
 # Without a display or runtime dir Qt aborts before the restart cover can quit.
-if (( relock == 0 )) && [[ -n ${WAYLAND_DISPLAY:-} && -d ${XDG_RUNTIME_DIR:-} ]]; then
+if (( relock == 0 && cover == 1 )) && [[ -n ${WAYLAND_DISPLAY:-} && -d ${XDG_RUNTIME_DIR:-} ]]; then
   rm -f "$cover_socket"
   QT_QPA_PLATFORM=wayland \
     QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QS_DISABLE_CRASH_HANDLER=1 \
