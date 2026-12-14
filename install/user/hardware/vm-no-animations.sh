@@ -4,8 +4,7 @@
 # back. This runs before any Hyprland session exists, so place the flags
 # directly rather than through the commands, which reload Hyprland.
 if omarchy-hw-vm; then
-  echo "Detected a virtual machine. Turning off animations and transparency."
+  echo "Detected a virtual machine. Turning off animations."
   mkdir -p "$HOME/.local/state/omarchy/toggles/hypr"
   cp "$OMARCHY_PATH/default/hypr/toggles/no-animations.lua" "$HOME/.local/state/omarchy/toggles/hypr/"
-  cp "$OMARCHY_PATH/default/hypr/toggles/window-opaque.lua" "$HOME/.local/state/omarchy/toggles/hypr/"
 fi
