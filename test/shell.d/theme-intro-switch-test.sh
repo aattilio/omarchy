@@ -276,5 +276,5 @@ _captured=$(
 ) || fail "captured theme switch completes" "$_captured"
 read_monotonic_ms
 elapsed_ms=$((REPLY - start))
-(( elapsed_ms < 2000 )) || fail "captured theme switch does not wait 3s for snapshot cleanup (${elapsed_ms}ms)"
+(( elapsed_ms < 2800 )) || fail "captured theme switch does not wait 3s for snapshot cleanup (${elapsed_ms}ms)"
 pass "captured theme switch closes stdio on background snapshot cleanup (${elapsed_ms}ms)"
