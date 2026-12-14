@@ -57,7 +57,9 @@ case $command in
     fi
     ;;
   sleep)
-    if [[ $1 == "0.500" ]]; then
+    if [[ $1 == "2" ]]; then
+      /usr/bin/sleep 5
+    elif [[ $1 == "0.500" ]]; then
       /usr/bin/sleep 0.05
       touch "$CALL_LOG.fade"
     else
@@ -132,6 +134,9 @@ for action in reboot logout; do
     fail "$action propagates a rejected exit request"
   fi
   grep -q "^omarchy-notification-send -u critical ${action^} failed " "$CALL_LOG" || fail "$action reports a rejected exit request"
+  # Keep the mock OSD delay well beyond the mocked exit latency so VM load
+  # cannot make a rejected request look slow enough to show the OSD.
+  /usr/bin/sleep 5.1
   ! grep -q '^omarchy-osd ' "$CALL_LOG" || fail "$action shows no OSD when the exit is rejected quickly"
   grep -q '^omarchy-shell -q osd close$' "$CALL_LOG" || fail "$action closes its OSD when the exit is rejected"
   if [[ $action == "logout" ]]; then
