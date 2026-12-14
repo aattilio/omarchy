@@ -71,7 +71,7 @@ original_position=$(jq -r '.bar.position // "top"' "$source_file")
 
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "root menu opens" 15 layer_on_overlay "omarchy-menu"
-wait_until "root menu content is visible" 15 screen_contains "Package"
+wait_until "root menu content is visible" 15 screen_contains "Install"
 screenshot "success-menu-01-root"
 
 # Open every shipped submenu that has child rows or a runtime provider. This
@@ -134,7 +134,7 @@ while IFS=$'\x1f' read -r menu_id menu_title first_child_title provider; do
 done <<<"$submenu_routes"
 
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
-wait_until "root menu reopens after submenu checks" 15 screen_contains "Package"
+wait_until "root menu reopens after submenu checks" 15 screen_contains "Install"
 
 wtype "Appearance"
 sleep 1
