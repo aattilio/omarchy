@@ -6,6 +6,7 @@ local selection = require("default.hypr.workspace-layout-selection")
 
 -- The saved files call o.workspace_mode, so it has to exist before they load.
 local workspace_modes = require("default.hypr.workspace-modes")
+workspace_modes.prepare_default()
 
 local layouts_dir = paths.state_home .. "/omarchy/workspace-layouts"
 
