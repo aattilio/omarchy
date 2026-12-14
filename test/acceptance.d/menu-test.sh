@@ -71,7 +71,7 @@ original_position=$(jq -r '.bar.position // "top"' "$source_file")
 
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
 wait_until "root menu opens" 15 layer_on_overlay "omarchy-menu"
-wait_until "root menu content is visible" 15 screen_contains "Apps"
+wait_until "root menu content is visible" 15 screen_contains "Install"
 screenshot "success-menu-01-root"
 
 # Open every shipped submenu that has child rows or a runtime provider. This
@@ -109,7 +109,6 @@ provider_first_row() {
   local provider=$1
 
   case $provider in
-    apps) echo "Omawrite" ;;
     fonts) omarchy-font-list | awk 'NF { print; exit }' ;;
     snapshots) omarchy-snapshot list | awk -F '\t' 'NF > 1 { print $2; exit }' ;;
     languages) omarchy-language list | awk -F '\t' 'NF > 2 { print $1; exit }' ;;
@@ -130,25 +129,14 @@ while IFS=$'\x1f' read -r menu_id menu_title first_child_title provider; do
   wait_until "previous submenu $menu_id closes" 10 layer_absent "omarchy-menu"
   omarchy-shell shell summon omarchy.menu "$menu_payload" >/dev/null
   wait_until "submenu $menu_id appears on the overlay" 15 layer_on_overlay "omarchy-menu"
-  if [[ $provider == "apps" ]]; then
-    wtype "omawrite"
-  fi
   wait_until "submenu $menu_id opens" 15 screen_contains "$menu_title"
   screenshot "success-menu-submenu-${menu_id//./-}"
 done <<<"$submenu_routes"
 
 omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
-wait_until "root menu reopens after submenu checks" 15 screen_contains "Apps"
+wait_until "root menu reopens after submenu checks" 15 screen_contains "Install"
 
-omarchy-shell shell summon omarchy.menu '{"menu":"apps"}' >/dev/null
-wait_until "Apps provider submenu opens" 15 layer_on_overlay "omarchy-menu"
-wtype "omawrite"
-wait_until "Apps provider rows are visible" 20 screen_contains "Omawrite"
-screenshot "success-menu-02-apps-submenu"
-omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
-wait_until "root menu reopens after Apps" 15 screen_contains "Appearance"
-
-wtype -k Down
+wtype "Appearance"
 sleep 1
 screenshot "success-menu-02-appearance-selected"
 wtype -k Return
@@ -187,24 +175,6 @@ else
   wait_until "menu bar restores its original horizontal position" 20 bar_is_horizontal
 fi
 screenshot "success-menu-07-bar-restored"
-
-if window_present "(?i)omawrite" >/dev/null 2>&1; then
-  fail "Apps launch test starts with no Omawrite window" "an Omawrite window is already open"
-fi
-
-omarchy-shell shell summon omarchy.menu '{"menu":"root"}' >/dev/null
-wait_until "root menu opens for Apps navigation" 15 layer_on_overlay "omarchy-menu"
-wait_until "Apps is visible in the root menu" 15 screen_contains "Apps"
-sleep 1
-wtype -k Return
-wtype "omawrite"
-wait_until "Apps opens from the root menu" 15 screen_contains "Omawrite"
-screenshot "success-menu-08-apps-opened-from-root"
-wtype -k Return
-wait_until "Apps launches the selected application" 60 window_present "(?i)omawrite"
-wait_until "Apps closes after launching" 15 layer_absent "omarchy-menu"
-close_windows "(?i)omawrite"
-wait_until "Omawrite window closes" 30 window_absent "(?i)omawrite"
 
 trap - EXIT
 restore_bar_config

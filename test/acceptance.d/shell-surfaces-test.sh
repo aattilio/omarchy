@@ -96,34 +96,29 @@ omarchy-shell notifications dismissAll >/dev/null
 notifications_cleared() { [[ $(omarchy-shell notifications count) == "0" ]]; }
 wait_until "notification popup closes" 15 notifications_cleared
 
-# Apps is an Omarchy menu submenu backed by the shared desktop app catalog.
+# The Install categories open the filtered package finder in a terminal.
 if layer_present "omarchy-menu" >/dev/null 2>&1; then
-  fail "app launch test starts with menu closed" "omarchy-menu is already open"
+  fail "package finder test starts with menu closed" "omarchy-menu is already open"
 fi
 
-if window_present "(?i)omawrite" >/dev/null 2>&1; then
-  fail "app launch test starts with no Omawrite window" "an Omawrite window is already open"
-fi
-
-cleanup_apps_menu() {
+cleanup_package_menu() {
   if layer_on_overlay "omarchy-menu" >/dev/null 2>&1; then
     omarchy-menu close >/dev/null 2>&1 || true
   fi
-  close_windows "(?i)omawrite"
+  close_windows "org.omarchy.terminal"
 }
-trap cleanup_apps_menu EXIT
 
-omarchy-menu summon apps >/dev/null
-wait_until "Apps submenu opens" 15 layer_on_overlay "omarchy-menu"
-wtype "omawrite"
-wait_until "Apps submenu loads its shared catalog" 20 screen_contains "Omawrite"
+trap cleanup_package_menu EXIT
+
+omarchy-menu summon root >/dev/null
+wait_until "root menu opens for the package finder" 15 layer_on_overlay "omarchy-menu"
+wtype "Development"
 sleep 1
-screenshot "success-apps-menu-search"
 wtype -k Return
+wait_until "package finder opens from the menu" 60 window_present "org.omarchy.terminal"
+wait_until "menu closes after opening the package finder" 15 layer_absent "omarchy-menu"
+screenshot "success-package-finder-opened"
+close_windows "org.omarchy.terminal"
+wait_until "package finder terminal closes" 30 window_absent "org.omarchy.terminal"
 
-wait_until "Apps submenu launches the selected app" 60 window_present "(?i)omawrite"
-wait_until "Apps submenu closes after launching" 15 layer_absent "omarchy-menu"
-
-close_windows "(?i)omawrite"
-wait_until "Omawrite window closes" 30 window_absent "(?i)omawrite"
 trap - EXIT
