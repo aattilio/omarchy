@@ -20,6 +20,7 @@ done
 sed -i \
   -e "s/omarchy-update\.lock/$update_lock_name/g" \
   -e "s#state_dir=\"\$state_base/omarchy-update-stay-awake\"#state_dir=\"\$state_base/$stay_awake_dir_name\"#" \
+  -e "s#/usr/bin/systemd-inhibit#$SUDO_TEST_ROOT/mock/systemd-inhibit#g" \
   "$SUDO_TEST_ROOT/bin/omarchy-update" \
   "$SUDO_TEST_ROOT/bin/omarchy-update-lock" \
   "$SUDO_TEST_ROOT/bin/omarchy-update-stay-awake"

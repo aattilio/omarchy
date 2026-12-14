@@ -17,9 +17,6 @@
   "install": {
     "label": "Install"
   },
-  "install.apps": {
-    "label": "Apps"
-  },
   "remove": {
     "label": "Remove"
   },
@@ -723,12 +720,6 @@
   "install.cli": {
     "label": "CLI"
   },
-  "install.ai.desktop": {
-    "label": "Desktop"
-  },
-  "install.ai.cli": {
-    "label": "CLI"
-  },
   "install.service": {
     "label": "Service"
   },
@@ -744,6 +735,16 @@
   "install.style.font": {
     "label": "Font"
   },
+  "install.style.theme": {"label": "Theme"},
+  "install.style.background": {"label": "Background"},
+  "install.style.icons": {"label": "Icons"},
+  "install.style.font.cascadia": {"label": "Cascadia Mono"},
+  "install.style.font.meslo": {"label": "Meslo LG Mono"},
+  "install.style.font.fira": {"label": "Fira Code"},
+  "install.style.font.victor": {"label": "Victor Code"},
+  "install.style.font.bitstream": {"label": "Bitstream Vera Mono"},
+  "install.style.font.iosevka": {"label": "Iosevka"},
+  "install.style.font.maple": {"label": "Maple Mono CN"},
   "install.gaming": {
     "label": "Gaming"
   },
@@ -767,15 +768,6 @@
   },
   "install.preinstalls": {
     "label": "Preinstalls"
-  },
-  "install.development.javascript": {
-    "label": "JavaScript"
-  },
-  "install.development.php": {
-    "label": "PHP"
-  },
-  "install.development.elixir": {
-    "label": "Elixir"
   },
   "remove.package": {
     "label": "Package"
@@ -1215,8 +1207,5 @@
   },
   "update.hardware.trackpad": {
     "label": "Trackpad"
-  },
-  "install.apps": {
-    "label": "Apps"
   }
 }

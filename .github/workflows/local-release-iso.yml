@@ -114,9 +114,14 @@ jobs:
               "  chown -R builder:builder \"$pkg_work\"",
           ]) + "\n"
           addition = marker + "\n".join([
+              '  if ! srcinfo=$(su builder -c "cd \'$pkg_work\' && makepkg --printsrcinfo"); then',
+              '    echo "ERROR: failed to read package metadata for $pkg" >&2',
+              "    exit 1",
+              "  fi",
+              '  host_arch=$(uname -m)',
               "  mapfile -t package_build_dependencies < <(",
-              '    su builder -c "cd \'$pkg_work\' && makepkg --printsrcinfo" |',
-              "      sed -n -E '/^[[:space:]]*(depends|makedepends|checkdepends) = /s/^[[:space:]]*(depends|makedepends|checkdepends) = ([^<>=]+).*$/\\2/p' |",
+              '    printf "%s\\n" "$srcinfo" |',
+              '      sed -n -E "/^[[:space:]]*(depends|makedepends|checkdepends)(_${host_arch})? = /s/^[[:space:]]*(depends|makedepends|checkdepends)(_${host_arch})? = ([^<>=]+).*$/\\\\3/p" |',
               "      sort -u",
               "  )",
               "  if (( ${#package_build_dependencies[@]} > 0 )); then",

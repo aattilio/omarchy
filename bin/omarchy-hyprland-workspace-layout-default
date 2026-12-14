@@ -27,6 +27,11 @@ if (( $# == 0 )); then
   exit 0
 fi
 
+if ! omarchy-hyprland-workspace-layout-enabled "$1"; then
+  echo "omarchy-hyprland-workspace-layout-default: layout is disabled: $1" >&2
+  exit 1
+fi
+
 case $1 in
   dwindle) MESSAGE=$(omarchy-i18n layout.defaultTiling) ;;
   scrolling) MESSAGE=$(omarchy-i18n layout.defaultScrolling) ;;

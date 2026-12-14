@@ -21,3 +21,14 @@ omarchy-theme-set-qt
 
 mkdir -p ~/.config/btop/themes
 ln -snf "$HOME/.local/state/omarchy/current/theme/btop.theme" ~/.config/btop/themes/current.theme
+
+toggles_dir="$HOME/.local/state/omarchy/toggles/hypr"
+if [[ ! -f $toggles_dir/window-opaque.lua && ! -f $toggles_dir/window-glassy.lua ]]; then
+  mkdir -p "$toggles_dir"
+  cp "$OMARCHY_PATH/default/hypr/toggles/window-glassy.lua" "$toggles_dir/window-glassy.lua"
+  omarchy-theme-set-glass >/dev/null 2>&1 || true
+fi
+if [[ ! -f $toggles_dir/bar-glassy.lua ]]; then
+  mkdir -p "$toggles_dir"
+  cp "$OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua" "$toggles_dir/bar-glassy.lua"
+fi

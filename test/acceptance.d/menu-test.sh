@@ -114,8 +114,6 @@ provider_first_row() {
     snapshots) omarchy-snapshot list | awk -F '\t' 'NF > 1 { print $2; exit }' ;;
     languages) omarchy-language list | awk -F '\t' 'NF > 2 { print $1; exit }' ;;
     kernels) omarchy-kernel list | awk 'NF { print; exit }' ;;
-    install-apps) omarchy-install-app --list | awk -F '\t' 'NF { print $1; exit }' ;;
-    install-*) omarchy-install-catalog --list "${provider#install-}" | awk -F '\t' 'NF { print $1; exit }' ;;
   esac
 }
 

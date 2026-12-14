@@ -26,3 +26,6 @@ o.transparent_window("(omawrite|1[pP]assword|com\\.onepassword\\.OnePassword|fol
 
 -- The transparency hotkey opts otherwise opaque windows in with this tag.
 o.transparent_window({ tag = "transparent" })
+
+-- Pure scrolling WM: keep every window (including dialogs) tiled in the scrolling layout.
+o.window(".*", { float = false })

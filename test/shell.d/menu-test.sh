@@ -224,15 +224,15 @@ require('vm').runInNewContext(`${mergeAppRowsFn}\nmergeAppRows()`, {
 })
 assertEqual(mergedAppRows.length, 1, 'Apps provider creates rows from installed desktop entries')
 assertEqual(mergedAppRows[0].disabled, '', 'Apps provider leaves installed apps selectable')
-const appProvider = menuQml.slice(menuQml.indexOf('"install-apps":'))
-const actionForSource = appProvider.match(/actionFor: function\(value\) \{[\s\S]*?\n      \}/)[0]
-const appActionFor = require('vm').runInNewContext(`({ ${actionForSource} }).actionFor`, {
+const languageProvider = menuQml.slice(menuQml.indexOf('"languages":'))
+const languageActionSource = languageProvider.match(/actionFor: function\(value\) \{ return ([^\n]*) \}/)[1]
+const languageActionFor = require('vm').runInNewContext(`(function(value) { return ${languageActionSource} })`, {
   Util: { shellQuote: value => `'${String(value).replaceAll("'", "'\\''")}'` }
 })
 assertEqual(
-  appActionFor('voxtype-bin'),
-  'omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype',
-  'the Apps catalog configures Voxtype before returning to the picker'
+  languageActionFor('italiano'),
+  "omarchy-language 'italiano'",
+  'a provider actionFor shell-quotes the picked value'
 )
 
 // Reopening the root menu must make every volatile install catalog eligible
@@ -304,19 +304,19 @@ const ranked = menu.mergeAppRows(rankBase.items, rankBase.itemOrder, [
 ])
 const rankScore = (id, query) => menu.searchScore(ranked.items, ranked.items[id], query)
 assert(
-  ['install.browser.brave', 'remove.browser.brave', 'setup.default.browser.brave'].every(
+  ['remove.browser.brave', 'setup.default.browser.brave'].every(
     id => rankScore('apps.brave', 'brave') < rankScore(id, 'brave')
   ),
   'menu ranks an installed app above menu entries matching the query equally well'
 )
 assert(
-  ['install.browser.zen', 'remove.browser.zen', 'setup.default.browser.zen'].every(
+  ['remove.browser.zen', 'setup.default.browser.zen'].every(
     id => rankScore('apps.zen', 'zen') < rankScore(id, 'zen')
   ),
   'menu ranks an app matching the query as a whole word above exact-labeled menu entries'
 )
 assert(
-  ['install.browser.chrome', 'remove.browser.chrome', 'setup.default.browser.chrome'].every(
+  ['remove.browser.chrome', 'setup.default.browser.chrome'].every(
     id => rankScore('apps.chrome', 'chro') < rankScore(id, 'chro')
   ),
   'menu ranks an app whose later name-word the query prefixes above a settings leaf with the same prefix'
