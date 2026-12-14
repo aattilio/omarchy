@@ -224,15 +224,15 @@ require('vm').runInNewContext(`${mergeAppRowsFn}\nmergeAppRows()`, {
 })
 assertEqual(mergedAppRows.length, 1, 'Apps provider creates rows from installed desktop entries')
 assertEqual(mergedAppRows[0].disabled, '', 'Apps provider leaves installed apps selectable')
-const appProvider = menuQml.slice(menuQml.indexOf('"install-apps":'))
-const actionForSource = appProvider.match(/actionFor: function\(value\) \{[\s\S]*?\n      \}/)[0]
-const appActionFor = require('vm').runInNewContext(`({ ${actionForSource} }).actionFor`, {
+const languageProvider = menuQml.slice(menuQml.indexOf('"languages":'))
+const languageActionSource = languageProvider.match(/actionFor: function\(value\) \{ return ([^\n]*) \}/)[1]
+const languageActionFor = require('vm').runInNewContext(`(function(value) { return ${languageActionSource} })`, {
   Util: { shellQuote: value => `'${String(value).replaceAll("'", "'\\''")}'` }
 })
 assertEqual(
-  appActionFor('voxtype-bin'),
-  'omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype',
-  'the Apps catalog configures Voxtype before returning to the picker'
+  languageActionFor('italiano'),
+  "omarchy-language 'italiano'",
+  'a provider actionFor shell-quotes the picked value'
 )
 
 // Reopening the root menu must make every volatile install catalog eligible

@@ -400,53 +400,9 @@ Item {
       icon: "\uf1ab",
       volatile: true,
       actionFor: function(value) { return "omarchy-language " + Util.shellQuote(value) }
-    },
-    // The app catalog lists individual desktop packages from default/omarchy/app-catalog.
-    "install-apps": {
-      script: "omarchy-install-app --list",
-      icon: "󰀻",
-      volatile: true,
-      actionFor: function(value) {
-        // Epic's launcher needs the 32-bit graphics drivers and steam-devices
-        // its package alone doesn't supply, so it goes through the gaming
-        // installer that sets those up.
-        if (value === "epic-games-launcher-bin")
-          return "omarchy-launch-presentation-terminal omarchy-install-gaming-epic"
-        if (value === "voxtype-bin")
-          return "omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype"
-        if (value === "sunshine")
-          return "omarchy-launch-presentation-terminal omarchy-install-service-sunshine"
-        if (value === "voxtype-bin")
-          return "omarchy-launch-presentation-terminal omarchy-install-dictation-voxtype"
-        return "omarchy-launch-presentation-terminal omarchy-install-app " + Util.shellQuote(value) + " " + Util.shellQuote(value)
-      }
-    },
-    "install-ai-desktop": installCatalogProvider("ai-desktop", ""),
-    "install-ai-cli": installCatalogProvider("ai-cli", ""),
-    "install-browser": installCatalogProvider("browser", ""),
-    "install-service": installCatalogProvider("service", ""),
-    "install-editor": installCatalogProvider("editor", ""),
-    "install-terminal": installCatalogProvider("terminal", ""),
-    "install-cli": installCatalogProvider("cli", ""),
-    "install-gaming": installCatalogProvider("gaming", ""),
-    "install-style": installCatalogProvider("style", ""),
-    "install-development": installCatalogProvider("development", "󰵮"),
-    "install-development-javascript": installCatalogProvider("development-javascript", ""),
-    "install-development-php": installCatalogProvider("development-php", ""),
-    "install-development-elixir": installCatalogProvider("development-elixir", ""),
-    "install-style-font": installCatalogProvider("style-font", "")
+    }
   })
 
-  function installCatalogProvider(catalog, icon) {
-    return {
-      script: "omarchy-install-catalog --list " + catalog,
-      icon: icon,
-      volatile: true,
-      actionFor: function(value) {
-        return "omarchy-launch-presentation-terminal omarchy-install-catalog --run " + catalog + " " + Util.shellQuote(value)
-      }
-    }
-  }
 
   function slugify(value) {
     return MenuModel.slugify(value)
