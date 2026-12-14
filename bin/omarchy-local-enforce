@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# omarchy:summary=Enforce local pure-scrolling, glassmorphism, and branding defaults
+# omarchy:hidden=true
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+toggles_dir="$state_dir/toggles/hypr"
+layouts_dir="$state_dir/workspace-layouts"
+
+mkdir -p "$toggles_dir"
+
+# 1. Remove any dock or opaque window toggles that an upstream update or
+# migration may have introduced, and ensure glassy window & bar toggles stay active.
+rm -f "$toggles_dir"/dock-*.lua "$toggles_dir/window-opaque.lua"
+
+if [[ -f $OMARCHY_PATH/default/hypr/toggles/window-glassy.lua ]]; then
+  cp "$OMARCHY_PATH/default/hypr/toggles/window-glassy.lua" "$toggles_dir/window-glassy.lua"
+fi
+
+if [[ -f $OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua ]]; then
+  cp "$OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua" "$toggles_dir/bar-glassy.lua"
+fi
+
+# 2. Enforce pure scrolling workspace layout by clearing any saved floating or
+# dwindle overrides so every workspace stays in the scrolling layout.
+if [[ -d $layouts_dir ]]; then
+  for mode_file in "$layouts_dir"/*; do
+    [[ -f $mode_file ]] || continue
+    mode=$(<"$mode_file")
+    if [[ $mode == "floating" || $mode == "dwindle" ]]; then
+      printf 'scrolling\n' >"$mode_file"
+    fi
+  done
+fi
+
+# 3. Refresh glassy terminal/GTK styling and Braille screensaver branding.
+if omarchy-cmd-present omarchy-theme-set-glass; then
+  omarchy-theme-set-glass >/dev/null 2>&1 || true
+fi
+
+branding_logo="$HOME/.config/omarchy/branding/screensaver.txt"
+if [[ -f $OMARCHY_PATH/logo.txt && -d $(dirname "$branding_logo") ]]; then
+  if [[ ! -f $branding_logo ]] || ! grep -q "⣿" "$branding_logo" 2>/dev/null; then
+    cp "$OMARCHY_PATH/logo.txt" "$branding_logo"
+  fi
+fi
+
+# 4. Reload Hyprland and retint terminals when running inside a live session.
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  omarchy-restart-hyprctl >/dev/null 2>&1 || true
+  omarchy-restart-terminal >/dev/null 2>&1 || true
+  omarchy-theme-set-foot >/dev/null 2>&1 || true
+fi

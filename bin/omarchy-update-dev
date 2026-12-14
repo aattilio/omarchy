@@ -56,6 +56,13 @@ if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
     git -C "$checkout" fetch upstream
   fi
   merge_with_local_wins "$upstream_ref" "$upstream_ref"
+  if [[ -x $checkout/.github/scripts/enforce-local-policy.sh ]]; then
+    bash "$checkout/.github/scripts/enforce-local-policy.sh" "$checkout"
+    if ! git -C "$checkout" diff --quiet || [[ -n $(git -C "$checkout" ls-files --others --exclude-standard) ]]; then
+      git -C "$checkout" add -A
+      git -C "$checkout" commit -m "Enforce local pure-scrolling and debloat policy"
+    fi
+  fi
 
   # The downstream branch's CI mirrors upstream and open user pull
   # requests to aattilio/local. Merging that ref here keeps the persistent
