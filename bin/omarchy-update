@@ -248,6 +248,9 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
     omarchy-restart-shell || true
   fi
   omarchy-migrate
+  if omarchy-cmd-present omarchy-local-enforce; then
+    omarchy-local-enforce
+  fi
   ensure_update_authorization
   omarchy-update-orphan-pkgs -y
 
