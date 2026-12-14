@@ -114,6 +114,9 @@ The experience should be the same on every platform. When a package or feature i
 
 ## Downstream `local` checkout
 
+- `main` (and `quattro`) on `origin` (`aattilio/os`) coincide exclusively with the upstream `omacom/omarchy` default branch (`upstream/quattro`) and are pure, immutable mirrors of upstream. Never commit custom changes directly to `main` or `quattro`.
+- `local` is the default and primary branch of the fork (`aattilio/os`), where all local patches, debloating, and customizations reside.
+
 The `local` branch is a personal downstream child of Omarchy's upstream `quattro` branch and is the default branch of `aattilio/os`. It tracks `upstream/quattro` for incoming changes; update it through `omarchy-update-dev`, which merges upstream changes with `-X ours` so conflicting local changes win. The user authorizes pushing this downstream branch only to `aattilio/os` for its dedicated ISO CI. Never use `local` as a PR head sent upstream or send commits from this child checkout to Omacom; PRs to Omacom use a feature branch based on the upstream default and target `quattro`. Propose shared work from a separate feature branch. Keep personal menu, theme, cursor, and application preferences in `local` only unless the user explicitly asks for a separate upstream proposal.
 
 Every six hours, CI fetches Omacom's `quattro` branch and the user's open pull requests against `omacom/omarchy`, then merges them into `local`, preserving local changes on conflicts. The flow is one-way: upstream Omarchy and the user's Omacom pull requests can enter `local`; `local` never flows to Omacom.
