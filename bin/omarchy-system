@@ -100,15 +100,7 @@ exit_session() {
   # Only show the OSD when no shutdown cover is up (otherwise it stacks over the
   # logo), and only once the exit has taken 2 seconds so a quick one doesn't flash it.
   if (( !cover_shown )); then
-    (
-      sleep_pid=""
-      trap 'if [[ -n $sleep_pid ]]; then kill "$sleep_pid" 2>/dev/null || true; wait "$sleep_pid" 2>/dev/null || true; fi; exit 0' TERM INT
-      sleep 2 &
-      sleep_pid=$!
-      wait "$sleep_pid" || exit 0
-      sleep_pid=""
-      omarchy-osd -i "${action/firmware/reboot}" -m "$(exit_message)" -d 0
-    ) &
+    { sleep 2; omarchy-osd -i "${action/firmware/reboot}" -m "$(exit_message)" -d 0; } &
     osd_pid=$!
   fi
 
@@ -129,7 +121,6 @@ exit_session() {
     local status=$?
     if [[ -n $osd_pid ]]; then
       kill "$osd_pid" 2>/dev/null
-      wait "$osd_pid" 2>/dev/null || true
       omarchy-shell -q osd close
     fi
     if (( cover_shown )); then
