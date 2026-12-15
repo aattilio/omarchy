@@ -214,7 +214,27 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
 
   omarchy-update-stay-awake start
 
-  # Preserve the established development-checkout update ordering.
+  # System packages go first, deliberately: the packaged omarchy ships the
+  # updater itself, so a machine whose dev checkout is stuck on an old,
+  # recovery-less updater gets the recovering one before the checkout merge
+  # runs, and one press of update heals the checkout instead of deadlocking
+  # on it forever. Nothing below the package upgrade needs the merge to have
+  # happened first; the runtime rebuild needs the opposite order.
+  ensure_update_authorization
+  pause_keyring_wkd_sync
+  omarchy-update-keyring
+
+  # Migrations ship with the packages installed here and are written against
+  # them, so everything below waits on this finishing. An upgrade that stopped
+  # takes the update with it rather than migrating against what is still on disk.
+  ensure_update_authorization
+  omarchy-update-system-pkgs
+
+  # With current packages installed, the checkout merge runs the freshly
+  # shipped updater: its recovery clears a stale lock or concludes an
+  # interrupted merge on its own. A checkout that still cannot merge defers
+  # the update here — packages are already consistent on disk — and the next
+  # update retries it.
   omarchy-update-dev
   if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
     source_installer="$OMARCHY_SOURCE_PATH/bin/omarchy-update-dev-install"
@@ -226,19 +246,10 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
     cp "$source_installer" "$local_runtime_update_installer"
     chmod 0700 "$local_runtime_update_installer"
   fi
-  omarchy-update-legacy-mac-check
-  ensure_update_authorization
-  pause_keyring_wkd_sync
-  omarchy-update-keyring
-
-  # Migrations ship with the packages installed here and are written against
-  # them, so everything below waits on this finishing. An upgrade that stopped
-  # takes the update with it rather than migrating against what is still on disk.
-  ensure_update_authorization
-  omarchy-update-system-pkgs
   if [[ -n $local_runtime_update_installer ]]; then
     "$local_runtime_update_installer"
   fi
+  omarchy-update-legacy-mac-check
   ensure_update_authorization
   omarchy-update-apple-graphics
 

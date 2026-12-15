@@ -23,11 +23,11 @@ steps=(
   omarchy-update-pkg-prune
   omarchy-snapshot
   omarchy-update-stay-awake
+  omarchy-update-keyring
+  omarchy-update-system-pkgs
   omarchy-update-dev
   omarchy-update-legacy-mac-check
   omarchy-update-boot
-  omarchy-update-keyring
-  omarchy-update-system-pkgs
   omarchy-update-apple-graphics
   omarchy-migrate
   omarchy-restart-shell
@@ -96,11 +96,11 @@ expected_steps() {
     omarchy-update-pkg-prune \
     omarchy-snapshot \
     omarchy-update-stay-awake \
-    omarchy-update-dev \
-    omarchy-update-legacy-mac-check \
     omarchy-update-keyring \
     omarchy-update-system-pkgs \
+    omarchy-update-dev \
     ${3:+omarchy-update-dev-install} \
+    omarchy-update-legacy-mac-check \
     omarchy-update-apple-graphics \
     omarchy-migrate:--pending \
     ${2-omarchy-restart-shell} \
@@ -138,6 +138,27 @@ OMARCHY_TEST_SOURCE_PATH="$local_source" run_update -y || fail "an update reinst
 diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
   fail "an update reinstalls local after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
 pass "an update reinstalls local after system package updates and before migrations"
+
+# The order that un-sticks a machine whose checkout update kept failing on an
+# older, recovery-less updater: the packages — which ship the recovering
+# updater — land before the checkout merge, so one press of update heals the
+# checkout instead of deadlocking on it. A checkout that still cannot merge
+# stops the update after the packages, never before them.
+FAILING_STEP=omarchy-update-dev run_update -y &&
+  fail "a deferred checkout update reports a failure"
+diff <(printf '%s\n' \
+      omarchy-update-lock \
+      omarchy-update-requires-free-space \
+      omarchy-update-pkg-prune \
+      omarchy-snapshot \
+      omarchy-update-stay-awake \
+      omarchy-update-keyring \
+      omarchy-update-system-pkgs \
+      omarchy-update-dev \
+      omarchy-update-stay-awake) \
+  <(steps_run) >"$test_tmp/order" ||
+  fail "a deferred checkout update still upgrades the packages first" "$(cat "$test_tmp/order")"
+pass "a failing checkout update defers after the packages, not before them"
 
 [[ $(cat "$test_tmp/steps.shell-args") == "-q omarchy.system-update clear" ]] ||
   fail "a finished update clears the shell update indicator" "$(cat "$test_tmp/steps.shell-args")"
