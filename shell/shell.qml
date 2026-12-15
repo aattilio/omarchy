@@ -2131,7 +2131,7 @@ ShellRoot {
     }
 
     // Named for the two-state toggle it once was; it now cycles the bar
-    // background from clear to glassy to opaque and around.
+    // background between clear and opaque.
     function toggleBarTransparency(): string {
       if (shell.bar && typeof shell.bar.cycleBackground === "function") {
         shell.bar.cycleBackground()

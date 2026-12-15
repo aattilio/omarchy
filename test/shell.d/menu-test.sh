@@ -409,7 +409,7 @@ assert(
     const configPath = path.join(home, '.config/omarchy/shell.json')
     if (bar === undefined) fs.rmSync(configPath, { force: true })
     else fs.writeFileSync(configPath, JSON.stringify({ bar }))
-    return ['opaque', 'glassy', 'clear'].filter(look => {
+    return ['opaque', 'clear'].filter(look => {
       try {
         execFileSync('bash', ['-c', defaultById[`appearance.top-bar.background.${look}`].checked], { env: { ...process.env, HOME: home, OMARCHY_PATH: root, PATH: `${root}/bin:${process.env.PATH}` } })
         return true
@@ -421,7 +421,7 @@ assert(
   assertDeepEqual(checked(undefined), ['clear'], 'menu checks Clear Bar on the default config')
   assertDeepEqual(checked({}), ['clear'], 'menu checks Clear Bar while no background is set')
   assertDeepEqual(checked({ background: 'opaque' }), ['opaque'], 'menu checks Opaque Bar while the bar is opaque')
-  assertDeepEqual(checked({ background: 'glassy' }), ['glassy'], 'menu checks Glassy Bar while the bar is glassy')
+  assert(!defaultById['appearance.top-bar.background.glassy'] && !defaultById['appearance.windows.transparency.glassy'], 'menu offers no glassy rows: glass was removed everywhere')
   assertDeepEqual(checked({ background: 'none' }), ['clear'], 'menu checks Clear Bar while the bar has no background')
   assertDeepEqual(checked({ transparent: true }), ['clear'], 'menu checks Clear Bar for a bar made transparent before backgrounds')
   assertDeepEqual(checked({ transparent: false }), ['opaque'], 'menu checks Opaque Bar for a bar explicitly opaque before backgrounds')

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# omarchy:summary=Enforce local pure-scrolling, glassmorphism, and branding defaults
+# omarchy:summary=Enforce local pure-scrolling, no-glass, and branding defaults
 # omarchy:hidden=true
 
 set -euo pipefail
@@ -12,16 +12,12 @@ layouts_dir="$state_dir/workspace-layouts"
 mkdir -p "$toggles_dir"
 
 # 1. Remove any dock or opaque window toggles that an upstream update or
-# migration may have introduced, and ensure glassy window & bar toggles stay active.
-rm -f "$toggles_dir"/dock-*.lua "$toggles_dir/window-opaque.lua"
-
-if [[ -f $OMARCHY_PATH/default/hypr/toggles/window-glassy.lua ]]; then
-  cp "$OMARCHY_PATH/default/hypr/toggles/window-glassy.lua" "$toggles_dir/window-glassy.lua"
-fi
-
-if [[ -f $OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua ]]; then
-  cp "$OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua" "$toggles_dir/bar-glassy.lua"
-fi
+# migration may have introduced. Glass is gone from this desktop: the glassy
+# toggles for windows and bar go, whatever brought them back, and the glass
+# written into the current theme's files is stripped with them (the glass
+# command cleans while no glassy toggle exists).
+rm -f "$toggles_dir"/dock-*.lua "$toggles_dir/window-opaque.lua" \
+  "$toggles_dir/window-glassy.lua" "$toggles_dir/bar-glassy.lua"
 
 # 2. Enforce pure scrolling workspace layout by clearing any saved floating or
 # dwindle overrides so every workspace stays in the scrolling layout.
@@ -35,7 +31,9 @@ if [[ -d $layouts_dir ]]; then
   done
 fi
 
-# 3. Refresh glassy terminal/GTK styling and Braille screensaver branding.
+# 3. Strip the glass the removed toggles once wrote into the current theme's
+# files (foot alpha, GTK backdrop import), and refresh Braille screensaver
+# branding. With no glassy toggle the glass command only cleans.
 if omarchy-cmd-present omarchy-theme-set-glass; then
   omarchy-theme-set-glass >/dev/null 2>&1 || true
 fi

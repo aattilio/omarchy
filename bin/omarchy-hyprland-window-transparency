@@ -41,6 +41,16 @@ if [[ ! $1 =~ ^(opaque|transparent|glassy)$ ]]; then
   exit 1
 fi
 
+# Glass is gone from this desktop: it faded every window and glitched the
+# apps that draw their own translucency, Zed first of all. The mode is kept
+# out of the saved state rather than out of the parser, so the choice is
+# reported honestly and the enforcement below strips it again if anything
+# brings it back.
+if [[ $1 == "glassy" ]]; then
+  echo "omarchy-hyprland-window-transparency: glass was removed from this desktop; use opaque or transparent." >&2
+  exit 1
+fi
+
 # A theme switch renders the next theme's terminal files from the saved choice
 # and then replaces the current theme, so the choice and the glass written into
 # the current theme are changed under its lock, or the switch could drop them.
