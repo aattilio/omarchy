@@ -1,2 +1,7 @@
 # Base packages with no aarch64 build in any repository Omarchy configures.
 # omarchy-pkg-defaults leaves them out of every aarch64 platform's set.
+# The local defaults: Zed is the editor and Brave Origin the browser, both
+# x86_64-only upstream; aarch64 keeps the fallbacks (omarchy-nvim, no bundled
+# browser until upstream builds one for ARM).
+brave-origin-bin
+zed

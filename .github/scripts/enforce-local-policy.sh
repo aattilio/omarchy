@@ -60,6 +60,15 @@ if base_pkgs.exists():
         "gnome-disk-utility",
         "papers",
         "omarchy-hyprland-titlebars",
+        # The local debloat: the default set is what the maintainer's machine
+        # runs (kitty, brave-origin, zed), so upstream must not reintroduce
+        # the removed apps through merges.
+        "aether", "cliamp", "fantasi", "flowtunes", "foot", "google-chrome",
+        "gvfs-mtp", "gvfs-nfs", "gvfs-smb", "hype", "libreoffice-fresh",
+        "maplemono-nf-cn-basic", "monologue", "noto-fonts-cjk-vf", "nvim",
+        "obsidian", "omacalc", "omacut", "omadisk", "omarchy-ssh-askpass",
+        "omasecrets", "omawrite", "pi-coding-agent", "pinta", "plain",
+        "signed", "superwhisper-bin", "sway", "terminus-font", "wlroots0.20",
     }
     lines = base_pkgs.read_text().splitlines()
     filtered = [line for line in lines if line.strip() not in blocked]

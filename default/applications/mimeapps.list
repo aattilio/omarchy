@@ -35,8 +35,8 @@ image/jxl=omaview.desktop
 
 application/pdf=omadoc.desktop
 
-x-scheme-handler/http=google-chrome.desktop
-x-scheme-handler/https=google-chrome.desktop
+x-scheme-handler/http=brave-origin.desktop
+x-scheme-handler/https=brave-origin.desktop
 x-scheme-handler/mailto=HEY.desktop
 
 video/mp4=omaview.desktop
