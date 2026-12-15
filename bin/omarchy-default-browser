@@ -47,7 +47,16 @@ if omarchy-cmd-missing "$command"; then
   else
     omarchy-install-browser "$browser" || exit 1
   fi
-elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! omarchy-install-browser-extensions --check "$browser"; then
+fi
+
+# The handler comes first: the browser is the default as soon as this lands,
+# whatever happens to the bundled extensions afterwards. xdg-settings checks
+# what it set by reading the handler back, which the desktop-specific list
+# would answer with omarchy-browser.desktop, so it must only see
+# mimeapps.list, where the browser itself is kept.
+env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
+
+if [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] && ! omarchy-install-browser-extensions --check "$browser"; then
   # The bundled extensions reach each browser through copies taken at setup,
   # which go stale when an extension or its id changes. Chrome's copy is a
   # root-owned policy, so repair it where a sudo prompt can be answered.
@@ -58,10 +67,5 @@ elif [[ $browser != "firefox" && $browser != "zen" && $browser != "ladybird" ]] 
     omarchy-install-browser-extensions "$browser" || exit 1
   fi
 fi
-
-# xdg-settings checks what it set by reading the handler back, which the
-# desktop-specific list would answer with omarchy-browser.desktop, so it must
-# only see mimeapps.list, where the browser itself is kept.
-env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser "$desktop_id" || exit 1
 
 omarchy-notification-send -g $glyph "$(omarchy-i18n default.browserSet "$name")"
