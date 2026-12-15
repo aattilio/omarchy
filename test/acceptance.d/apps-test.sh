@@ -34,10 +34,9 @@ launch_and_verify() {
 # Keep launch coverage to the primary daily-use paths. The system acceptance
 # test separately verifies the complete core package manifest.
 # name|command|window class regex|launch timeout
-apps='terminal|foot|^foot$
-browser|google-chrome-stable --new-window|(?i)chrome
-neovim|xdg-terminal-exec --app-id=org.omarchy.nvim nvim|org.omarchy.nvim
-writer|omawrite|(?i)omawrite'
+apps='terminal|kitty|^kitty$
+browser|brave-origin --new-window|(?i)brave-origin
+neovim|xdg-terminal-exec --app-id=org.omarchy.nvim nvim|org.omarchy.nvim'
 
 status=0
 while IFS='|' read -r name command class timeout; do

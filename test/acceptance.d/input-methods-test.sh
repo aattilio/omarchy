@@ -241,7 +241,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
   unit_pid=$(systemctl --user show omarchy-fcitx5.service --property MainPID --value)
   [[ $owner_pid == "$unit_pid" ]] || fail "Fcitx bus owner is the supervised process"
 
-  launch_app "foot --app-id=org.omarchy.ime-test $work/reader $work/result"
+  launch_app "kitty --class=org.omarchy.ime-test $work/reader $work/result"
   wait_until "$method test terminal opens" 15 window_present '^org\.omarchy\.ime-test$'
   [[ $(fcitx5-remote) == "1" ]] || fail "$method setup starts in Latin mode"
   compose
@@ -261,7 +261,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
     case "$toolkit" in
       gtk) command="python $work/entry.py $work/result"; class='^org\.omarchy\.ime-test-gtk$' ;;
       qt) command="qml6 $work/entry-$method.qml"; class='^org\.qt-project\.qml6?$' ;;
-      browser) command="google-chrome-stable --user-data-dir=$work/chrome --no-first-run --no-proxy-server --app=http://127.0.0.1:8765/entry.html"; class='^chrome-.*_entry.html-Default$' ;;
+      browser) command="brave-origin --user-data-dir=$work/chrome --no-first-run --no-proxy-server --app=http://127.0.0.1:8765/entry.html"; class='^chrome-.*_entry.html-Default$' ;;
     esac
     launch_app "omarchy-launch-app -- $command"
     wait_until "$method $toolkit opens" 30 window_present "$class"
