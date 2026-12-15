@@ -14,14 +14,21 @@ fi
 
 upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
 
-merge_with_local_wins() {
-  local ref=$1 description=$2 path
-
-  echo "Merging $description into the local Omarchy branch (local changes win conflicts)."
-  if git -C "$checkout" merge --no-edit -X ours "$ref"; then
-    return 0
+# The update's own commits — merge commits included — must not depend on the
+# user having configured a git identity: a fresh install has none, and a
+# missing one would turn every automatic conflict resolution into a broken
+# update. git only needs the identity for commits, but merge and cherry-pick
+# commit internally, so every state-changing call goes through here.
+git_in_checkout() {
+  if [[ -n $(git -C "$checkout" config user.email 2>/dev/null) ]]; then
+    git -C "$checkout" "$@"
+  else
+    git -C "$checkout" -c user.name="Omarchy" -c user.email="omarchy@localhost" "$@"
   fi
+}
 
+resolve_unmerged_paths() {
+  local path
   while IFS= read -r -d '' path; do
     if git -C "$checkout" checkout --ours -- "$path" 2>/dev/null; then
       git -C "$checkout" add -- "$path"
@@ -29,9 +36,64 @@ merge_with_local_wins() {
       git -C "$checkout" rm -f -- "$path"
     fi
   done < <(git -C "$checkout" diff --name-only --diff-filter=U -z)
-
-  git -C "$checkout" commit --no-edit
 }
+
+merge_with_local_wins() {
+  local ref=$1 description=$2
+
+  echo "Merging $description into the local Omarchy branch (local changes win conflicts)."
+  if git_in_checkout merge --no-edit -X ours "$ref"; then
+    return 0
+  fi
+
+  resolve_unmerged_paths
+
+  git_in_checkout commit --no-edit
+}
+
+# An update killed mid-run (power loss, closed terminal, the git process shot
+# down) leaves the checkout halfway: a stale index.lock, an unconcluded merge,
+# a rebase or a cherry-pick. A user who never touches this checkout cannot be
+# asked to fix any of that, so recover here; whatever cannot be recovered
+# automatically stops the update before anything on the system changes.
+recover_interrupted_update() {
+  if [[ -f $checkout/.git/index.lock ]]; then
+    if pgrep -x git >/dev/null 2>&1; then
+      echo "Error: another git process is using $checkout; the update is deferred until it finishes." >&2
+      exit 1
+    fi
+    echo "Removing the stale git lock left by an interrupted update."
+    rm -f -- "$checkout/.git/index.lock"
+  fi
+
+  if [[ -e $checkout/.git/rebase-merge || -e $checkout/.git/rebase-apply ]]; then
+    echo "Aborting the interrupted rebase left in $checkout."
+    git -C "$checkout" rebase --abort 2>/dev/null || git -C "$checkout" rebase --quit 2>/dev/null || true
+  fi
+
+  if [[ -e $checkout/.git/CHERRY_PICK_HEAD ]]; then
+    echo "Aborting the interrupted cherry-pick left in $checkout."
+    git -C "$checkout" cherry-pick --abort 2>/dev/null || true
+  fi
+
+  if [[ -e $checkout/.git/MERGE_HEAD ]]; then
+    if [[ -n $(git -C "$checkout" ls-files -u) ]]; then
+      echo "Concluding the interrupted merge, keeping the local side of its conflicts."
+      resolve_unmerged_paths
+      git_in_checkout commit --no-edit
+    else
+      echo "Concluding the interrupted merge left uncommitted in $checkout."
+      git_in_checkout commit --no-edit
+    fi
+  fi
+
+  if [[ -n $(git -C "$checkout" ls-files -u) ]]; then
+    echo "Error: unresolved conflicts in $checkout without a merge in progress; the update is deferred until they are resolved." >&2
+    exit 1
+  fi
+}
+
+recover_interrupted_update
 
 echo -e "\e[32m\n$(omarchy-i18n update.devCheckout)\e[0m"
 if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
@@ -60,7 +122,7 @@ if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
     bash "$checkout/.github/scripts/enforce-local-policy.sh" "$checkout"
     if ! git -C "$checkout" diff --quiet || [[ -n $(git -C "$checkout" ls-files --others --exclude-standard) ]]; then
       git -C "$checkout" add -A
-      git -C "$checkout" commit -m "Enforce local pure-scrolling and debloat policy"
+      git_in_checkout commit -m "Enforce local pure-scrolling and debloat policy"
     fi
   fi
 
