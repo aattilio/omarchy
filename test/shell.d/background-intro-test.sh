@@ -277,3 +277,51 @@ OMARCHY_QML_TEST_SNAPSHOT_NEXT="$cover_snapshot_next" \
 poll_count=$(grep -c '^render-status$' "$owe_poll_log" || true)
 (( poll_count == 5 )) || fail "BackgroundIntro stops polling owe after 5 consecutive failures" "expected 5, got $poll_count"
 pass "BackgroundIntro stops polling owe after 5 consecutive failures"
+
+# Wallpaper motion forces animation for every background that has a loop, and
+# toggle reads OWE's own state instead of keeping a second one.
+motion_bin="$test_tmp/motion-bin"
+motion_calls="$test_tmp/motion-calls"
+mkdir -p "$motion_bin"
+: >"$motion_calls"
+cat >"$motion_bin/owe" <<SH
+#!/bin/bash
+if [[ \$1 == status ]]; then
+  printf '{"status":"ok","always_animate":%s}\n' "\${FAKE_ALWAYS_ANIMATE:-false}"
+else
+  printf '%s\n' "\$*" >>"$motion_calls"
+fi
+SH
+chmod +x "$motion_bin/owe"
+
+motion_status=$(FAKE_ALWAYS_ANIMATE=false PATH="$motion_bin:$PATH" "$ROOT/bin/omarchy-theme-bg-animate" status)
+[[ $motion_status == false ]] || fail "wallpaper motion reports OWE's state" "$motion_status"
+FAKE_ALWAYS_ANIMATE=false PATH="$motion_bin:$PATH" "$ROOT/bin/omarchy-theme-bg-animate" toggle
+FAKE_ALWAYS_ANIMATE=true PATH="$motion_bin:$PATH" "$ROOT/bin/omarchy-theme-bg-animate" toggle
+[[ $(cat "$motion_calls") == $'always-animate on\nalways-animate off' ]] ||
+  fail "wallpaper motion toggles OWE from its current state" "$(cat "$motion_calls")"
+if FAKE_ALWAYS_ANIMATE=false PATH="$motion_bin:$PATH" "$ROOT/bin/omarchy-theme-bg-animate" sideways 2>/dev/null; then
+  fail "an unknown wallpaper motion setting is refused"
+fi
+pass "wallpaper motion forces animation and toggles from OWE's state"
+
+# The generator reads its still list from a NUL-separated stream; ffmpeg may
+# not consume that stdin, or the next path arrives with its head cut off and
+# only every other background gets a loop.
+if command -v ffmpeg >/dev/null; then
+  loop_root="$test_tmp/loopgen"
+  loop_pkg="$loop_root/pkg/sample/backgrounds"
+  mkdir -p "$loop_pkg" "$loop_root/user"
+  for name in one two three; do
+    ffmpeg -y -loglevel error -f lavfi -i 'color=c=gray:s=64x64:d=1' -frames:v 1 "$loop_pkg/$name.png"
+  done
+  XDG_CONFIG_HOME="$loop_root/user" OMARCHY_PACKAGED_THEMES_PATH="$loop_root/pkg" \
+    "$ROOT/bin/omarchy-theme-bg-loop-generate" sample >/dev/null
+  for name in one two three; do
+    [[ -s $loop_root/user/omarchy/themes/sample/backgrounds/loops/$name.mp4 ]] ||
+      fail "every still gets a loop named after it" "$name"
+  done
+  pass "loop generation reads every still from the stream"
+else
+  skip "loop generation needs ffmpeg"
+fi

@@ -2,6 +2,15 @@
 # typographic scale come from the keys below. Themes can ship
 # themes/<name>/shell.toml to replace this generated file.
 
+# Shared chrome for Omarchy's own Qt apps (the oma* tools). Folio's
+# principles: square corners, one honest border, no decorative shadow,
+# nothing that does not carry information. The apps read these keys from
+# the staged shell.toml, so they follow every theme without special cases.
+[app]
+radius = 0
+border-width = 1
+shadow = false
+
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
 background       = "{{ background }}"

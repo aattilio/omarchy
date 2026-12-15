@@ -198,6 +198,21 @@ assertDeepEqual(
 
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
+
+// A renamed or removed command leaves its menu rows opening a terminal that
+// fails immediately. Check the commands the shipped actions invoke against
+// bin/ so a broken Install page is caught where the rename happens.
+const menuActionCommands = new Set()
+for (const item of defaultItems) {
+  if (!item.action) continue
+  for (const match of item.action.matchAll(/\bomarchy-[a-z0-9-]+\b/g)) {
+    menuActionCommands.add(match[0])
+  }
+}
+const missingMenuCommands = [...menuActionCommands].filter(
+  command => !fs.existsSync(path.join(root, 'bin', command))
+)
+assertDeepEqual(missingMenuCommands, [], 'every command named by a shipped menu action exists in bin/')
 const menuQml = fs.readFileSync(path.join(root, 'shell/plugins/menu/Menu.qml'), 'utf8')
 const mergeAppRowsFn = menuQml.match(/function mergeAppRows\(\) \{[\s\S]*?\n  \}/)[0]
 let mergedAppRows = []

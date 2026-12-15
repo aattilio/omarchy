@@ -94,6 +94,31 @@ LUA
   [[ $(toggle_load corners-sharp) == "0" ]] || fail "sharp corners override the theme's rounding"
   [[ $(toggle_load corners-rounded window-no-gaps) == "0" ]] || fail "no-gaps squares rounded corners"
   pass "corners load after the theme, and no-gaps still squares them"
+
+  # A lighter session (software rendering, or animations off) squares the
+  # theme's corners as part of drawing less. An explicit corners choice from
+  # the toggles directory is left alone: its own toggle file loads later and
+  # decides the rounding.
+  lighter_session() {
+    local state="$tmpdir/lighter-state"
+    rm -rf "$state"
+    mkdir -p "$state/omarchy/toggles/hypr"
+    if [[ -n ${1:-} ]]; then
+      cp "$ROOT/default/hypr/toggles/corners-$1.lua" "$state/omarchy/toggles/hypr/"
+    fi
+    HOME="$home_dir" XDG_STATE_HOME="$state" ROOT="$ROOT" lua - <<'LUA'
+package.path = os.getenv("ROOT") .. "/?.lua;" .. package.path
+local rounding
+hl = { config = function(c) if c.decoration and c.decoration.rounding ~= nil then rounding = c.decoration.rounding end end }
+hl.config({ decoration = { rounding = 10 } }) -- the theme
+require("default.hypr.toggles.no-animations")
+print(rounding == nil and "theme" or rounding)
+LUA
+  }
+  [[ $(lighter_session) == "0" ]] || fail "a lighter session squares the theme's corners"
+  [[ $(lighter_session rounded) == "10" ]] || fail "an explicit rounded choice is not overridden by the lighter session" "$(lighter_session rounded)"
+  [[ $(lighter_session sharp) == "10" ]] || fail "an explicit sharp choice is not overridden by the lighter session" "$(lighter_session sharp)"
+  pass "a lighter session squares corners only when the user has not chosen them"
 else
   skip "lua is not installed"
 fi

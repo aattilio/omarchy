@@ -63,3 +63,31 @@ rm "$XDG_CONFIG_HOME/mimeapps.list"
 [[ $(omarchy-cmd-default-browser) != "omarchy-browser.desktop" ]] ||
   fail "the link entry is never taken for the browser, which would launch itself"
 pass "the link entry is never taken for the browser"
+
+# An upload is a portal OpenFile call: the check must name the broken link.
+portal_config="$XDG_CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+mkdir -p "${portal_config%/*}" "$XDG_DATA_HOME/xdg-desktop-portal/portals"
+printf '[preferred]\ndefault=hyprland;gtk\norg.freedesktop.impl.portal.FileChooser=gtk;folio\n' >"$portal_config"
+printf '[portal]\nDBusName=org.freedesktop.impl.portal.desktop.gtk\nInterfaces=org.freedesktop.impl.portal.FileChooser;\n' >"$XDG_DATA_HOME/xdg-desktop-portal/portals/gtk.portal"
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/systemctl"
+cat >"$mock_bin/busctl" <<'SH'
+#!/bin/bash
+printf '.OpenFile  method osssa{sv} -            -\n'
+SH
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/journalctl"
+chmod +x "$mock_bin/systemctl" "$mock_bin/busctl" "$mock_bin/journalctl"
+
+check_output=$(omarchy-upload-check)
+[[ $check_output == *"ok - file chooser backends, in order: gtk folio"* ]] ||
+  fail "the upload check reads the configured backends in order" "$check_output"
+[[ $check_output == *"ok - gtk implements the FileChooser portal"* ]] ||
+  fail "the upload check finds the backend's portal file" "$check_output"
+[[ $check_output == *"ok - org.freedesktop.impl.portal.desktop.gtk exposes OpenFile on D-Bus"* ]] ||
+  fail "the upload check verifies OpenFile on D-Bus" "$check_output"
+pass "the upload check follows the whole file chooser chain"
+
+mv "$XDG_DATA_HOME/xdg-desktop-portal/portals/gtk.portal" "$test_tmp/gtk.portal.saved"
+check_output=$(omarchy-upload-check)
+[[ $check_output == *"fail - none of the configured backends implements FileChooser"* ]] ||
+  fail "a missing file chooser backend is named" "$check_output"
+pass "a missing file chooser backend is named"

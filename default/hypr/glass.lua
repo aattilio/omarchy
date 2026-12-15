@@ -12,8 +12,8 @@ return function()
     decoration = {
       blur = {
         enabled = true,
-        size = 4,
-        passes = 2,
+        size = 2,
+        passes = 1,
         new_optimizations = true,
         xray = false,
         contrast = 1.0,

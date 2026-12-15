@@ -90,17 +90,32 @@ if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '
   rm -rf "$preview_dir"
   mkdir -p "$preview_dir"
 
-  # A user's copy of a theme supplies the preview ahead of the built-in one.
+  # A user's copy of a theme supplies its colors ahead of the built-in one.
+  # The preview is the theme's palette, rendered: never a screenshot, so every
+  # theme previews the same way and nothing depends on a capture staying
+  # current. Themes without a colors.toml fall back to shipped artwork.
   while read -r theme_name; do
     [[ -n $theme_name ]] || continue
-    preview=$(find_preview "$USER_THEMES_PATH/$theme_name")
+    preview=""
+
+    for colors in "$USER_THEMES_PATH/$theme_name/colors.toml" "$OMARCHY_THEMES_PATH/$theme_name/colors.toml"; do
+      [[ -f $colors ]] || continue
+      if omarchy-theme-preview-generate "$colors" "$preview_dir/$theme_name.png" 2>/dev/null; then
+        preview="$preview_dir/$theme_name.png"
+      fi
+      break
+    done
 
     if [[ -z $preview ]]; then
-      preview=$(find_preview "$OMARCHY_THEMES_PATH/$theme_name")
-    fi
+      preview=$(find_preview "$USER_THEMES_PATH/$theme_name")
 
-    if [[ -z $preview && -f $fallback_preview ]]; then
-      preview="$fallback_preview"
+      if [[ -z $preview ]]; then
+        preview=$(find_preview "$OMARCHY_THEMES_PATH/$theme_name")
+      fi
+
+      if [[ -z $preview && -f $fallback_preview ]]; then
+        preview="$fallback_preview"
+      fi
     fi
 
     add_theme_preview "$theme_name" "$preview"

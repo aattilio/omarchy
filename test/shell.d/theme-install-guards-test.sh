@@ -250,7 +250,7 @@ remove_theme "Walk Handmade Theme" || fail "omarchy-theme-remove removes a folde
 
 cat >"$mock_bin/omarchy-menu-images" <<'EOF'
 #!/bin/bash
-find "${@: -1}" -maxdepth 1 -type l -printf '%f\n'
+find "${@: -1}" -maxdepth 1 \( -type l -o -type f \) -printf '%f\n'
 EOF
 chmod +x "$mock_bin/omarchy-menu-images"
 
@@ -289,18 +289,25 @@ grep -Fxq starship <<<"$personal_theme_folders" || fail "Starship remains select
 pass "the local picker keeps Starship, Retro 82, and Everforest selectable"
 
 # The image-based theme picker still needs a removable row when an otherwise
-# valid theme has no preview or background image.
+# valid theme has no preview or background image. A theme with a colors.toml
+# gets its palette rendered as the preview instead; only a theme without one
+# falls back to the neutral artwork.
 switcher_root="$test_tmp/switcher-omarchy"
 switcher_home="$test_tmp/switcher-home"
 switcher_cache="$test_tmp/switcher-cache"
-mkdir -p "$switcher_root/themes" "$switcher_root/default/omarchy" "$switcher_home/.config/omarchy/themes/colors-only"
+mkdir -p "$switcher_root/themes" "$switcher_root/default/omarchy" \
+  "$switcher_home/.config/omarchy/themes/colors-only" "$switcher_home/.config/omarchy/themes/artwork-only/backgrounds"
 ln -s "$ROOT/default/omarchy/theme-preview.png" "$switcher_root/default/omarchy/theme-preview.png"
-printf '[accent]\nprimary = "#88c0a0"\n' >"$switcher_home/.config/omarchy/themes/colors-only/colors.toml"
+printf 'accent = "#88c0a0"\nbackground = "#101418"\nforeground = "#eceff4"\nred = "#bf616a"\nyellow = "#ebcb8b"\ngreen = "#a3be8c"\ncyan = "#88c0d0"\nblue = "#81a1c1"\nmagenta = "#b48ead"\n' >"$switcher_home/.config/omarchy/themes/colors-only/colors.toml"
+cp "$ROOT/default/omarchy/theme-preview.png" "$switcher_home/.config/omarchy/themes/artwork-only/preview.png"
 theme_rows=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" XDG_CACHE_HOME="$switcher_cache" PATH="$ROOT/bin:$PATH" \
   "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists an image-free user theme"
-fallback_row="$switcher_cache/omarchy/theme-selector/previews/colors-only.png"
-grep -Fq "$fallback_row" <<<"$theme_rows" || fail "image-free user theme appears in the removal picker" "$theme_rows"
-[[ $(readlink -f "$fallback_row") == "$ROOT/default/omarchy/theme-preview.png" ]] || fail "image-free user theme uses the neutral fallback preview"
+rendered_row="$switcher_cache/omarchy/theme-selector/previews/colors-only.png"
+grep -Fq "$rendered_row" <<<"$theme_rows" || fail "image-free user theme appears in the removal picker" "$theme_rows"
+[[ -f $rendered_row && ! -L $rendered_row && $(identify -format '%wx%h' "$rendered_row") == "480x270" ]] ||
+  fail "a colors-only theme previews its rendered palette" "$(ls -la "$rendered_row" 2>&1)"
+[[ $(readlink -f "$switcher_cache/omarchy/theme-selector/previews/artwork-only.png") == "$switcher_home/.config/omarchy/themes/artwork-only/preview.png" ]] ||
+  fail "a theme without colors.toml still previews its shipped artwork"
 
 pass "an image-free user theme remains visible in the removal picker"
 
