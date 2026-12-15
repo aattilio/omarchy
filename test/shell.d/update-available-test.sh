@@ -65,23 +65,6 @@ case "$1" in
   fetch)
     [[ ${TEST_GIT_FETCH:-ok} == "ok" ]]
     ;;
-  remote)
-    case "$2" in
-      get-url)
-        [[ ${TEST_GIT_UPSTREAM_REMOTE:-none} == "upstream" ]] && echo "https://example.invalid/omarchy.git"
-        ;;
-      set-head)
-        [[ ${TEST_GIT_SET_HEAD:-ok} == "ok" ]]
-        ;;
-    esac
-    ;;
-  symbolic-ref)
-    [[ -n ${TEST_GIT_REMOTE_HEAD:-} ]] || exit 1
-    echo "$TEST_GIT_REMOTE_HEAD"
-    ;;
-  for-each-ref)
-    echo "${TEST_GIT_FETCH_REMOTE:-origin}"
-    ;;
   rev-parse)
     case "$2" in
       --is-inside-work-tree)
@@ -99,6 +82,38 @@ case "$1" in
     ;;
   rev-list)
     echo "${TEST_GIT_BEHIND:-0}"
+    ;;
+  remote)
+    case "$2" in
+      get-url)
+        [[ ${TEST_GIT_FORK_REMOTE:-no} == "yes" ]] || exit 1
+        echo https://example.com/omarchy.git
+        ;;
+      set-head)
+        [[ -n ${TEST_GIT_UPSTREAM_HEAD_STATE:-} ]] || exit 1
+        : >"${TEST_GIT_UPSTREAM_HEAD_STATE}"
+        ;;
+      *)
+        exit 1
+        ;;
+    esac
+    ;;
+  symbolic-ref)
+    if [[ $1 == "-q" ]]; then
+      # The dev checkout's own HEAD, for the fetch remote discovery.
+      echo refs/heads/local
+      exit 0
+    fi
+    [[ ${TEST_GIT_FORK_REMOTE:-no} == "yes" ]] || exit 1
+    # Without TEST_GIT_UPSTREAM_HEAD_STATE the cached upstream HEAD always
+    # resolves; with it, the ref only exists once set-head --auto has run.
+    if [[ -n ${TEST_GIT_UPSTREAM_HEAD_STATE:-} && ! -f ${TEST_GIT_UPSTREAM_HEAD_STATE} ]]; then
+      exit 1
+    fi
+    echo "${TEST_GIT_UPSTREAM_REF:-upstream/quattro}"
+    ;;
+  for-each-ref)
+    echo "${TEST_GIT_FETCH_REMOTE:-origin}"
     ;;
   *)
     exit 1

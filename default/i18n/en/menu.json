@@ -637,9 +637,6 @@
   "setup.security.ssh-agent": {
     "label": "SSH Agent"
   },
-  "setup.git": {
-    "label": "Git"
-  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
@@ -996,24 +993,6 @@
   },
   "remove.ai.cli.qwen": {
     "label": "Qwen Code"
-  },
-  "remove.ai.cli.ollama": {
-    "label": "Ollama"
-  },
-  "remove.cli.basecamp": {
-    "label": "Basecamp"
-  },
-  "remove.cli.cloudflare": {
-    "label": "Cloudflare"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.cli.hey": {
-    "label": "HEY"
-  },
-  "remove.cli.hunk": {
-    "label": "Hunk"
   },
   "remove.ai.desktop.openclaw": {
     "label": "OpenClaw"
