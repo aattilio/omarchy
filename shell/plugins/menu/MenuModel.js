@@ -500,6 +500,7 @@ var GUARD_READERS = [
   "omarchy-hyprland-workspace-layout-default",
   "omarchy-region",
   "omarchy-shell notifications isDnd",
+  "omarchy-theme-bg-animate status",
   "omarchy-toggle-nightlight --status",
   "omarchy-voice voice --current",
   "omarchy-voice effect --current"
