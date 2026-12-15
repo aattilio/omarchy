@@ -38,6 +38,21 @@ resolve_unmerged_paths() {
   done < <(git -C "$checkout" diff --name-only --diff-filter=U -z)
 }
 
+# The published downstream branch is the new shoe: on a conflicting hunk it
+# kicks out the old one the checkout holds. What the branch deleted counts as
+# its word too, so a delete/modify conflict resolves as a deletion.
+resolve_unmerged_paths_incoming_wins() {
+  local ref=$1 path
+  while IFS= read -r -d '' path; do
+    if git_in_checkout cat-file -e "$ref:$path" 2>/dev/null &&
+      git -C "$checkout" checkout --theirs -- "$path" 2>/dev/null; then
+      git -C "$checkout" add -- "$path"
+    else
+      git -C "$checkout" rm -f -- "$path"
+    fi
+  done < <(git -C "$checkout" diff --name-only --diff-filter=U -z)
+}
+
 merge_with_local_wins() {
   local ref=$1 description=$2
 
@@ -47,6 +62,19 @@ merge_with_local_wins() {
   fi
 
   resolve_unmerged_paths
+
+  git_in_checkout commit --no-edit
+}
+
+merge_with_incoming_wins() {
+  local ref=$1 description=$2
+
+  echo "Merging $description into the local Omarchy branch (the published version wins conflicts)."
+  if git_in_checkout merge --no-edit -X theirs "$ref"; then
+    return 0
+  fi
+
+  resolve_unmerged_paths_incoming_wins "$ref"
 
   git_in_checkout commit --no-edit
 }
@@ -78,8 +106,18 @@ recover_interrupted_update() {
 
   if [[ -e $checkout/.git/MERGE_HEAD ]]; then
     if [[ -n $(git -C "$checkout" ls-files -u) ]]; then
-      echo "Concluding the interrupted merge, keeping the local side of its conflicts."
-      resolve_unmerged_paths
+      # The side a merge's conflicts resolve to is the side it was merging:
+      # an interrupted downstream merge takes the published version, anything
+      # else keeps the local side.
+      merge_head=$(git -C "$checkout" rev-parse MERGE_HEAD 2>/dev/null || true)
+      downstream_head=$(git -C "$checkout" rev-parse --verify refs/remotes/aattilio/local 2>/dev/null || true)
+      if [[ -n $downstream_head && $merge_head == "$downstream_head" ]]; then
+        echo "Concluding the interrupted merge, taking the published downstream side of its conflicts."
+        resolve_unmerged_paths_incoming_wins refs/remotes/aattilio/local
+      else
+        echo "Concluding the interrupted merge, keeping the local side of its conflicts."
+        resolve_unmerged_paths
+      fi
       git_in_checkout commit --no-edit
     else
       echo "Concluding the interrupted merge left uncommitted in $checkout."
@@ -96,7 +134,66 @@ recover_interrupted_update() {
 recover_interrupted_update
 
 echo -e "\e[32m\n$(omarchy-i18n update.devCheckout)\e[0m"
-if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
+
+# A filtered fetch makes a full clone blobless once; git saves the filter, so
+# pulls then only fetch the file contents the new checkout needs.
+fetch_filtered() {
+  local remote=$1
+  shift
+  if ! git -C "$checkout" config "remote.$remote.promisor" >/dev/null; then
+    git -C "$checkout" fetch --filter=blob:none "$remote" "$@"
+  else
+    git -C "$checkout" fetch "$remote" "$@"
+  fi
+}
+
+enforce_local_policy() {
+  if [[ -x $checkout/.github/scripts/enforce-local-policy.sh ]]; then
+    bash "$checkout/.github/scripts/enforce-local-policy.sh" "$checkout"
+    if ! git -C "$checkout" diff --quiet || [[ -n $(git -C "$checkout" ls-files --others --exclude-standard) ]]; then
+      git -C "$checkout" add -A
+      git_in_checkout commit -m "Enforce local pure-scrolling and debloat policy"
+    fi
+  fi
+}
+
+# The repository this checkout depends on is the downstream fork: its
+# published local branch is what the machine follows. The seed checkout names
+# its remote origin, dev links name it aattilio; either URL decides, and a
+# remote named aattilio is trusted to be it even when it is a local mirror.
+downstream_remote=$(git -C "$checkout" remote -v | awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
+if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio; then
+  downstream_remote=aattilio
+fi
+
+if [[ -n $downstream_remote ]]; then
+  # The published branch is the new shoe: it always wins conflicts, whatever
+  # the checkout held.
+  fetch_filtered "$downstream_remote" '+refs/heads/local:refs/remotes/aattilio/local'
+  merge_with_incoming_wins refs/remotes/aattilio/local "the published downstream branch"
+
+  # Still anchored to the father: upstream changes keep merging with the
+  # local side winning, so the downstream takes its own path over them.
+  if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
+    upstream_ref=$(git -C "$checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
+    if [[ -z $upstream_ref ]]; then
+      upstream_ref=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+      if [[ ${upstream_ref%%/*} == "upstream" ]]; then
+        :
+      else
+        upstream_ref=""
+      fi
+    fi
+    if [[ -z $upstream_ref ]]; then
+      echo "Error: cannot determine the default branch for the upstream remote." >&2
+      exit 1
+    fi
+    fetch_filtered upstream
+    merge_with_local_wins "$upstream_ref" "$upstream_ref"
+  fi
+
+  enforce_local_policy
+elif git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
   upstream_ref=$(git -C "$checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
   if [[ -z $upstream_ref ]]; then
     tracking_ref=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
@@ -112,43 +209,18 @@ if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
   # Fetch the upstream mainline and merge it into the user's branch. On
   # conflicting hunks, keep the local branch while taking non-conflicting
   # upstream changes.
-  if ! git -C "$checkout" config remote.upstream.promisor >/dev/null; then
-    git -C "$checkout" fetch --filter=blob:none upstream
-  else
-    git -C "$checkout" fetch upstream
-  fi
+  fetch_filtered upstream
   merge_with_local_wins "$upstream_ref" "$upstream_ref"
-  if [[ -x $checkout/.github/scripts/enforce-local-policy.sh ]]; then
-    bash "$checkout/.github/scripts/enforce-local-policy.sh" "$checkout"
-    if ! git -C "$checkout" diff --quiet || [[ -n $(git -C "$checkout" ls-files --others --exclude-standard) ]]; then
-      git -C "$checkout" add -A
-      git_in_checkout commit -m "Enforce local pure-scrolling and debloat policy"
-    fi
-  fi
-
-  # The downstream branch's CI mirrors upstream and open user pull
-  # requests to aattilio/local. Merging that ref here keeps the persistent
-  # source checkout current too. Other dev checkouts have no such remote and
-  # continue to follow only Omarchy upstream.
-  if git -C "$checkout" remote get-url aattilio >/dev/null 2>&1; then
-    if ! git -C "$checkout" config remote.aattilio.promisor >/dev/null; then
-      git -C "$checkout" fetch --filter=blob:none aattilio \
-        '+refs/heads/local:refs/remotes/aattilio/local'
-    else
-      git -C "$checkout" fetch aattilio \
-        '+refs/heads/local:refs/remotes/aattilio/local'
-    fi
-    merge_with_local_wins refs/remotes/aattilio/local aattilio/local
-  fi
+  enforce_local_policy
 else
+  upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
   if [[ -z $upstream ]]; then
     echo -e "\e[33m\n$(omarchy-i18n update.devCheckoutSkipped)\e[0m"
     exit 0
   fi
 
   # Installed upstream checkouts have no fork remote: keep their fast-forward
-  # update path. A filtered fetch makes a full clone blobless once; git saves
-  # the filter, so pulls then only fetch the file contents the new checkout needs.
+  # update path.
   remote=$(git -C "$checkout" for-each-ref --format='%(upstream:remotename)' "$(git -C "$checkout" symbolic-ref -q HEAD)")
   if git -C "$checkout" config "remote.$remote.url" >/dev/null && ! git -C "$checkout" config "remote.$remote.promisor" >/dev/null; then
     git -C "$checkout" fetch --filter=blob:none "$remote"

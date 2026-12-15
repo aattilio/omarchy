@@ -38,6 +38,19 @@ if omarchy-cmd-present omarchy-theme-set-glass; then
   omarchy-theme-set-glass >/dev/null 2>&1 || true
 fi
 
+# Zed renders fully opaque too: the glass machinery once wrote a native window
+# opacity into its settings, and a stale one would keep Zed faded forever.
+zed_settings="${XDG_CONFIG_HOME:-$HOME/.config}/zed/settings.json"
+if [[ -f $zed_settings ]] && jq -e 'type == "object"' "$zed_settings" >/dev/null 2>&1 &&
+  jq -e 'has("window_background_opacity")' "$zed_settings" >/dev/null 2>&1; then
+  zed_tmp=$(mktemp "${zed_settings}.omarchy-opaque.XXXXXX")
+  if jq 'del(.window_background_opacity)' "$zed_settings" >"$zed_tmp" && [[ -s $zed_tmp ]]; then
+    mv "$zed_tmp" "$zed_settings"
+  else
+    rm -f "${zed_tmp:-}"
+  fi
+fi
+
 branding_logo="$HOME/.config/omarchy/branding/screensaver.txt"
 if [[ -f $OMARCHY_PATH/logo.txt && -d $(dirname "$branding_logo") ]]; then
   if [[ ! -f $branding_logo ]] || ! grep -q "⣿" "$branding_logo" 2>/dev/null; then

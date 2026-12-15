@@ -20,15 +20,16 @@ if [[ ${1:-} == "local" ]]; then
     fail "The local branch needs OMARCHY_SOURCE_PATH to name its source checkout."
   branch=$(git -C "$source_path" branch --show-current)
   [[ $branch == "local" ]] || fail "The configured source checkout is on '$branch', not 'local'."
-  echo "The local branch at $source_path uses the local channel. Upstream changes merge during Omarchy update; your open Omacom pull requests are synced by GitHub Actions every six hours."
+  echo "The source checkout at $source_path is the dev channel: it follows the downstream local branch. Upstream changes merge during Omarchy update; your open Omacom pull requests are synced by GitHub Actions every six hours."
   exit 0
 fi
 
 confirm_dev() {
   cat <<'WARNING'
 
-The dev channel links Omarchy directly to a checkout of the source in ~/omarchy.
-It's exclusively intended for developers working on Omarchy itself.
+The dev channel links Omarchy directly to the downstream fork's local branch
+(aattilio/os), kept current by Omarchy update. It follows the maintainer's own
+desktop, not upstream's packaged releases.
 
 WARNING
 
@@ -80,9 +81,16 @@ validate_dev_region() {
 
 link_dev_checkout() {
   local checkout="$1" required
-  # Skip file contents only old history holds, like retired theme videos; git
-  # fetches whatever a checkout needs when it needs it.
-  [[ -d $checkout/.git ]] || git clone --filter=blob:none https://github.com/omacom/omarchy.git "$checkout"
+  # The dev channel follows the downstream fork's local branch, with upstream
+  # added as the father it stays anchored to. Skip file contents only old
+  # history holds, like retired theme videos; git fetches whatever a checkout
+  # needs when it needs it.
+  if [[ ! -d $checkout/.git ]]; then
+    git clone --filter=blob:none --origin aattilio \
+      --branch local https://github.com/aattilio/os.git "$checkout"
+    git -C "$checkout" remote add upstream https://github.com/omacom/omarchy.git || true
+    git -C "$checkout" fetch --filter=blob:none upstream || true
+  fi
   validate_dev_region "$checkout"
 
   # Check the destination before changing /etc/omarchy.conf or sudo's path.
