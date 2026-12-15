@@ -4,25 +4,15 @@
 
 set -euo pipefail
 
-# A source checkout follows its branch name when it represents a downstream
-# channel; ordinary development branches continue to use the dev channel.
+# A source checkout is the dev channel: the dev channel is the downstream
+# fork's local branch, whatever branch the checkout happens to be on.
 if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
-  branch=$(git -C "$OMARCHY_SOURCE_PATH" branch --show-current 2>/dev/null || true)
-  if [[ $branch == "local" ]]; then
-    echo local
-  else
-    echo dev
-  fi
+  echo dev
   exit 0
 fi
 
 if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
-  branch=$(git -C "$OMARCHY_PATH" branch --show-current 2>/dev/null || true)
-  if [[ $branch == "local" ]]; then
-    echo local
-  else
-    echo dev
-  fi
+  echo dev
   exit 0
 fi
 

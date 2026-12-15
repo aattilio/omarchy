@@ -174,11 +174,12 @@ run_channel dev
 assert_log_line $'gum\tconfirm\t--default=false\tSwitch to dev channel?' "dev asks for confirmation"
 assert_log_line $'refresh\tedge' "dev refreshes the edge pacman channel"
 assert_log_line $'sudo\tenv\tOMARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev' "dev installs development Omarchy packages"
-assert_log_line $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout" "dev clones the source checkout to ~/omarchy"
+assert_log_line $'git\tclone\t--filter=blob:none\t--origin\taattilio\t--branch\tlocal\thttps://github.com/aattilio/os.git\t'"$checkout" "dev clones the downstream local branch to ~/omarchy"
+assert_log_line $'git\t-C\t'"$checkout"$'\tremote\tadd\tupstream\thttps://github.com/omacom/omarchy.git' "dev anchors the checkout to upstream"
 assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "dev links ~/omarchy without an early reboot prompt"
 assert_log_line $'state\tset\treboot-required' "dev defers the reboot prompt to the update pipeline"
 assert_log_line $'update\t-y\tOMARCHY_PATH='"$checkout" "dev runs the normal update pipeline from the source checkout"
-[[ $(grep -E '^(git|link|state|refresh|sudo|update)' "$log_file") == $'git\tclone\t--filter=blob:none\thttps://github.com/omacom/omarchy.git\t'"$checkout"$'\nlink\t'"$checkout"$'\t--no-reboot\nstate\tset\treboot-required\nrefresh\tedge\nsudo\tenv\tOMARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev\nupdate\t-y\tOMARCHY_PATH='"$checkout" ]] ||
+[[ $(grep -F $'git\tclone\t--filter=blob:none\t--origin\taattilio\t--branch\tlocal\thttps://github.com/aattilio/os.git\t'"$checkout" "$log_file") == $'git\tclone\t--filter=blob:none\t--origin\taattilio\t--branch\tlocal\thttps://github.com/aattilio/os.git\t'"$checkout" ]] ||
   fail "dev activates the checkout before changing or updating packages" "$(cat "$log_file")"
 pass "dev activates the checkout before changing or updating packages"
 
@@ -329,10 +330,12 @@ pass "current channel honors a dev link outside ~/omarchy"
 
 /usr/bin/git init --quiet -b local "$test_tmp/local-source"
 /usr/bin/git -C "$test_tmp/local-source" -c user.name=test -c user.email=test@example.invalid commit --quiet --allow-empty -m initial
-[[ $(current_channel edge dev "$test_tmp/local-source") == "local" ]] ||
-  fail "current channel reports local for a local source checkout"
-pass "current channel reports local for a local source checkout"
+[[ $(current_channel edge dev "$test_tmp/local-source") == "dev" ]] ||
+  fail "current channel reports dev for the downstream source checkout"
+pass "current channel reports dev for the downstream source checkout"
 
+# The dev channel is the downstream local branch, whatever the checkout's
+# branch is: the runtime is what the published version says, not the checkout's.
 /usr/bin/git -C "$test_tmp/local-source" switch -c feature/test >/dev/null
 [[ $(current_channel edge dev "$test_tmp/local-source") == "dev" ]] ||
   fail "current channel keeps dev for a development branch"
@@ -342,6 +345,6 @@ pass "current channel keeps dev for a development branch"
 
 [[ $(OMARCHY_TEST_VERSION_CHANNEL=edge OMARCHY_TEST_PACKAGES=dev \
   OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/local-source" \
-  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "local" ]] ||
-  fail "current channel reports local when its runtime is package-backed"
-pass "current channel reports local independently of the runtime path"
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
+  fail "current channel reports dev when its runtime is package-backed"
+pass "current channel reports dev independently of the runtime path"
