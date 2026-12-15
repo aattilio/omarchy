@@ -9,8 +9,9 @@ name: Tests
 
 on:
   pull_request:
+    branches: [local]
   push:
-    branches: [quattro]
+    branches: [local]
 
 permissions:
   contents: read
@@ -22,6 +23,7 @@ concurrency:
 jobs:
   test:
     name: test (${{ matrix.shard }})
+    if: github.repository == 'aattilio/os'
     runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'namespace-profile-linux-amd64-16x32' || 'ubuntu-26.04' }}
     timeout-minutes: 20
     strategy:
@@ -218,6 +220,7 @@ jobs:
 
   verify-lockfile:
     name: verify-lockfile
+    if: github.repository == 'aattilio/os'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

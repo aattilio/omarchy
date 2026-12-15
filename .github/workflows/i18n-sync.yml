@@ -39,6 +39,9 @@ concurrency:
 
 jobs:
   prepare:
+    # Translation sync only makes sense upstream (it needs the MUSE and
+    # I18N_SYNC_TOKEN secrets omacom/omarchy has); blocked everywhere else.
+    if: github.repository == 'omacom/omarchy'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
