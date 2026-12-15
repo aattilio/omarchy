@@ -39,14 +39,14 @@ verify_kernel_headers() {
 }
 
 verify_defaults() {
-  [[ $(omarchy-default-browser) == "chrome" ]] || fail "Google Chrome is the default browser"
-  pass "Google Chrome is the default browser"
+  [[ $(omarchy-default-browser) == "brave-origin" ]] || fail "Brave Origin is the default browser"
+  pass "Brave Origin is the default browser"
 
-  [[ $(omarchy-default-terminal) == "foot" ]] || fail "Foot is the default terminal"
-  pass "Foot is the default terminal"
+  [[ $(omarchy-default-terminal) == "kitty" ]] || fail "Kitty is the default terminal"
+  pass "Kitty is the default terminal"
 
-  [[ $(omarchy-default-editor) == "plain" ]] || fail "Plain is the default editor"
-  pass "Plain is the default editor"
+  [[ $(omarchy-default-editor) == "zeditor" ]] || fail "Zed is the default editor"
+  pass "Zed is the default editor"
 
   [[ $(omarchy-theme-current) != "Unknown" ]] || fail "a current theme is configured"
   pass "a current theme is configured"
@@ -57,7 +57,7 @@ verify_defaults() {
   [[ -n $(omarchy-font-current) ]] || fail "a monospace font is configured"
   pass "a monospace font is configured"
 
-  [[ $(xdg-mime query default x-scheme-handler/http) == "google-chrome.desktop" ]] || fail "HTTP MIME handling uses Google Chrome"
+  [[ $(xdg-mime query default x-scheme-handler/http) == "brave-origin.desktop" ]] || fail "HTTP MIME handling uses Brave Origin"
   [[ $(xdg-mime query default inode/directory) == "folio.desktop" ]] || fail "directory MIME handling uses Files"
   pass "desktop MIME handlers are configured"
 }

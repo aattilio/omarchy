@@ -3,7 +3,6 @@
 
 adwaita-cursors
 capitaine-cursors
-aether
 alsa-utils
 asdcontrol
 avahi
@@ -16,7 +15,6 @@ bluez-utils
 bolt
 brightnessctl
 btop
-cliamp
 cmake
 crun
 cups
@@ -33,7 +31,6 @@ exfatprogs
 expac
 eza
 fakeroot
-fantasi
 fastfetch
 fcitx5
 fcitx5-chewing
@@ -46,25 +43,17 @@ fcitx5-table-extra
 fd
 ffmpeg
 ffmpegthumbnailer
-flowtunes
 folio
 fontconfig
-foot
 fzf
 ghostscript
 git
 gliff
-omasecrets
-google-chrome
 greetd
 grim
 gpu-screen-recorder
 gum
-gvfs-mtp
-gvfs-nfs
-gvfs-smb
 herdr
-hype
 hyprland
 hyprland-guiutils
 hyprland-preview-share-picker
@@ -77,36 +66,26 @@ inxi
 networkmanager
 jq
 kernel-modules-hook
+kitty
 kmscon
 lazygit
 less
 libsecret
 libvips
 libyaml
-libreoffice-fresh
 localsend
 lua51
 luarocks
 man-db
-maplemono-nf-cn-basic
 mariadb-libs
 mise-bin
-monologue
-omadisk
 nodejs
 noto-fonts
-noto-fonts-cjk-vf
 noto-fonts-emoji
 nss-mdns
-nvim
-obsidian
-omacalc
-omacut
 omaview
-omawrite
 omarchy-boot-secure
 omarchy-nvim
-omarchy-ssh-askpass
 # Local model recipes and their engine.
 omarchy-local-ai
 # Stock power-profiles-daemon has no cppc_cpufreq driver, so profiles do nothing
@@ -125,9 +104,6 @@ owe
 pacman-contrib
 pamixer
 omadoc
-pi-coding-agent
-pinta
-plain
 playwright-cli
 plocate
 # Draws the shutdown splash, and the unlock prompt in a systemd initramfs (Apple
@@ -152,15 +128,11 @@ ripgrep
 rtkit
 ruby
 seatd
-signed
 slurp
 socat
 ssh-tpm-agent
 starship
-superwhisper-bin
-sway
 system-config-printer
-terminus-font
 tesseract
 tesseract-data-eng
 tldr
@@ -180,7 +152,6 @@ whois
 wireless-regdb
 wireplumber
 wl-clipboard
-wlroots0.20
 wtype
 woff2-font-awesome
 xdg-desktop-portal-gtk
