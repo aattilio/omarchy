@@ -1,0 +1,111 @@
+#!/bin/bash
+
+# omarchy:summary=Render a theme preview image from its palette, without a screenshot
+# omarchy:args=<theme-dir|colors.toml> <output.png>
+# omarchy:examples=omarchy theme preview generate starship /tmp/starship.png
+
+# Every theme's colors.toml is the single source of truth of its look, so the
+# theme picker previews that instead of a shipped screenshot: no capture can
+# drift out of date, no desktop content is recorded, and every theme previews
+# at the same size with the same layout.
+
+set -euo pipefail
+
+usage() {
+  echo "Usage: omarchy-theme-preview-generate <theme-dir|colors.toml> <output.png>" >&2
+}
+
+ref="${1:-}"
+out="${2:-}"
+if [[ -z $ref || -z $out ]]; then
+  usage
+  exit 1
+fi
+
+if [[ -d $ref ]]; then
+  colors="$ref/colors.toml"
+else
+  colors="$ref"
+fi
+if [[ ! -f $colors ]]; then
+  echo "No colors.toml found at $ref" >&2
+  exit 1
+fi
+
+declare -A COLOR
+while IFS=$'\t' read -r key value; do
+  COLOR[$key]=$value
+done < <(omarchy-theme-color --file "$colors" --all)
+
+pick() { # pick <key> <fallback-key>... — first key present wins, last resort background
+  local key
+  for key in "$@"; do
+    if [[ -n ${COLOR[$key]+_} ]]; then
+      printf '%s' "${COLOR[$key]}"
+      return
+    fi
+  done
+  printf '%s' "${COLOR[background]}"
+}
+
+# Hex with an alpha byte appended, for the muted strokes.
+fade() { # fade <hex> <alpha 00-ff>
+  printf '%s%s' "$1" "$2"
+}
+
+background=${COLOR[background]:-#000000}
+foreground=$(pick foreground bright_foreground)
+accent=$(pick accent foreground)
+card=$(pick lighter_background selection background)
+bar=$(pick darker_background lighter_background background)
+
+declare -a ansi=(red yellow green cyan blue magenta)
+declare -a brights=(bright_red bright_yellow bright_green bright_cyan bright_blue bright_magenta)
+
+mvg=$(mktemp --suffix=.mvg)
+trap 'rm -f "$mvg"' EXIT
+
+{
+  # Top bar: a quiet strip with one accent mark and placeholder strokes.
+  echo "fill $(fade "$bar" ff) rectangle 0,0 479,23"
+  echo "fill $(fade "$foreground" 26) rectangle 0,24 479,24"
+  echo "fill $(fade "$accent" ff) rectangle 12,8 20,16"
+  echo "fill $(fade "$foreground" 56) rectangle 32,10 72,14"
+  echo "fill $(fade "$foreground" 36) rectangle 80,10 120,14"
+  echo "fill $(fade "$foreground" 70) rectangle 402,8 446,16"
+
+  # One card, one honest border, nothing decorative.
+  echo "fill $(fade "$card" ff) rectangle 24,44 456,210"
+  echo "stroke $(fade "$accent" ff) stroke-width 2 fill none rectangle 25,45 455,209"
+  echo "stroke none"
+
+  # Title and body lines: dashes, so no font and no text rendering.
+  echo "fill $(fade "$accent" ff) rectangle 44,62 92,70"
+  echo "fill $(fade "$foreground" 70) rectangle 44,92 210,99"
+  echo "fill $(fade "$foreground" 42) rectangle 44,110 264,117"
+  echo "fill $(fade "$foreground" 42) rectangle 44,128 232,135"
+
+  # A selected row: the selection token with an accent leading edge.
+  echo "fill $(fade "${COLOR[selection]:-$card}" ff) rectangle 44,152 300,172"
+  echo "fill $(fade "$accent" ff) rectangle 44,152 47,172"
+  echo "fill $(fade "$foreground" 80) rectangle 58,159 70,165"
+
+  # The six ANSI colors, stacked where a sidebar would be.
+  x=404
+  y=62
+  for key in "${ansi[@]}"; do
+    echo "fill $(fade "${COLOR[$key]:-$accent}" ff) rectangle $x,$y $((x + 16)),$((y + 16))"
+    (( y += 24 ))
+  done
+
+  # Bright variants along the bottom edge.
+  x=26
+  y=230
+  for key in "${brights[@]}"; do
+    echo "fill $(fade "${COLOR[$key]:-${COLOR[${key#bright_}]}}" ff) rectangle $x,$y $((x + 16)),$((y + 16))"
+    (( x += 26 ))
+  done
+} >"$mvg"
+
+mkdir -p "$(dirname "$out")"
+magick -size 480x270 "xc:$background" -draw "@$mvg" "PNG24:$out"
