@@ -58,6 +58,8 @@ jobs:
         run: bash src/omarchy/.github/scripts/local-iso-patch-pkgs.sh src/omarchy-pkgs
       - name: Apply local acceptance-test compatibility
         run: bash src/omarchy/.github/scripts/local-iso-patch-isotest.sh src/omarchy-iso
+      - name: Compose the x86 default set in the ISO builder
+        run: bash src/omarchy/.github/scripts/local-iso-patch-builder.sh src/omarchy-iso/builder/build-iso.sh
       - name: Enable local package overlays in the ISO builder
         run: |
           python3 - <<'PYCODE'
