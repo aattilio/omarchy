@@ -289,18 +289,13 @@ expect_config() {
 
 reset_session
 expect_config "animations=true blur=false shadow=false" "a GPU session keeps Omarchy's defaults"
-expect_config "animations=true blur=true shadow=false" "a GPU session keeps the Glassy bar's blur" bar-glassy
-expect_config "animations=true blur=true shadow=false" "a GPU session keeps Glassy windows' blur" window-glassy
-pass "a GPU session is unchanged, Glassy toggles included"
+pass "a GPU session is unchanged"
 
 printf 'llvmpipe\n' >"$marker"
 expect_config "animations=false blur=false shadow=false" "a CPU session turns off animations, blur and shadows"
-expect_config "animations=false blur=false shadow=false" "a CPU session turns off the Glassy bar's blur" bar-glassy
-expect_config "animations=false blur=false shadow=false" "a CPU session turns off Glassy windows' blur" window-glassy
-pass "a CPU session turns off animations, blur and shadows, Glassy toggles included"
+pass "a CPU session turns off animations, blur and shadows"
 
 mkdir -p "$test_tmp/home/.local/state/omarchy/toggles"
 touch "$test_tmp/home/.local/state/omarchy/toggles/animations-without-gpu"
 expect_config "animations=true blur=false shadow=false" "Appearance turns animations back on in a CPU session"
-expect_config "animations=true blur=true shadow=false" "Appearance brings the Glassy bar's blur back in a CPU session" bar-glassy
 pass "turning animations on in Appearance lifts the CPU session's defaults"

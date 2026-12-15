@@ -64,11 +64,9 @@ Item {
   // second the color takes, then drops it. So a starting bar goes clear at
   // once, in the theme's text color until its own arrives.
   property bool starting: true
-  // A see-through bar that Hyprland blurs behind (the bar-glassy toggle), so
-  // its theme background stays faintly. A transparent bar wins over it.
-  property bool glassy: false
   // The look the blur behind the bar was last synced for. A background set by
-  // editing shell.json skips the CLI, so the bar syncs Hyprland's blur itself.
+  // editing shell.json skips the CLI, so the bar asks the CLI to strip any
+  // stale glass flag itself.
   property string glassSyncedLook: ""
   property int barConfigSerial: 0
   property string position: "top"
@@ -82,7 +80,7 @@ Item {
   property color themeContrastForeground: Commons.Color.background
   property color transparentForeground: Commons.Color.bar.text
   property color foreground: themeForeground
-  // While the Quake console is down, a clear or glassy bar fills in with the
+  // While the Quake console is down, a clear bar fills in with the
   // theme background so it reads as the top of the console panel rather than a
   // strip of dimmed wallpaper, and its text goes back to the theme color. Every
   // screen's bar fills: the text color is one for the whole bar, like the
@@ -123,11 +121,10 @@ Item {
   property bool foregroundAnimationWanted: true
   readonly property bool foregroundAnimationEnabled: foregroundAnimationWanted && !consoleFading
   property color background: Commons.Color.bar.background
-  readonly property color glassBackground: Qt.rgba(background.r, background.g, background.b, Math.min(background.a, 0.35))
   property color urgent: Commons.Color.bar.active
 
   // A theme change cross-fades the bar's colors. Cycling the background
-  // between opaque, glassy and clear jumps, text color included.
+  // between opaque and clear jumps, text color included.
   //
   // Everything on the bar that changes color with the theme or the wallpaper
   // moves on this one fade: text, icons, fill and mist. Widgets take
@@ -844,14 +841,13 @@ Item {
     var config = Util.isPlainObject(barConfig) ? barConfig : fallbackBarConfig
 
     position = normalizePosition(config.position)
-    // opaque, glassy or none; a config from before background says
-    // transparent instead.
+    // opaque or none; a config from before background says transparent
+    // instead, and glass from before it was removed reads as clear.
     var look = config.background || (config.transparent === false ? "opaque" : "none")
+    if (look === "glassy") look = "none"
     setRequestedTransparency(look === "none")
     // A bar going clear waits for its text color before dropping its
-    // background, so a glassy one stays glassy until then rather than
-    // flashing opaque. Once clear, transparent wins over a stale glassy.
-    if (look !== "none") glassy = look === "glassy"
+    // background rather than flashing opaque.
     if (look !== glassSyncedLook) {
       glassSyncedLook = look
       Util.execDetached("omarchy-bar sync-glass")
@@ -1063,8 +1059,8 @@ Item {
     Util.execDetached(command)
   }
 
-  // Steps the bar background from clear to glassy to opaque and around. Through
-  // omarchy-bar, which keeps Hyprland's blur behind a glassy bar in step.
+  // Steps the bar background between clear and opaque. Through omarchy-bar,
+  // which strips any stale glass flag as it goes.
   function cycleBackground() {
     Util.execDetached("omarchy-bar background cycle")
   }
@@ -1695,7 +1691,7 @@ Item {
 
   function applyTransparentForeground(value) {
     var useMist = value === "mist"
-    // Jump when entering clear mode from opaque/glassy or at startup, but
+    // Jump when entering clear mode from opaque or at startup, but
     // cross-fade when switching wallpapers on an already-clear bar so the
     // text color glides with the mist fade.
     var animateForeground = root.transparent && !root.starting
@@ -1703,7 +1699,6 @@ Item {
     if (!animateForeground) root.foregroundAnimationWanted = false
     root.transparentForeground = useMist ? root.themeForeground : value
     if (root.requestedTransparent) {
-      root.glassy = false
       root.barMist = useMist
       root.useTransparentForeground = !useMist
       root.transparent = true
@@ -2352,16 +2347,16 @@ Item {
 
       Rectangle {
         anchors.fill: parent
-        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
+        color: root.transparent ? "transparent" : root.background
       }
 
-      // Fills a clear or glassy bar with the theme background while the Quake
+      // Fills a clear bar with the theme background while the Quake
       // console is down, along the same blend as the text (consoleBlend), so
       // the bar settles as the panel lands and clears as it retracts.
       Rectangle {
         anchors.fill: parent
         color: root.background
-        visible: opacity > 0 && (root.transparent || root.glassy)
+        visible: opacity > 0 && root.transparent
         opacity: root.consoleBlend
       }
 

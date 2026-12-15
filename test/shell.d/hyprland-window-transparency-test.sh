@@ -33,21 +33,32 @@ run() {
   HOME="$home_dir" XDG_RUNTIME_DIR="$tmpdir" XDG_STATE_HOME="$state_home" XDG_CONFIG_HOME="$home_dir/.config" OMARCHY_PATH="$ROOT" PATH="$stub_dir:$ROOT/bin:$PATH" "$@"
 }
 
+# Glass is refused by the transparency command, but the glass machinery stays
+# shipped for upstream compatibility: tests write the toggle the way the
+# command used to and drive omarchy-theme-set-glass directly.
+set_glass_on() {
+  mkdir -p "$toggles_dir"
+  printf -- '-- glass\nrequire("default.hypr.glass")()\no.window(".*", { opacity = "0.95 0.95" })\n' >"$toggles_dir/window-glassy.lua"
+}
+set_glass_off() {
+  rm -f "$toggles_dir/window-glassy.lua"
+}
+
 [[ $(run omarchy-hyprland-window-transparency) == "transparent" ]] || fail "windows start out transparent"
 pass "windows start out transparent"
 
-run omarchy-hyprland-window-transparency glassy
-[[ $(run omarchy-hyprland-window-transparency) == "glassy" ]] || fail "glassy windows are reported"
-cmp -s "$ROOT/default/hypr/toggles/window-glassy.lua" "$toggles_dir/window-glassy.lua" || fail "glassy windows are loaded after the theme"
-grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "new transparency reloads Hyprland"
-grep -q '^omarchy-restart-btop ' "$tmpdir/commands.log" || fail "new transparency reloads running btop windows"
-! grep -q '^omarchy-notification-send' "$tmpdir/commands.log" || fail "new transparency is shown, not announced"
-pass "glassy windows override the theme"
+if run omarchy-hyprland-window-transparency glassy 2>/dev/null; then
+  fail "glassy windows are refused"
+fi
+[[ ! -e $toggles_dir/window-glassy.lua ]] || fail "refused glass writes no toggle"
+pass "glassy windows are refused"
 
 run omarchy-hyprland-window-transparency opaque
 [[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "opaque windows are reported"
-[[ ! -e $toggles_dir/window-glassy.lua ]] || fail "opaque windows replace glassy ones"
-pass "opaque windows replace glassy ones"
+grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "a new transparency reloads Hyprland"
+grep -q '^omarchy-restart-btop ' "$tmpdir/commands.log" || fail "a new transparency reloads running btop windows"
+! grep -q '^omarchy-notification-send' "$tmpdir/commands.log" || fail "a new transparency is shown, not announced"
+pass "opaque windows are reported and applied"
 
 run omarchy-hyprland-window-transparency transparent
 [[ $(run omarchy-hyprland-window-transparency) == "transparent" ]] || fail "transparent windows are reported"
@@ -60,14 +71,14 @@ fi
 pass "unknown transparency is refused"
 
 # A failed save keeps the transparency already chosen.
-run omarchy-hyprland-window-transparency glassy
+run omarchy-hyprland-window-transparency opaque
 chmod a-w "$toggles_dir"
-if run omarchy-hyprland-window-transparency opaque 2>/dev/null; then
+if run omarchy-hyprland-window-transparency transparent 2>/dev/null; then
   chmod u+w "$toggles_dir"
   fail "a failed save is reported"
 fi
 chmod u+w "$toggles_dir"
-[[ $(run omarchy-hyprland-window-transparency) == "glassy" ]] || fail "a failed save keeps the transparency already chosen"
+[[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "a failed save keeps the transparency already chosen"
 run omarchy-hyprland-window-transparency transparent
 pass "a failed save keeps the transparency already chosen"
 
@@ -76,54 +87,46 @@ pass "a failed save keeps the transparency already chosen"
 gtk_css="$home_dir/.config/gtk-4.0/gtk.css"
 mkdir -p "${gtk_css%/*}"
 printf 'label { color: red; }\n' >"$gtk_css"
-run omarchy-hyprland-window-transparency glassy
+set_glass_on
+run omarchy-theme-set-glass
 grep -qxF "@import url(\"file://$ROOT/default/gtk/glass.css\");" "$gtk_css" || fail "glassy GTK apps import the backdrop blur"
 grep -qx 'label { color: red; }' "$gtk_css" || fail "glassy keeps the user's own GTK CSS"
-run omarchy-hyprland-window-transparency glassy
+run omarchy-theme-set-glass
 (( $(grep -c 'omarchy-glass begin' "$gtk_css") == 1 )) || fail "glassy GTK apps import the backdrop blur once"
-run omarchy-hyprland-window-transparency transparent
+set_glass_off
+run omarchy-theme-set-glass
 [[ $(<"$gtk_css") == 'label { color: red; }' ]] || fail "leaving glassy restores the user's GTK CSS"
 printf 'label { color: red; }' >"$gtk_css"
-run omarchy-hyprland-window-transparency glassy
-run omarchy-hyprland-window-transparency transparent
+set_glass_on
+run omarchy-theme-set-glass
+set_glass_off
+run omarchy-theme-set-glass
 [[ $(od -An -c "$gtk_css" | tr -d ' \n') == 'label{color:red;}' ]] || fail "leaving glassy restores GTK CSS without a final newline"
 
-# A GTK config that cannot be written fails the change.
+# A GTK config that cannot be written fails the glass styling.
 rm -f "$gtk_css"
-run omarchy-hyprland-window-transparency glassy
+set_glass_on
+run omarchy-theme-set-glass
 [[ -f $gtk_css ]] || fail "glassy creates a missing GTK stylesheet"
 grep -qF "@import url(\"file://$ROOT/default/gtk/glass.css\");" "$gtk_css" || fail "glassy imports the backdrop into a newly created GTK stylesheet"
-run omarchy-hyprland-window-transparency transparent
+set_glass_off
+run omarchy-theme-set-glass
 [[ ! -s $gtk_css ]] || fail "leaving glassy removes the import from a newly created stylesheet"
 pass "glassy creates a missing GTK stylesheet and removes its import"
 
 printf 'label { color: red; }\n' >"$gtk_css"
 chmod a-w "$gtk_css"
-: >"$tmpdir/commands.log"
-if run omarchy-hyprland-window-transparency glassy 2>/dev/null; then
+set_glass_on
+if run omarchy-theme-set-glass 2>/dev/null; then
   chmod u+w "$gtk_css"
-  fail "a GTK config that cannot be written fails the change"
+  set_glass_off
+  run omarchy-theme-set-glass
+  fail "a GTK config that cannot be written fails the glass styling"
 fi
 chmod u+w "$gtk_css"
-[[ $(run omarchy-hyprland-window-transparency) == "transparent" ]] || fail "a failed change keeps the previous choice"
-run omarchy-hyprland-window-transparency transparent
+set_glass_off
+run omarchy-theme-set-glass
 pass "glassy GTK apps get a backdrop blur, and leaving glassy takes it out"
-
-# Zed glitches under the compositor fade, so it asks for the glass itself:
-# glassy writes window_background_opacity into its settings, and leaving
-# glassy takes it back out. A settings file with comments is left alone.
-zed_settings="$home_dir/.config/zed/settings.json"
-mkdir -p "${zed_settings%/*}"
-printf '{\n  "theme": "Omazed",\n  "font_size": 14\n}\n' >"$zed_settings"
-run omarchy-hyprland-window-transparency glassy
-[[ $(jq -r '.window_background_opacity' "$zed_settings") == "0.95" ]] || fail "glassy gives Zed its native window opacity"
-jq -e '.theme == "Omazed" and .font_size == 14' "$zed_settings" >/dev/null || fail "glassy keeps Zed's other settings"
-run omarchy-hyprland-window-transparency transparent
-jq -e 'has("window_background_opacity") | not' "$zed_settings" >/dev/null || fail "leaving glassy removes Zed's native window opacity"
-printf '{\n  // omazed rewrites this file\n  "theme": "Omazed"\n}\n' >"$zed_settings"
-run omarchy-hyprland-window-transparency glassy
-! grep -q window_background_opacity "$zed_settings" || fail "a commented Zed settings file is left alone"
-pass "glassy gives Zed native opacity, and leaves a commented settings file alone"
 
 # Glassy fades terminals with the window, so their theme files only ask for
 # the blur behind them, and keep their own background solid.
@@ -136,7 +139,7 @@ printf 'background = #000000' >"$theme_dir/ghostty.conf"
 printf 'theme[main_bg]="#102030"\n' >"$theme_dir/btop.theme"
 cp -r "$theme_dir" "$tmpdir/theme-before"
 
-run omarchy-hyprland-window-transparency glassy
+set_glass_on
 run omarchy-theme-set-glass "$theme_dir"
 run omarchy-theme-set-glass "$theme_dir"
 grep -qx 'blur=yes' "$theme_dir/foot.ini" || fail "glassy foot asks for blur"
@@ -163,7 +166,7 @@ pass "an earlier glassy background comes out"
 
 # A file without a final newline gets one with the glass, and loses it again
 # when the glass comes out, so leaving glassy restores every file byte for byte.
-run omarchy-hyprland-window-transparency transparent
+set_glass_off
 run omarchy-theme-set-glass "$theme_dir"
 diff -r "$tmpdir/theme-before" "$theme_dir" || fail "leaving glassy restores the terminal files"
 pass "leaving glassy restores the terminal files byte for byte"
@@ -176,11 +179,11 @@ printf '[colors-dark]\nbackground=000000\n' >"$dot_dir/foot.ini"
 rm -f "$gtk_css" "$theme_dir/foot.ini"
 ln -s "$dot_dir/gtk.css" "$gtk_css"
 ln -s "$dot_dir/foot.ini" "$theme_dir/foot.ini"
-run omarchy-hyprland-window-transparency glassy
+set_glass_on
 run omarchy-theme-set-glass "$theme_dir"
 [[ -L $gtk_css && -L $theme_dir/foot.ini ]] || fail "glassy keeps symlinked gtk.css and theme files linked"
 grep -qx 'blur=yes' "$dot_dir/foot.ini" || fail "glassy writes through symlinked foot.ini"
-run omarchy-hyprland-window-transparency transparent
+set_glass_off
 run omarchy-theme-set-glass "$theme_dir"
 [[ -L $gtk_css && -L $theme_dir/foot.ini ]] || fail "leaving glassy keeps symlinked gtk.css and theme files linked"
 [[ $(<"$dot_dir/gtk.css") == 'label { color: blue; }' ]] || fail "leaving glassy restores symlinked gtk.css"

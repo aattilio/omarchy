@@ -336,8 +336,8 @@ HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar transparent toggle
 jq -e '.bar.background == "opaque"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null
 pass "shell config toggles bar transparency"
 
-# The bar background is opaque, glassy or none. A glassy bar needs Hyprland's
-# blur, so the bar-glassy toggle follows it.
+# The bar background is opaque or none. Glass is gone from this desktop: the
+# choice is refused and no blur toggle is ever written.
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s/hyprctl.log"\n' "$TMPDIR" >"$ipc_mock_bin/hyprctl"
 chmod +x "$ipc_mock_bin/hyprctl"
 glass_toggle="$TMPDIR/home/.local/state/omarchy/toggles/hypr/bar-glassy.lua"
@@ -345,24 +345,24 @@ bar_background() { HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar backgrou
 
 bar_background opaque >/dev/null
 [[ $(bar_background) == "opaque" ]] || fail "an opaque bar background is reported"
-bar_background glassy >/dev/null
-jq -e '.bar.background == "glassy"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
-  fail "shell config sets a glassy bar"
-[[ $(bar_background) == "glassy" ]] || fail "a glassy bar background is reported"
-[[ -f $glass_toggle ]] || fail "a glassy bar turns on Hyprland's blur behind it"
-grep -qx 'reload' "$TMPDIR/hyprctl.log" || fail "a glassy bar reloads Hyprland"
+if bar_background glassy 2>/dev/null; then
+  fail "a glassy bar background is refused"
+fi
+jq -e '.bar.background == "opaque"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
+  fail "refused glass keeps the bar background"
+[[ ! -f $glass_toggle ]] || fail "refused glass writes no blur toggle"
 bar_background none >/dev/null
 jq -e '.bar.background == "none"' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
   fail "a bar without a background is stored as none"
-[[ ! -f $glass_toggle ]] || fail "a bar without a background turns Hyprland's blur off again"
-pass "shell config sets the bar background, and Hyprland's blur follows a glassy one"
+[[ ! -f $glass_toggle ]] || fail "a bar without a background leaves no blur toggle"
+pass "shell config sets the bar background, and glass is refused"
 
 seen=()
 for _ in 1 2 3; do
   bar_background cycle >/dev/null
   seen+=("$(bar_background)")
 done
-[[ ${seen[*]} == "glassy opaque none" ]] || fail "the bar background cycles from clear to glassy to opaque and around" "${seen[*]}"
+[[ ${seen[*]} == "opaque none opaque" ]] || fail "the bar background cycles between clear and opaque" "${seen[*]}"
 if bar_background frosted 2>/dev/null; then
   fail "an unknown bar background is refused"
 fi
@@ -372,7 +372,7 @@ bar_background opaque >/dev/null
 pass "the bar background cycles through its looks and refuses unknown ones"
 
 # transparent stays for scripts written against it: true is none, false opaque.
-bar_background glassy >/dev/null
+bar_background opaque >/dev/null
 HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar transparent true >/dev/null
 [[ $(bar_background) == "none" ]] || fail "transparent true leaves the bar without a background"
 HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar transparent toggle >/dev/null
@@ -389,39 +389,41 @@ jq '.bar.transparent = false | del(.bar.background)' "$TMPDIR/home/.config/omarc
 jq 'del(.bar.background, .bar.transparent)' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/legacy.json" &&
   mv "$TMPDIR/legacy.json" "$TMPDIR/home/.config/omarchy/shell.json"
 [[ $(bar_background) == "none" ]] || fail "a bar without a background key defaults to none"
-bar_background glassy >/dev/null
-jq -e '.bar.background == "glassy" and (.bar | has("transparent") | not)' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
+bar_background opaque >/dev/null
+jq -e '.bar.background == "opaque" and (.bar | has("transparent") | not)' "$TMPDIR/home/.config/omarchy/shell.json" >/dev/null ||
   fail "setting a background drops the older transparent flag"
 pass "the older transparent form still sets and reads as the bar background"
 
 # Restoring the default bar also restores its clear background, and the blur
-# behind a glassy one goes with it.
-bar_background glassy >/dev/null
-[[ -f $glass_toggle ]] || fail "a glassy bar has its blur on before defaults"
+# behind a glassy one goes with it. The glassy state is written the way a
+# pre-removal machine had it, since the command refuses the choice now.
+jq '.bar.background = "glassy"' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/edited.json" &&
+  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/omarchy/shell.json"
+mkdir -p "${glass_toggle%/*}"
+printf -- '-- glass\n' >"$glass_toggle"
 HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar defaults >/dev/null
 [[ $(bar_background) == "none" && ! -f $glass_toggle ]] || fail "omarchy bar defaults restores the clear background and turns a glassy bar's blur off"
 pass "restoring the default bar restores the clear background and turns a glassy bar's blur off"
 
-# A background set by editing shell.json gets its blur when the shell syncs it.
+# A background edited into shell.json never re-creates glass: syncing strips
+# the stale flag whatever the stored value says.
+HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar sync-glass
+[[ ! -f $glass_toggle ]] || fail "syncing a bar strips any stale blur flag"
+pass "syncing a bar background strips a stale blur flag"
+
+# A bar whose stale flag can't be stripped keeps the background it had.
+toggles_dir="${glass_toggle%/*}"
 jq '.bar.background = "glassy"' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/edited.json" &&
   mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/omarchy/shell.json"
-HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar sync-glass
-[[ -f $glass_toggle ]] || fail "syncing a hand-edited glassy bar turns its blur on"
-jq '.bar.background = "opaque"' "$TMPDIR/home/.config/omarchy/shell.json" >"$TMPDIR/edited.json" &&
-  mv "$TMPDIR/edited.json" "$TMPDIR/home/.config/omarchy/shell.json"
-HOME="$TMPDIR/home" OMARCHY_PATH="$ROOT" omarchy-bar sync-glass
-[[ ! -f $glass_toggle ]] || fail "syncing a hand-edited opaque bar turns its blur off"
-pass "a bar background edited into shell.json gets its blur synced"
-
-# A glassy bar whose blur can't be turned on keeps the background it had.
-toggles_dir="${glass_toggle%/*}"
+printf -- '-- glass\n' >"$glass_toggle"
 chmod a-w "$toggles_dir"
-if bar_background glassy >/dev/null 2>&1; then
+if bar_background opaque >/dev/null 2>&1; then
   chmod u+w "$toggles_dir"
-  fail "a bar whose blur can't be turned on reports failure"
+  fail "a bar whose blur can't be turned off reports failure"
 fi
 chmod u+w "$toggles_dir"
-[[ $(bar_background) == "opaque" && ! -f $glass_toggle ]] || fail "a bar whose blur can't be turned on keeps its old background" "$(bar_background)"
+[[ $(bar_background) == "glassy" && -f $glass_toggle ]] || fail "a bar whose blur can't be turned off keeps its old background" "$(bar_background)"
+bar_background none >/dev/null
 pass "a bar whose blur can't change keeps its old background"
 
 # A clear bar picks whichever theme color reads over the wallpaper, and asks

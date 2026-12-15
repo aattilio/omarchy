@@ -176,26 +176,9 @@ if (( $# == 0 )); then
       append_block "$gtk_css" "/*" " */" "@import url(\"file://$OMARCHY_PATH/default/gtk/glass.css\");"; } || status=1
   fi
 
-  # Zed glitches under the compositor fade (see the carve-out in
-  # toggles/window-glassy.lua), so it asks for the glass itself: the same 0.95
-  # the compositor gives every other window, as its documented native setting.
-  # The settings file is JSONC, so it is only rewritten when it parses as plain
-  # JSON; a commented one is left alone rather than reformatted by jq.
-  zed_settings="${XDG_CONFIG_HOME:-$HOME/.config}/zed/settings.json"
-  if [[ -f $zed_settings ]] && jq -e 'type == "object"' "$zed_settings" >/dev/null 2>&1; then
-    if [[ $GLASSY == "true" ]]; then
-      zed_filter='.window_background_opacity = 0.95'
-    else
-      zed_filter='del(.window_background_opacity)'
-    fi
-    zed_tmp=$(mktemp "${zed_settings}.omarchy-glass.XXXXXX")
-    if [[ -n $zed_tmp ]] && jq "$zed_filter" "$zed_settings" >"$zed_tmp" && [[ -s $zed_tmp ]]; then
-      mv "$zed_tmp" "$zed_settings" || status=1
-    else
-      rm -f "${zed_tmp:-}"
-      status=1
-    fi
-  fi
+  # Zed glitches under the compositor fade, and glass is gone from this
+  # desktop anyway: Zed stays fully opaque. omazed keeps its theme in step
+  # with colors.toml on its own, so nothing is written here.
 fi
 
 exit $status

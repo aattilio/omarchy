@@ -7,7 +7,7 @@
 # omarchy:subcommand=defaults — Restore the default bar and service widgets
 # omarchy:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
 # omarchy:subcommand=autohide [on|off] — Show or set whether the bar hides until the pointer reaches its edge
-# omarchy:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# omarchy:subcommand=background [opaque|none|cycle] — Set the bar background, or print it when given none
 # omarchy:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
 # omarchy:subcommand=move <id> [placement] — Move a widget within or between sections
 # omarchy:subcommand=set <id> <key> <value> [--json] [placement] — Set a per-widget option
@@ -28,11 +28,10 @@ Usage: omarchy bar <command> [args...]
   position [top|bottom|left|right]     Bar position; prints the current one
                                        when given none
   autohide [on|off]                    Reveal the bar at the screen edge
-  background [opaque|glassy|none|cycle]
-                                       Bar background: glassy shows what is
-                                       behind the bar blurred, cycle steps
-                                       none, glassy, opaque; prints the
-                                       current one when given none
+  background [opaque|none|cycle]
+                                       Bar background: cycle steps none,
+                                       opaque; prints the current one when
+                                       given none
   put <id> [placement]                 Put a widget on the bar, leaving one
                                        that is already there where it is
   move <id> [placement]                Move a widget within or between sections
@@ -240,7 +239,7 @@ cmd_position() {
   commit "$NORMALIZE | .bar.position = \$position" --arg position "$position"
 }
 
-# The bar background is opaque, glassy, or none. A shell.json from before it
+# The bar background is opaque or none. A shell.json from before it
 # had one says transparent instead, which is none when true and opaque when
 # false, and setting a background drops it.
 current_background() {
@@ -255,13 +254,12 @@ cmd_background() {
 
   local background="$1"
   (( $# == 1 )) || fail "background takes a single value"
-  [[ $background =~ ^(opaque|glassy|none|cycle)$ ]] || fail "background must be opaque, glassy, none, or cycle"
+  [[ $background =~ ^(opaque|none|cycle)$ ]] || fail "background must be opaque, none, or cycle"
 
   if [[ $background == "cycle" ]]; then
-    # Each step changes the bar by one degree: clear, then glassy, then opaque.
+    # Each step changes the bar by one degree: clear, then opaque.
     case $(current_background) in
-      none) background="glassy" ;;
-      glassy) background="opaque" ;;
+      none) background="opaque" ;;
       *) background="none" ;;
     esac
   fi
@@ -292,21 +290,15 @@ cmd_transparent() {
   fi
 }
 
-# Hyprland blurs behind the bar only while the bar-glassy toggle is on, so it
-# follows the bar background, reloading Hyprland only when it changes. The
-# toggle sits where Hyprland reads it, under XDG_STATE_HOME.
+# Glass is gone from this desktop, the bar included: the bar-glassy toggle only
+# ever goes. The shell still calls this on load, so a glassy value left in
+# shell.json gets its stale flag stripped too.
 sync_glass() {
   local dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr"
   local flag="$dir/bar-glassy.lua"
 
-  if [[ $(current_background) == "glassy" ]]; then
-    [[ ! -f $flag ]] || return 0
-    mkdir -p "$dir" && cp "$OMARCHY_PATH/default/hypr/toggles/bar-glassy.lua" "$flag" || return 1
-  else
-    [[ -f $flag ]] || return 0
-    rm -f "$flag" || return 1
-  fi
-
+  [[ -f $flag ]] || return 0
+  rm -f "$flag" || return 1
   omarchy-restart-hyprctl
 }
 
