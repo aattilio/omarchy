@@ -30,6 +30,40 @@ original = text
 # "class == \"foot\"" in double quotes, and the doubly-escaped forms.
 text = re.sub(r'(class == \\*)"foot(\\*")', r'\1"kitty\2', text)
 
+# The local desktop runs the scrolling-only workspace layout: Super+T no
+# longer toggles floating, so the float/retile pair becomes one check that
+# the window stays tiled.
+if 'failure-shortcut-scrolling-tiled' not in text:
+    floating_pair = re.compile(
+        r'  press meta_l-t\n'
+        r'  if ! wait_for_guest_state "floating shortcut floats the active window" 15 \\\n'
+        r'    ssh_session ([^\n]+)\n'
+        r'    capture_console "failure-shortcut-window-float"\n'
+        r'    return 1\n'
+        r'  fi\n'
+        r'  capture_console "success-shortcut-desktop-02-floating-terminal"\n'
+        r'\n'
+        r'  press meta_l-t\n'
+        r'  if ! wait_for_guest_state "floating shortcut returns the window to tiling" 15 \\\n'
+        r'    ssh_session ([^\n]+)\n'
+        r'    capture_console "failure-shortcut-window-retile"\n'
+        r'    return 1\n'
+        r'  fi\n'
+    )
+    text, count = floating_pair.subn(
+        r'  press meta_l-t\n'
+        r'  if ! wait_for_guest_state "scrolling keeps the active window tiled" 15 \\\n'
+        r'    ssh_session \2\n'
+        r'    capture_console "failure-shortcut-scrolling-tiled"\n'
+        r'    return 1\n'
+        r'  fi\n'
+        r'  capture_console "success-shortcut-desktop-02-scrolling-tiled"\n',
+        text,
+    )
+    if 'floating shortcut floats the active window' in text or count == 0:
+        print('local-iso-patch-isotest: the floating shortcut checks did not match; upstream omarchy-iso changed')
+        sys.exit(1)
+
 # The universal-clipboard probe launches foot by name; kitty takes the same
 # role with an explicit class.
 text = text.replace('setsid -f foot --app-id=foot', 'setsid -f kitty --class=kitty')
