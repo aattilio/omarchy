@@ -56,6 +56,8 @@ jobs:
           done
       - name: Apply local packaging compatibility
         run: bash src/omarchy/.github/scripts/local-iso-patch-pkgs.sh src/omarchy-pkgs
+      - name: Apply local acceptance-test compatibility
+        run: bash src/omarchy/.github/scripts/local-iso-patch-isotest.sh src/omarchy-iso
       - name: Enable local package overlays in the ISO builder
         run: |
           python3 - <<'PYCODE'
@@ -158,6 +160,12 @@ jobs:
           path: src/omarchy-iso/release/*.iso
           if-no-files-found: warn
           retention-days: 7
+      # The QEMU container runs as root, so files it leaves in the mounted
+      # test-runs directory (keys, logs) are unreadable to the runner user and
+      # the artifact upload fails with EACCES; relax them first.
+      - name: Normalize test-runs ownership
+        if: always()
+        run: sudo chmod -R a+rX src/omarchy-iso/test-runs || true
       # The acceptance run's screenshots and per-test logs stay in the VM's
       # test-runs directory; without them a failed suite is undebuggable from
       # the job log alone.

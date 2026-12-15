@@ -7,6 +7,16 @@ test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 export HOME="$test_tmp/home" XDG_CONFIG_HOME="$test_tmp/config" OMARCHY_PATH="$ROOT"
 export DICTATION_LOG="$test_tmp/calls" DICTATION_INSTALLED="voxtype superwhisper hex"
+# Battery presence must not depend on the machine running the tests: point the
+# power-supply scan at an empty dir (no battery), and at a stubbed BAT0 for the
+# laptop cases below.
+no_battery_dir="$test_tmp/power/none"
+laptop_power_dir="$test_tmp/power/laptop"
+battery_dir="$laptop_power_dir/BAT0"
+mkdir -p "$no_battery_dir" "$battery_dir"
+printf '1\n' >"$battery_dir/present"
+printf 'Battery\n' >"$battery_dir/type"
+export OMARCHY_POWER_SUPPLY_PATH="$no_battery_dir"
 mkdir -p "$test_tmp/bin" "$XDG_CONFIG_HOME/omarchy/defaults"
 export PATH="$test_tmp/bin:$ROOT/bin:$PATH"
 config="$XDG_CONFIG_HOME/omarchy/defaults/dictation"
@@ -220,11 +230,11 @@ pass "first-run Superwhisper setup stays in the background"
 mkdir -p "$XDG_CONFIG_HOME/superwhisper"
 printf '%s\n' '{"toggleRecordingShortcut":"Alt+Space"}' > "$XDG_CONFIG_HOME/superwhisper/preferences.json"
 : > "$DICTATION_LOG"
-HAS_BATTERY=1 omarchy-install-dictation-superwhisper --background
+OMARCHY_POWER_SUPPLY_PATH="$laptop_power_dir" omarchy-install-dictation-superwhisper --background
 grep -qx 'superwhisper audio set keepMicrophoneReady false' "$DICTATION_LOG" || fail "laptop setup disables default keepMicrophoneReady"
 printf '%s\n' '{"toggleRecordingShortcut":"Alt+Space","keepMicrophoneReady":true}' > "$XDG_CONFIG_HOME/superwhisper/preferences.json"
 : > "$DICTATION_LOG"
-HAS_BATTERY=1 omarchy-install-dictation-superwhisper --background
+OMARCHY_POWER_SUPPLY_PATH="$laptop_power_dir" omarchy-install-dictation-superwhisper --background
 if grep -qx 'superwhisper audio set keepMicrophoneReady false' "$DICTATION_LOG"; then fail "laptop setup preserves explicit keepMicrophoneReady choice"; fi
 pass "Superwhisper laptop setup disables keepMicrophoneReady by default without overriding explicit choices"
 

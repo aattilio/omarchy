@@ -5,12 +5,15 @@
 set -euo pipefail
 
 updates=()
+check_failed=0
 dev_checkout=${OMARCHY_SOURCE_PATH:-$OMARCHY_PATH}
 
 if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
   dev_ref=""
   if git -C "$dev_checkout" remote get-url upstream >/dev/null 2>&1; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet upstream 2>/dev/null || true
+    if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet upstream 2>/dev/null; then
+      check_failed=1
+    fi
     dev_ref=$(git -C "$dev_checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
     if [[ -z $dev_ref ]]; then
       GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" remote set-head --auto upstream >/dev/null 2>&1 || true
@@ -26,7 +29,9 @@ if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
     dev_ref=$(git -C "$dev_checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
     if [[ -n $dev_ref ]]; then
       remote=$(git -C "$dev_checkout" for-each-ref --format='%(upstream:remotename)' "$(git -C "$dev_checkout" symbolic-ref -q HEAD)")
-      GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet "$remote" 2>/dev/null || true
+      if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet "$remote" 2>/dev/null; then
+        check_failed=1
+      fi
     fi
   fi
 

@@ -91,11 +91,39 @@
   "appearance.background": {
     "label": "Background"
   },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
   "appearance.font": {
     "label": "Font"
   },
   "appearance.icons": {
     "label": "Icons"
+  },
+  "appearance.workspace-layout": {
+    "label": "Workspace Layout",
+    "title": "Default Workspace Layout"
+  },
+  "appearance.workspace-layout.dwindle": {
+    "label": "Tiling"
+  },
+  "appearance.workspace-layout.scrolling": {
+    "label": "Scrolling"
+  },
+  "appearance.workspace-layout.floating": {
+    "label": "Floating"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
   },
   "appearance.top-bar": {
     "label": "Menu Bar"
@@ -120,9 +148,6 @@
   },
   "appearance.top-bar.background.opaque": {
     "label": "Opaque Bar"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Glassy Bar"
   },
   "appearance.top-bar.background.clear": {
     "label": "Clear Bar"
@@ -214,39 +239,11 @@
   "appearance.windows.corners.rounded": {
     "label": "Rounded Corners"
   },
-  "appearance.windows.transparency": {
-    "label": "Window Opacity"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opaque Windows"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparent Windows"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Glassy Windows"
-  },
   "appearance.windows.one-window-ratio-on": {
     "label": "1-Window Ratio On"
   },
   "appearance.windows.one-window-ratio-off": {
     "label": "1-Window Ratio Off"
-  },
-  "appearance.workspace-layout": {
-    "label": "Workspace Layout",
-    "title": "Default Workspace Layout"
-  },
-  "appearance.workspace-layout.dwindle": {
-    "label": "Tiling"
-  },
-  "appearance.workspace-layout.scrolling": {
-    "label": "Scrolling"
-  },
-  "appearance.workspace-layout.floating": {
-    "label": "Floating"
-  },
-  "appearance.workspace-layout.cycle": {
-    "label": "Enabled Layouts"
   },
   "appearance.voice-effect": {
     "label": "Voice Effect"
@@ -450,6 +447,9 @@
   },
   "setup.default": {
     "label": "Defaults"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
   },
   "setup.default.browser": {
     "label": "Browser",
@@ -732,19 +732,39 @@
   "install.style": {
     "label": "Style"
   },
+  "install.style.theme": {
+    "label": "Theme"
+  },
+  "install.style.background": {
+    "label": "Background"
+  },
+  "install.style.icons": {
+    "label": "Icons"
+  },
   "install.style.font": {
     "label": "Font"
   },
-  "install.style.theme": {"label": "Theme"},
-  "install.style.background": {"label": "Background"},
-  "install.style.icons": {"label": "Icons"},
-  "install.style.font.cascadia": {"label": "Cascadia Mono"},
-  "install.style.font.meslo": {"label": "Meslo LG Mono"},
-  "install.style.font.fira": {"label": "Fira Code"},
-  "install.style.font.victor": {"label": "Victor Code"},
-  "install.style.font.bitstream": {"label": "Bitstream Vera Mono"},
-  "install.style.font.iosevka": {"label": "Iosevka"},
-  "install.style.font.maple": {"label": "Maple Mono CN"},
+  "install.style.font.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "install.style.font.meslo": {
+    "label": "Meslo LG Mono"
+  },
+  "install.style.font.fira": {
+    "label": "Fira Code"
+  },
+  "install.style.font.victor": {
+    "label": "Victor Code"
+  },
+  "install.style.font.bitstream": {
+    "label": "Bitstream Vera Mono"
+  },
+  "install.style.font.iosevka": {
+    "label": "Iosevka"
+  },
+  "install.style.font.maple": {
+    "label": "Maple Mono CN"
+  },
   "install.gaming": {
     "label": "Gaming"
   },
@@ -916,27 +936,6 @@
   "remove.ai.desktop.lm-studio": {
     "label": "LM Studio"
   },
-  "remove.ai.cli.ollama": {
-    "label": "Ollama"
-  },
-  "remove.ai.cli.vibe": {
-    "label": "Mistral Vibe"
-  },
-  "remove.cli.basecamp": {
-    "label": "Basecamp"
-  },
-  "remove.cli.cloudflare": {
-    "label": "Cloudflare"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.cli.hey": {
-    "label": "HEY"
-  },
-  "remove.cli.hunk": {
-    "label": "Hunk"
-  },
   "remove.ai.cli.claude": {
     "label": "Claude Code"
   },
@@ -993,6 +992,27 @@
   },
   "remove.ai.cli.qwen": {
     "label": "Qwen Code"
+  },
+  "remove.ai.cli.ollama": {
+    "label": "Ollama"
+  },
+  "remove.ai.cli.vibe": {
+    "label": "Mistral Vibe"
+  },
+  "remove.cli.basecamp": {
+    "label": "Basecamp"
+  },
+  "remove.cli.cloudflare": {
+    "label": "Cloudflare"
+  },
+  "remove.cli.github": {
+    "label": "GitHub"
+  },
+  "remove.cli.hey": {
+    "label": "HEY"
+  },
+  "remove.cli.hunk": {
+    "label": "Hunk"
   },
   "remove.ai.desktop.openclaw": {
     "label": "OpenClaw"
@@ -1139,7 +1159,8 @@
     "title": "Restart"
   },
   "update.hardware": {
-    "label": "Hardware"
+    "label": "Hardware",
+    "title": "Restart"
   },
   "update.firmware": {
     "label": "Firmware"
@@ -1194,9 +1215,5 @@
   },
   "update.hardware.trackpad": {
     "label": "Trackpad"
-  },
-  "update.hardware.ram-tuning": {
-    "label": "RAM Tuning",
-    "description": "Retune zram, reclaim, and GPU memory for installed RAM"
   }
 }
