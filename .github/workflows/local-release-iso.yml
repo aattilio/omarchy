@@ -158,3 +158,13 @@ jobs:
           path: src/omarchy-iso/release/*.iso
           if-no-files-found: warn
           retention-days: 7
+      # The acceptance run's screenshots and per-test logs stay in the VM's
+      # test-runs directory; without them a failed suite is undebuggable from
+      # the job log alone.
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: local-release-iso-acceptance-${{ github.run_number }}
+          path: src/omarchy-iso/test-runs/
+          if-no-files-found: warn
+          retention-days: 7
