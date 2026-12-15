@@ -5,3 +5,6 @@
 # browser until upstream builds one for ARM).
 brave-origin-bin
 zed
+# omazed keeps Zed on the system theme. arch any, but it is only useful where
+# Zed is; it stays out of the ARM lists until a Zed build lands there.
+omazed
