@@ -43,6 +43,12 @@ assert.strictEqual(malformed.opened, false);
 assert.strictEqual(malformed.phase, "idle");
 
 const nullPayload = m.stateFromPayload("null");
+const longReply = "Son las dos.\n".repeat(80) + "Fin.";
+const textReply = m.stateFromPayload(JSON.stringify({
+  active: true, phase: "listening", user_text: "¿Qué hora es?", assistant_text: longReply, text_reply: true
+}));
+assert.strictEqual(textReply.replyText, longReply, "the complete recognition-only reply stays visible between turns");
+assert.strictEqual(textReply.caption, "");
 assert.strictEqual(nullPayload.opened, false);
 assert.strictEqual(nullPayload.phase, "idle");
 
@@ -122,6 +128,7 @@ from omarchy_voice.engine import (
   load_effect_preference,
   load_voice_preference,
   normalize_voice_name,
+  run_say,
   save_effect_preference,
   save_voice_preference,
   synthesize_speech,
@@ -129,6 +136,7 @@ from omarchy_voice.engine import (
   voice_plugins_dir,
 )
 from omarchy_voice.preview import PreviewSpeechClient, VoiceTurnPreview
+from omarchy_voice.language import voice_phrase
 
 tmp = Path(sys.argv[1])
 
@@ -619,6 +627,7 @@ finally:
 
 # --- VoiceAPIClient keep-alive, auth failure fast-fail, and endpoints ---
 stub_voice_socks = []
+stub_speech_requests = []
 class StubVoiceHandler(http.server.BaseHTTPRequestHandler):
   protocol_version = "HTTP/1.1"
   disable_nagle_algorithm = True
@@ -639,7 +648,10 @@ class StubVoiceHandler(http.server.BaseHTTPRequestHandler):
     return True
   def do_GET(self):
     if not self._check_auth(): return
-    body = json.dumps({"models": {"stt": ["s"], "tts": ["t"], "vad": ["v"], "turn": ["u"]}}).encode()
+    body = json.dumps({
+      "models": {"stt": ["s"], "tts": ["t"], "vad": ["v"], "turn": ["u"]},
+      "tts_languages": ["da"], "voices": ["woman"], "tts_presets": {"da": ["woman"]},
+    }).encode()
     self.send_response(200)
     self.send_header("Content-Length", str(len(body)))
     self.end_headers()
@@ -655,6 +667,7 @@ class StubVoiceHandler(http.server.BaseHTTPRequestHandler):
     elif self.path.startswith("/v1/audio/transcriptions"):
       body = json.dumps({"text": f"heard {len(raw)} bytes"}).encode()
     elif self.path.startswith("/v1/audio/speech"):
+      stub_speech_requests.append(json.loads(raw))
       pcm = b"\x01\x02" * 16
       self.send_response(200)
       self.send_header("X-Sample-Rate", "24000")
@@ -694,6 +707,12 @@ try:
   assert cli.transcribe(b"\x01\x02" * 32) == "heard 64 bytes"
   pcm_out, sr_out = cli.synthesize("Hello world")
   assert sr_out == 24000 and len(pcm_out) == 32
+  cli.synthesize("Hej", voice="man", language="da-DK")
+  assert stub_speech_requests[-1]["voice"] == "woman"
+  cli.synthesize("Hello", voice="man", language="en")
+  assert stub_speech_requests[-1]["voice"] == "man"
+  cli.synthesize("Hej", voice="man", language="sv")
+  assert stub_speech_requests[-1]["voice"] == "man"
   # The server drops idle kept-alive connections, as voice-lite does while a
   # slow agent answers: the next request reconnects instead of failing the turn.
   for sock in list(stub_voice_socks):
@@ -968,6 +987,52 @@ assert fill_cli.synthesized[0] == "Give me a second."
 assert fill_cli.synthesized[-1] == "The tests are all passing."
 assert len(fill_eng.history) == 2 and fill_eng.history[1]["content"] == "The tests are all passing."
 
+# A text-only turn preserves the original stream and never sends it to synthesis.
+full_reply = "다음 예제를 보세요. https://example.org/voice\n\n```python\nprint('안녕')\n```"
+for reply in (full_reply, "https://example.org/voice"):
+  cli = RecordingClient()
+  cli.tts_languages = ()
+  overlay = ShellOverlayBridge(tmp / "runtime-text-reply", enable_ipc=False)
+  eng = VoiceEngine(cli, SlowBrain(), FastPlayer(), overlay, language="ko")
+  eng._speak_stream("예제를 보여 주세요", iter((reply[:17], reply[17:])), 0, threading.Event())
+  state = json.loads(overlay.state_file.read_text())
+  assert state["text_reply"] and state["assistant_text"] == reply
+  assert eng.history[-1]["content"] == reply and not cli.synthesized
+
+cli = RecordingClient()
+overlay = ShellOverlayBridge(tmp / "runtime-spoken-reply", enable_ipc=False)
+eng = VoiceEngine(cli, SlowBrain(), FastPlayer(), overlay)
+eng._speak_stream("Show an example", iter((full_reply,)), 0, threading.Event())
+assert cli.synthesized and all("https://" not in clause and "print(" not in clause for clause in cli.synthesized)
+assert eng.history[-1]["content"] == full_reply
+
+# The desktop's automatic English fallback must warn and refuse to type dictation.
+cli = RecordingClient()
+cli.transcribe = lambda *_args, **_kwargs: "Type this literal German text"
+overlay = ShellOverlayBridge(tmp / "runtime-english-only", enable_ipc=False)
+with patch("omarchy_voice.engine.try_local_reflex") as reflex:
+  eng = VoiceEngine(cli, SlowBrain(), FastPlayer(), overlay, requested_language="de")
+  eng._run_turn(loud, 0, threading.Event())
+  reflex.assert_not_called()
+state = json.loads(overlay.state_file.read_text())
+assert state["text_reply"] and voice_phrase("de", "voice.englishRecognitionOnly") in state["assistant_text"]
+assert not cli.synthesized
+from omarchy_voice.engine import run_live_session
+with patch("omarchy_voice.engine.is_session_locked", return_value=False), \
+     patch("omarchy_voice.engine.acquire_session_lock", return_value=object()), \
+     patch("omarchy_voice.engine.release_session_lock"), \
+     patch("omarchy_voice.engine.offer_voice_install"), \
+     patch("omarchy_voice.engine.voice_language", return_value="de"), \
+     patch("omarchy_voice.engine._session_voice", return_value=("en", None)), \
+     patch("omarchy_voice.engine.ensure_voice_model_running", return_value=SimpleNamespace(remote=False)), \
+     patch("omarchy_voice.engine.ModelHold"), patch("omarchy_voice.engine.VoiceAPIClient"), \
+     patch("omarchy_voice.engine.resolve_brain", side_effect=RuntimeError("brain test")) as resolve:
+  try:
+    run_live_session()
+  except RuntimeError as exc:
+    assert str(exc) == "brain test"
+  assert resolve.call_args.kwargs["allow_desktop_actions"] is False
+
 # --- Concurrent background LLM task while user keeps issuing local commands ---
 class ConcurrentBrain:
   name = "router:test->local:qwen4+agent:codex"
@@ -1064,6 +1129,79 @@ try:
   assert load_voice_preference() == "woman"
   assert normalize_voice_name("female") == "woman"
   assert normalize_voice_name("male") == "man"
+  from omarchy_voice.engine import (
+    clean_up_voices, desktop_voice_language_changed, offer_voice_install, respond_to_voice_offer,
+    save_voice_language, voice_language,
+  )
+  with patch("omarchy_voice.engine.desktop_language", return_value="ja") as desktop, \
+       patch("omarchy_voice.engine.installed_voice_languages", return_value=[]) as installed, \
+       patch("omarchy_voice.engine.recommended_voice", return_value=(0.6, True)) as best, \
+       patch("omarchy_voice.engine.send_offer", return_value=True) as send, \
+       patch("omarchy_voice.engine.setup_with_notifications", return_value=0) as install, \
+       patch("omarchy_voice.engine.subprocess.run") as remove:
+    desktop_voice_language_changed("de")
+    offer_voice_install()
+    best.assert_not_called()
+    send.assert_not_called()
+    installed.return_value = [("de",)]
+    offer_voice_install("de")
+    best.assert_not_called()
+    desktop_voice_language_changed("de")
+    assert send.call_args.args[:2] == ("ja", (0.6, True))
+    first_token = send.call_args.args[2]
+    remove.assert_not_called()
+    respond_to_voice_offer("ja", first_token, install=False)
+    offer_voice_install()
+    save_voice_language("ja")
+    send.assert_called_once()
+    respond_to_voice_offer("ja", first_token, install=True)
+    install.assert_not_called()
+
+    best.return_value = None
+    save_voice_language("de")
+    best.return_value = (0.6, True)
+    save_voice_language("ja")
+    assert send.call_count == 2
+    next_token = send.call_args.args[2]
+    assert next_token != first_token
+    respond_to_voice_offer("ja", first_token, install=True)
+    install.assert_not_called()
+    install.return_value = 1
+    assert respond_to_voice_offer("ja", next_token, install=True) == 1
+    respond_to_voice_offer("ja", next_token, install=True)
+    install.assert_called_once_with("ja")
+    offer_voice_install()
+    assert send.call_count == 3
+    remove.assert_not_called()
+    desktop.return_value = "de"
+    save_voice_language("auto")
+  with patch("omarchy_voice.engine.desktop_language", return_value="ja") as desktop, \
+       patch("omarchy_voice.engine.installed_voice_languages", return_value=[("de",), ("fr",), ("ja",)]) as installed, \
+       patch("omarchy_voice.engine.recommended_voice", return_value=None), \
+       patch("omarchy_voice.engine.subprocess.run") as remove:
+    desktop_voice_language_changed("de")
+    remove.assert_called_once_with(
+      ["omarchy-models", "remove", "--switch-voice-language", "de", "ja"],
+      stdin=subprocess.DEVNULL, check=True,
+    )
+    desktop.return_value = "de"
+    remove.reset_mock()
+    remove.side_effect = subprocess.CalledProcessError(1, "remove")
+    try:
+      save_voice_language("ja")
+    except subprocess.CalledProcessError:
+      assert voice_language() == "ja"
+    else:
+      raise AssertionError("failed removal was hidden")
+    remove.side_effect = lambda *_args, **_kwargs: setattr(installed, "return_value", [("fr",), ("ja",)])
+    remove.reset_mock()
+    clean_up_voices()
+    remove.assert_called_once()
+    remove.reset_mock()
+    clean_up_voices()
+    desktop_voice_language_changed("fr")
+    remove.assert_not_called()
+    save_voice_language("auto")
   save_voice_preference("man")
   assert load_voice_preference() == "man"
   # Pluggable HUD effect persistence (halo default) + custom user effect discovery + rejection of invalid/unknown names
@@ -1092,6 +1230,31 @@ try:
   assert "custom_clone" in list_voice_plugins()
   pcm_plug, sr_plug = synthesize_speech(None, "Hello from plugin", voice="custom_clone", speed=1.0)
   assert sr_plug == 24000 and pcm_plug == b"\0" * 14400 + b"\0\x01"
+  from omarchy_voice.__main__ import main
+  with patch("omarchy_voice.engine.voice_language", return_value="de"), \
+       patch("omarchy_voice.engine._session_voice", return_value=("en", object())), \
+       patch("omarchy_voice.engine.discover_voice_model", return_value=None) as discover, \
+       patch("omarchy_voice.engine.offer_voice_install") as offer, \
+       patch("omarchy_voice.engine.AudioPlayer") as player, patch("sys.stderr", new_callable=io.StringIO) as error:
+    assert main(["say", "--voice", "custom_clone", "Hallo"]) == 1
+    assert voice_phrase("de", "voice.speechUnavailable", "de") in error.getvalue()
+    offer.assert_called_once_with("de")
+    discover.assert_called_once_with("de", allow_remote=False)
+    player.return_value.play_pcm_s16.assert_not_called()
+    assert main(["say", "--voice", "custom_clone", "--language", "en", "Hello"]) == 0
+    player.return_value.play_pcm_s16.assert_called_once()
+  assert synthesize_speech(None, "こんにちは", voice="custom_clone", language="ja") == (b"", 24000)
+  with patch("omarchy_voice.engine._session_voice", return_value=("en", object())), \
+       patch("omarchy_voice.engine.offer_voice_install"), \
+       patch("omarchy_voice.engine.discover_voice_model", return_value=None) as find_model:
+    try:
+      run_say("こんにちは", voice="custom_clone", language="ja")
+    except RuntimeError:
+      find_model.assert_called_once_with("ja", allow_remote=True)
+    else:
+      raise AssertionError("verbatim Japanese speech fell back to an English plugin")
+  plug.with_name("custom_clone.languages").write_text("en ja\n", encoding="utf-8")
+  assert synthesize_speech(None, "こんにちは", voice="custom_clone", language="ja") == (pcm_plug, sr_plug)
   # Installed plugin matching a built-in alias name stays selectable instead of rewriting to preset
   alias_plug = vdir / "female"
   alias_plug.write_text("#!/bin/bash\ncat >/dev/null\nprintf '\\x02\\x00\\x02\\x00'\n", encoding="utf-8")
@@ -1292,6 +1455,16 @@ assert try_local_reflex("Type error in Python", runner=dict_run, spawn=lambda _:
 assert _extract_dictation_text("TypeScript is great") is None
 assert _has_local_dictate_intent("Open Omawrite and type Hey man") is True
 assert _has_local_dictate_intent("Open Omawrite and write out Hello Sam") is True
+from omarchy_voice.brain import has_dictate_intent
+assert has_dictate_intent("「こんにちは」と入力してください。", "ja") is True
+assert has_dictate_intent("Tippe Hallo Welt", "de")
+assert has_dictate_intent("Schreibe „Hallo Welt“", "de")
+assert not has_dictate_intent("Schreibe ein Gedicht", "de")
+assert not has_dictate_intent("Escribe un poema", "es")
+assert not has_dictate_intent("Escreve um poema", "pt")
+assert not has_dictate_intent("Scrivi una poesia", "it")
+assert not has_dictate_intent("Skriv en dikt", "sv")
+assert not has_dictate_intent("Skriv et dikt", "no")
 assert _has_local_dictate_intent("What type of car is that?") is False
 assert _has_local_dictate_intent("Explain this type error in Python") is False
 assert try_local_reflex("Go back to the workspace one.", runner=dict_run, spawn=lambda _: None) == "Switched to workspace 1."
@@ -1771,10 +1944,20 @@ for transcript in ("yes", "confirm", " Yes please! ", "yes confirm.", "Confirm i
   assert destructive.accepts_answer(transcript), transcript
 for transcript in ("", "no", "cancel", "stop", "did you say yes", "yes, but wait", "yes yes", "confirm it later"):
   assert not destructive.accepts_answer(transcript), transcript
+for language, yes, no in (("de", "Ja", "Nein"), ("es-MX", "Sí", "No"), ("ja", "はい。", "いいえ。")):
+  assert destructive.accepts_answer(yes, language)
+  assert destructive.accepts_answer("confirm", language)
+  assert not destructive.accepts_answer(no, language)
+from omarchy_voice.language import is_local_stop_phrase
+assert is_local_stop_phrase("ja", "やめて。")
+assert is_local_stop_phrase("ja", "止めて！")
+assert is_local_stop_phrase("zh-CN", "停下。")
+assert not is_local_stop_phrase("zh-CN", "先不要停下。")
 with patch.object(destructive.subprocess, "check_output", return_value="ja|ja tak|bekræft"):
   assert destructive.accepts_answer("Ja tak!")
   assert destructive.accepts_answer("yes")
   assert not destructive.accepts_answer("nej")
+assert destructive.cancelled_reply("da") == "Jeg annullerede kommandoen."
 
 def permission_request(kind, request_id, tool_use_id, **extra):
   return dict(type="control_request", request_id=request_id, request=dict(
@@ -1834,23 +2017,34 @@ def playback(*_):
     "curl -H 'Authorization: Bearer [redacted]' --api-key [redacted] example.test; "
     "AWS_SECRET_ACCESS_KEY=[redacted] rm -- 'password=[redacted]'"
   )
-  assert state["assistant_text"] == "Are you sure you want to run this command? Say yes to proceed."
+  assert state["assistant_text"] == "Er du sikker på, at du vil køre denne kommando? Sig ja for at fortsætte."
   assert gate_request.command == secret_command
   return True
 
-def listen(frames, _):
+def listen(frames, _, language):
   assert frames is gate._confirmation_frames
   assert json.loads(gate_overlay.state_file.read_text())["phase"] == "listening"
-  return "yes"
+  assert language == "da"
+  return "ja"
 
 with patch.object(gate_player, "play_pcm_s16", side_effect=playback), \
      patch.object(gate, "_confirmation_answer", side_effect=listen), \
      patch("omarchy_voice.engine.is_session_locked", return_value=False):
-  gate._confirm(gate_request, destructive.question(secret_command, str(downloads)), b"pcm", 16000, lambda: False)
+  gate._confirm(gate_request, destructive.question(secret_command, str(downloads), "da"), b"pcm", 16000, lambda: False, "da")
 assert gate_request.approved
 assert gate._confirmation_frames is None
 with patch("omarchy_voice.engine.time.monotonic", side_effect=(0, 10)):
-  assert gate._confirmation_answer(queue.Queue(), lambda: False) == ""
+  assert gate._confirmation_answer(queue.Queue(), lambda: False, "da") == ""
+
+approval_audio = queue.Queue()
+for frame in [loud] * 4 + [quiet] * 30:
+  approval_audio.put(frame)
+speech_api = VoiceAPIClient.__new__(VoiceAPIClient)
+with patch.object(gate, "client", speech_api), \
+     patch.object(speech_api, "is_speech", side_effect=lambda frame, threshold: frame == loud), \
+     patch.object(speech_api, "transcribe_with_language", return_value=("ja", "da")) as transcribe:
+  assert gate._confirmation_answer(approval_audio, lambda: False, "da") == "ja"
+  assert transcribe.call_args.args[1:] == (16000, "da")
 
 background_request = destructive.Confirmation(first, str(downloads))
 def background_runner(cancelled):
@@ -1982,6 +2176,14 @@ try:
 finally:
   os.chdir(old_cwd)
   os.environ["PATH"] = old_path
+
+i18n_root = Path(os.environ["OMARCHY_PATH"]) / "default/i18n"
+da_unavailable = json.loads((i18n_root / "da/cli.json").read_text(encoding="utf-8"))["voice.agentUnavailable"].replace("%1", "claude")
+en_unavailable = json.loads((i18n_root / "en/cli.json").read_text(encoding="utf-8"))["voice.agentUnavailable"].replace("%1", "claude")
+assert da_unavailable != en_unavailable
+with patch.object(DefaultAgentBrain, "_build_command", return_value=["/usr/bin/false"]):
+  agent = DefaultAgentBrain("claude", allow_desktop_actions=False)
+  assert "".join(agent.stream_reply("Hvad er klokken?", [], language="da")) == da_unavailable
 
 # --- Regression: DefaultAgentBrain never runs agents it has no voice wiring for (e.g. pi) ---
 pi_bin = tmp / "pi-bin"
@@ -2204,6 +2406,24 @@ with patch("omarchy_voice.brain.voice_model_status", return_value=router_status)
   assert screen_answer in route.call_args_list[1].kwargs["history"]
   assert routed_histories[("agent", "What should I try next?")] == []
   assert routed_histories[("agent", "Ask my agent.")] == []
+
+with patch.object(PreferredVoiceBrain, "_status", return_value={}), \
+     patch.object(PreferredVoiceBrain, "warm"), \
+     patch.object(RoutedVoiceBrain, "plan_turn") as route, \
+     patch.object(DefaultAgentBrain, "stream_reply", autospec=True, side_effect=routed_agent_reply) as reply:
+  for local_speech in (True, False):
+    preferred_agent = PreferredVoiceBrain(BrainPreference(), {}, "claude", allow_desktop_actions=local_speech)
+    routed_agent = RoutedVoiceBrain(
+      "http://127.0.0.1:11438/v1", "router", "", agent_brain=preferred_agent.agent_brain,
+      allow_desktop_actions=local_speech,
+    )
+    for fallback in (preferred_agent, routed_agent):
+      assert list(fallback.stream_reply("Åbn browseren.", [], language="da")) == ["Check the application log."]
+      agent = reply.call_args.args[0]
+      assert agent is preferred_agent.agent_brain
+      assert agent.allow_desktop_actions == local_speech and agent.confirm_destructive_actions
+      assert reply.call_args.kwargs["language"] == "da"
+  route.assert_not_called()
 
 def reply_after_tool(model, *args, on_answer, **kwargs):
   on_answer()
@@ -2430,6 +2650,7 @@ class PreviewVoice:
   def __init__(self, text="Partial."):
     self.text = text
     self.synthesis_calls = 0
+    self.languages = []
     self.started = threading.Event()
     self.release = threading.Event()
     self.aborted = threading.Event()
@@ -2437,8 +2658,9 @@ class PreviewVoice:
   def transcribe(self, pcm, sample_rate):
     return self.text
 
-  def synthesize(self, text, voice, speed):
+  def synthesize(self, text, voice, speed, language=""):
     self.synthesis_calls += 1
+    self.languages.append(language)
     self.started.set()
     assert self.release.wait(2)
     return b"\x01\x00", 24000
@@ -2471,13 +2693,15 @@ preview_status = {"voice_brains": ["test-model"], "models": {"test-model": {"uni
 preferred_preview = PreferredVoiceBrain(BrainPreference(), preview_status, "", True)
 with patch("omarchy_voice.preview.VoiceAPIClient", return_value=preview_voice), \
      patch.object(preferred_preview, "_status", return_value=preview_status), patch.object(preferred_preview, "warm"):
-  preview = VoiceTurnPreview(preferred_preview.preview_brain(), preview_endpoint, lambda: quiet, 16000, [], "woman", 1.08, accept_preview)
+  preview = VoiceTurnPreview(preferred_preview.preview_brain(), preview_endpoint, lambda: quiet,
+                             16000, [], "woman", 1.08, accept_preview, language="en-US")
   assert preview_voice.started.wait(2)
-  assert "".join(preferred_preview.stream_reply("Partial.", [], prepared=preview)) == "Prepared reply. "
+  assert "".join(preferred_preview.stream_reply("Partial.", [], prepared=preview, language="en-US")) == "Prepared reply. "
   threading.Timer(0.35, preview_voice.release.set).start()
   speech = PreviewSpeechClient(preview_voice, preview, lambda: False)
-  assert speech.synthesize("Prepared reply.", "woman", 1.08) == (b"\x01\x00", 24000)
+  assert speech.synthesize("Prepared reply.", "woman", 1.08, language="en-US") == (b"\x01\x00", 24000)
   assert preview_voice.synthesis_calls == 1
+  assert preview_voice.languages == ["en-US"]
   assert preview_requests == [("Partial.", None)]
   preview.cancel()
 
@@ -2515,7 +2739,7 @@ class CrowdedSpeechHandler(PreviewHandler):
         preview_stt_finish.set()
       payload = {"error": "server busy"}
     else:
-      payload = {"text": "Verified."}
+      payload = {"text": "Verified.", "language": "en"}
     body = json.dumps(payload).encode()
     self.send_response(503 if "error" in payload else 200)
     self.send_header("Content-Length", str(len(body)))
@@ -2532,7 +2756,7 @@ crowded_client = VoiceAPIClient(VoiceEndpoint("voice", crowded_url, "", "active"
 crowded_client._has_turn = True
 preview_eng = VoiceEngine(
   client=crowded_client, brain=preview_brain, player=FakePlayer(),
-  overlay=ShellOverlayBridge(tmp / "runtime-preview", enable_ipc=False), once=True,
+  overlay=ShellOverlayBridge(tmp / "runtime-preview", enable_ipc=False), once=True, language="en-US",
 )
 preview_eng._active_turn_id = 1
 try:
@@ -2545,6 +2769,7 @@ try:
     assert busy_responses == [loud, loud]
     speak_brain.assert_called_once()
     assert speak_brain.call_args.args[1] == "Verified."
+    assert speak_brain.call_args.kwargs["language"] == "en-US"
 finally:
   preview_stt_finish.set()
   if preview_eng._preview_worker is not None:
@@ -2561,7 +2786,7 @@ for partial in ("Set volume to 50.", "Partial."):
     patch("omarchy_voice.preview.VoiceAPIClient", return_value=preview_voice),
     patch("omarchy_voice.engine.is_session_locked", return_value=False),
     patch("omarchy_voice.brain.execute_desktop_tool", return_value="Volume set to 50%.") as action,
-    patch.object(crowded_client, "transcribe", return_value="Set volume to 50."),
+    patch.object(crowded_client, "transcribe_with_language", return_value=("Set volume to 50.", "")),
   ):
     preview = preview_eng._start_preview(quiet)
     try:
@@ -2629,6 +2854,33 @@ doctor_ready=$(PATH="$TMP_ROOT/models-bin:$PATH" "$ROOT/bin/omarchy-voice" docto
 jq -e '.voice_model.recipe == "parakeet-kokoro-voice" and .voice_model.unit == "active" and .speech_ready == true and .brain_ready == true' >/dev/null <<<"$doctor_ready" ||
   fail "unexpected doctor json with active voice model: $doctor_ready"
 pass "omarchy-voice doctor --json discovers active omarchy-local-ai voice and brain models"
+
+export OMARCHY_LANGUAGE_FILE="$TMP_ROOT/voice-desktop-language"
+printf 'da\n' >"$OMARCHY_LANGUAGE_FILE"
+[[ $("$ROOT/bin/omarchy-voice" language) == "da" ]] || fail "Voice did not follow the Danish desktop locale"
+doctor_fallback=$(PATH="$TMP_ROOT/models-bin:$PATH" "$ROOT/bin/omarchy-voice" doctor --json)
+jq -e '.language == "en" and .voice_model.recipe == "parakeet-kokoro-voice"' >/dev/null <<<"$doctor_fallback" ||
+  fail "Voice did not keep the installed English model available"
+mkdir -p "$HOME/.config/omarchy/agent-local/remotes"
+printf '%s\n' '{"dns":"danish.tailnet.test"}' >"$HOME/.config/omarchy/agent-local/remotes/danish.json"
+printf '%s\n' '{"models":{"danish/voice":{"paired":true,"kind":"voice","unit":"active","host":"danish","endpoint":"https://danish.tailnet.test/v1","voice_languages":["da"]}}}' \
+  >"$HOME/.local/state/omarchy/agent-local/network.json"
+jq '.models["parakeet-kokoro-voice"].voice_languages = ["en-US"]' \
+  "$HOME/.local/state/omarchy/agent-local/status.json" >"$TMP_ROOT/voice-regional-status.json"
+mv "$TMP_ROOT/voice-regional-status.json" "$HOME/.local/state/omarchy/agent-local/status.json"
+doctor_fallback=$(PATH="$TMP_ROOT/models-bin:$PATH" "$ROOT/bin/omarchy-voice" doctor --json)
+jq -e '.language == "en" and .voice_model.remote == false' >/dev/null <<<"$doctor_fallback" ||
+  fail "The desktop language moved local microphone processing to a paired host"
+"$ROOT/bin/omarchy-voice" language da
+[[ $("$ROOT/bin/omarchy-voice" language) == "da" ]] || fail "Voice did not save the explicit Danish preference"
+doctor_explicit=$(PATH="$TMP_ROOT/models-bin:$PATH" "$ROOT/bin/omarchy-voice" doctor --json)
+jq -e '.language == "da" and .voice_model.host == "danish" and .voice_model.remote == true' >/dev/null <<<"$doctor_explicit" ||
+  fail "The explicit Danish preference did not select the paired Danish voice"
+if "$ROOT/bin/omarchy-voice" language xx; then
+  fail "Voice accepted an unknown language"
+fi
+"$ROOT/bin/omarchy-voice" language auto
+pass "Omarchy Voice follows the desktop language with an English fallback and saves an explicit override"
 
 [[ $("$ROOT/bin/omarchy-voice" brain) == local ]] || fail "Voice does not default to best local"
 "$ROOT/bin/omarchy-voice" brain agent claude haiku
