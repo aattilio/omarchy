@@ -25,7 +25,9 @@ for platform in aarch64-apple aarch64 x86; do
     fail "$platform: the detected platform selects its own list"
   printf '%s\n' "$defaults" >"$work/$platform.packages"
 
-  grep -Fxq superwhisper-bin "$work/$platform.packages" || fail "$platform: Superwhisper is a default package"
+  # The local debloat keeps Superwhisper out of the defaults: it is opt-in
+  # through omarchy-install-dictation-superwhisper.
+  grep -Fxq superwhisper-bin "$work/$platform.packages" && fail "$platform: Superwhisper is not a default package"
   [[ -z $(sort "$work/$platform.packages" | uniq -d) ]] || fail "$platform: each package is listed once"
   # aarch64 platforms leave out the base packages only x86_64 builds, and
   # Apple Silicon also leaves out omarchy-boot-secure (Macs boot via m1n1).
@@ -44,9 +46,10 @@ for platform in aarch64-apple aarch64 x86; do
 
   case $platform in
     x86)
-      [[ $defaults == "$base" ]] || fail "x86_64 installs exactly the base list"
-      [[ $defaults == "$(grep -v '^#' "$ROOT/install/omarchy-base.packages" | grep -v '^$')" ]] ||
-        fail "x86_64 installs what omarchy-reinstall-pkgs read from the base list before"
+      # The local debloat adds the x86_64-only list (no aarch64 build) on top
+      # of the base list.
+      [[ $defaults == "$base"$( [[ -s $ROOT/install/omarchy-x86_64-only.packages ]] && printf '\n%s' "$(names "$ROOT/install/omarchy-x86_64-only.packages")" ) ]] ||
+        fail "x86_64 installs exactly the base list plus the x86_64-only list"
       ;;
     *)
       while IFS= read -r package; do

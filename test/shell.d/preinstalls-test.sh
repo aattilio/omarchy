@@ -113,11 +113,13 @@ pass "a commented-out opt-out does not count"
 dropped:  ${dropped[*]}"
 pass "Install and Remove Preinstalls cover the same packages"
 
+# The local debloat keeps the preinstallable apps out of the default set: they
+# come back only through the explicit restore command.
 for package in "${restored[@]}"; do
-  grep -qxF "$package" <<<"$(printf '%s\n' "${shipped[@]}")" ||
-    fail "every preinstall is shipped in omarchy-base.packages" "$package is not shipped"
+  grep -qxF "$package" <<<"$(printf '%s\n' "${shipped[@]}")" &&
+    fail "no preinstall ships in the debloated default set" "$package is shipped"
 done
-pass "every preinstall is shipped in omarchy-base.packages"
+pass "the debloat keeps every preinstallable app out of the default set"
 
 for package in omacut monologue omacalc omawrite hype signed; do
   grep -qxF "$package" <<<"$(printf '%s\n' "${restored[@]}")" ||

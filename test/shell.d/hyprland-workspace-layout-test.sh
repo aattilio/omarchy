@@ -172,7 +172,7 @@ cycle dwindle scrolling floating
 
 # Nothing saved yet, so the cycle starts from the layout Hyprland reports.
 : >"$notification_log"
-toggle OMARCHY_WORKSPACE_LAYOUTS=dwindle,floating
+toggle
 [[ -f $layout_file ]] || fail "workspace layout toggle saves the selected mode"
 [[ $(saved_mode) == "scrolling" ]] || fail "dwindle cycles to scrolling" "saved: $(cat "$layout_file")"
 applied scrolling || fail "scrolling is applied immediately" "$(cat "$log_file")"
