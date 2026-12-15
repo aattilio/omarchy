@@ -15,6 +15,15 @@ if omarchy-cmd-present zeditor; then
   [[ -e $defaults_dir/editor ]] || printf 'zeditor\n' >"$defaults_dir/editor"
 fi
 
+# Brave Origin browses. Nothing in the install writes the user's mimeapps.list:
+# without this seed the packaged fallback (still google-chrome) wins, on
+# machines that do not even carry Chrome. --install keeps the browser command
+# non-interactive and lays down the bundled extensions' flags with it. Skipped
+# where Brave Origin has no build (aarch64).
+if omarchy-cmd-present brave-origin; then
+  omarchy-default-browser --install brave-origin >/dev/null 2>&1 || true
+fi
+
 # omazed keeps Zed on the system theme. Its hooks must exist before the first
 # theme change is missed, so the setup runs here, once: theme.sh has already
 # selected the theme, and omazed set syncs Zed to it on this first run.
