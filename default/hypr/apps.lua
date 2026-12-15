@@ -13,7 +13,6 @@ local modules = {
   "hermes",
   "inkscape",
   "jetbrains",
-  "localsend",
   "moonlight",
   "omarchy-shell",
   "retroarch",
