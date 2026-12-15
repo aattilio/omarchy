@@ -77,6 +77,14 @@ for tpl in "$ROOT"/default/themed/*.tpl; do
 done
 pass "theme templates render every built-in template"
 
+# The oma* apps read their chrome from the staged shell.toml, so the square
+# Folio-style tokens must survive template changes (MILESTONE.md point 6).
+[[ $(awk '/^\[app\]/{f=1; next} /^\[/{f=0} f && NF' "$next/shell.toml") == "radius = 0
+border-width = 1
+shadow = false" ]] ||
+  fail "the generated shell.toml keeps the oma* app chrome square: $(sed -n '/^\[app\]/,/^\[/p' "$next/shell.toml")"
+pass "the generated shell.toml keeps the oma* app chrome square"
+
 # A quota-limited temporary table must fail the renderer before it writes
 # partially themed files that could be installed as the current theme.
 quota_home="$test_tmp/quota-home"
