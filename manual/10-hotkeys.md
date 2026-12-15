@@ -268,7 +268,7 @@ All capture options are also accessible under _Trigger > Capture_ in the Omarchy
 | ----------------------- | --------------------- |
 | `Super + Ctrl + T` | Pick a new theme (also `Super + Ctrl + Shift + Space`) |
 | `Super + Ctrl + W` | Pick theme background (also `Super + Ctrl + Space`) |
-| `Super + Backspace` | Toggle transparency on a window |
+| `Super + Shift + Backspace` | Toggle window gaps |
 | `Super + Ctrl + Backspace` | Toggle single-window square aspect |
 
 Add your own background images with _Install > Style > Background_ in the Omarchy menu.

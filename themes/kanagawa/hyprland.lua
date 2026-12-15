@@ -13,6 +13,3 @@ hl.config({
     },
   },
 })
-
--- Kanagawa backdrop is too strong for default opacity.
-o.transparent_window({ tag = "terminal" }, "0.99 0.985")

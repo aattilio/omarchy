@@ -498,7 +498,6 @@ var GUARD_READERS = [
   "omarchy-dns",
   "omarchy-hyprland-corners",
   "omarchy-hyprland-workspace-layout-default",
-  "omarchy-hyprland-window-transparency",
   "omarchy-region",
   "omarchy-shell notifications isDnd",
   "omarchy-toggle-nightlight --status",

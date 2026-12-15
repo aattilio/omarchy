@@ -44,43 +44,28 @@ set_glass_off() {
   rm -f "$toggles_dir/window-glassy.lua"
 }
 
-[[ $(run omarchy-hyprland-window-transparency) == "transparent" ]] || fail "windows start out transparent"
-pass "windows start out transparent"
-
-if run omarchy-hyprland-window-transparency glassy 2>/dev/null; then
-  fail "glassy windows are refused"
-fi
-[[ ! -e $toggles_dir/window-glassy.lua ]] || fail "refused glass writes no toggle"
-pass "glassy windows are refused"
+# Transparency is gone: windows are always opaque, whatever the command is
+# asked for. The toggles transparency once saved are cleaned up on opaque.
+mkdir -p "$toggles_dir"
+printf -- '-- leftover\n' >"$toggles_dir/window-opaque.lua"
+printf -- '-- glass\nrequire("default.hypr.glass")()\no.window(".*", { opacity = "0.95 0.95" })\n' >"$toggles_dir/window-glassy.lua"
+[[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "windows are reported opaque"
+pass "windows are reported opaque"
 
 run omarchy-hyprland-window-transparency opaque
-[[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "opaque windows are reported"
-grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "a new transparency reloads Hyprland"
-grep -q '^omarchy-restart-btop ' "$tmpdir/commands.log" || fail "a new transparency reloads running btop windows"
-! grep -q '^omarchy-notification-send' "$tmpdir/commands.log" || fail "a new transparency is shown, not announced"
-pass "opaque windows are reported and applied"
+[[ ! -e $toggles_dir/window-opaque.lua && ! -e $toggles_dir/window-glassy.lua ]] || fail "opaque cleans up the transparency toggles"
+grep -qx 'hyprctl reload' "$tmpdir/commands.log" || fail "cleaning up transparency reloads Hyprland"
+grep -q '^omarchy-restart-btop ' "$tmpdir/commands.log" || fail "cleaning up transparency reloads running btop windows"
+! grep -q '^omarchy-notification-send' "$tmpdir/commands.log" || fail "cleaning up transparency is shown, not announced"
+pass "opaque cleans up the transparency toggles and reloads"
 
-run omarchy-hyprland-window-transparency transparent
-[[ $(run omarchy-hyprland-window-transparency) == "transparent" ]] || fail "transparent windows are reported"
-[[ ! -e $toggles_dir/window-opaque.lua ]] || fail "transparent windows drop the override"
-pass "transparent windows drop the override"
-
-if run omarchy-hyprland-window-transparency frosted 2>/dev/null; then
-  fail "unknown transparency is refused"
-fi
-pass "unknown transparency is refused"
-
-# A failed save keeps the transparency already chosen.
-run omarchy-hyprland-window-transparency opaque
-chmod a-w "$toggles_dir"
-if run omarchy-hyprland-window-transparency transparent 2>/dev/null; then
-  chmod u+w "$toggles_dir"
-  fail "a failed save is reported"
-fi
-chmod u+w "$toggles_dir"
-[[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "a failed save keeps the transparency already chosen"
-run omarchy-hyprland-window-transparency transparent
-pass "a failed save keeps the transparency already chosen"
+for mode in transparent glassy frosted; do
+  if run omarchy-hyprland-window-transparency "$mode" 2>/dev/null; then
+    fail "$mode windows are refused"
+  fi
+  [[ $(run omarchy-hyprland-window-transparency) == "opaque" ]] || fail "a refused mode keeps windows opaque"
+done
+pass "transparent, glassy and unknown modes are refused"
 
 # GTK apps only ask Hyprland for blur under a CSS backdrop-filter, so glassy
 # imports one into the user's gtk.css, leaving the rest of it alone.

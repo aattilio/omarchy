@@ -1,34 +1,19 @@
 #!/bin/bash
 
-# omarchy:summary=Show or set how see-through windows are: opaque, transparent, or glassy
-# omarchy:args=[opaque|transparent|glassy]
-# omarchy:examples=omarchy hyprland window transparency | omarchy hyprland window transparency glassy
+# omarchy:summary=Show or set how see-through windows are; windows are always opaque now
+# omarchy:args=[opaque]
+# omarchy:examples=omarchy hyprland window transparency
 
 TOGGLES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr"
 
-# Opaque and glassy are toggle files loaded after every theme: opaque makes the
-# windows Omarchy makes transparent solid, and glassy makes every window
-# see-through and blurs what is behind it. Transparent, the default, removes
-# both.
+# Transparency is gone from this desktop: every window renders fully opaque.
+# The opaque choice only cleans up the toggles transparency once saved.
 current_mode() {
-  if [[ -f $TOGGLES_DIR/window-opaque.lua ]]; then
-    echo "opaque"
-  elif [[ -f $TOGGLES_DIR/window-glassy.lua ]]; then
-    echo "glassy"
-  else
-    echo "transparent"
-  fi
+  echo "opaque"
 }
 
-# Save the new choice before dropping the old one, so a failed save keeps it.
 save_mode() {
-  if [[ $1 != "transparent" ]]; then
-    mkdir -p "$TOGGLES_DIR" && cp "$OMARCHY_PATH/default/hypr/toggles/window-$1.lua" "$TOGGLES_DIR/window-$1.lua" || return 1
-  fi
-  local mode
-  for mode in opaque glassy; do
-    [[ $mode == "$1" ]] || rm -f "$TOGGLES_DIR/window-$mode.lua" || return 1
-  done
+  rm -f "$TOGGLES_DIR/window-opaque.lua" "$TOGGLES_DIR/window-glassy.lua"
 }
 
 if (( $# == 0 )); then
@@ -37,35 +22,23 @@ if (( $# == 0 )); then
 fi
 
 if [[ ! $1 =~ ^(opaque|transparent|glassy)$ ]]; then
-  echo "Usage: omarchy-hyprland-window-transparency [opaque|transparent|glassy]" >&2
+  echo "Usage: omarchy-hyprland-window-transparency [opaque]" >&2
   exit 1
 fi
 
-# Glass is gone from this desktop: it faded every window and glitched the
-# apps that draw their own translucency, Zed first of all. The mode is kept
-# out of the saved state rather than out of the parser, so the choice is
-# reported honestly and the enforcement below strips it again if anything
-# brings it back.
-if [[ $1 == "glassy" ]]; then
-  echo "omarchy-hyprland-window-transparency: glass was removed from this desktop; use opaque or transparent." >&2
+if [[ $1 != "opaque" ]]; then
+  echo "omarchy-hyprland-window-transparency: windows are always opaque on this desktop." >&2
   exit 1
 fi
 
 # A theme switch renders the next theme's terminal files from the saved choice
-# and then replaces the current theme, so the choice and the glass written into
-# the current theme are changed under its lock, or the switch could drop them.
+# and then replaces the current theme, so the cleanup below is changed under
+# its lock, or the switch could drop it.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
 flock 9
 
-# A choice whose glass cannot be written is taken back, so the saved choice
-# is always the one on screen.
-previous=$(current_mode)
-save_mode "$1" || exit 1
-if ! omarchy-theme-set-glass; then
-  save_mode "$previous"
-  omarchy-theme-set-glass
-  exit 1
-fi
+save_mode || exit 1
+omarchy-theme-set-glass || exit 1
 flock -u 9
 
 omarchy-restart-hyprctl
