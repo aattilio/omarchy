@@ -159,6 +159,14 @@ Item {
     return ""
   }
 
+  function popoutAlignOf(owner) {
+    for (var i = 0; i < moduleSlots.length; i++) {
+      var slot = moduleSlots[i]
+      if (slot && slot.activeItem === owner) return BarModel.popoutAlign(slot.region, slot.trayHostRegion)
+    }
+    return ""
+  }
+
   // Reported by the open panel. Only a screen name and four numbers are kept,
   // whoever reports them; the section comes from the bar's own layout.
   function notePopoutCard(card) {
@@ -424,6 +432,7 @@ Item {
       _switchPanelFrom: function(owner, direction) { return root.switchPanelFrom(owner, direction) },
       _notePopoutCard: function(card) { root.notePopoutCard(card) },
       _popoutCardFor: function(owner) { return root.popoutCardFor(owner) },
+      _popoutAlignOf: function(owner) { return root.popoutAlignOf(owner) },
       _targetBelongsToWindow: function(target, window) { return root.targetBelongsToWindow(target, window) },
       _moduleWidgets: function(requestedId) {
         return String(requestedId || "") === String(moduleName || "")
@@ -1958,15 +1967,23 @@ Item {
     visible: cutoutWaitOver || !cutoutPending
     readonly property bool autohide: root.barConfig.autohide === true
     property bool revealed: false
+    // The parked strip is a surface of its own, so while it holds the pointer
+    // the bar's own hover says nothing. This records the hover that lives there.
+    property bool revealHovered: false
     readonly property bool tucked: BarModel.shouldTuck(autohide, revealed, dragActive, BarModel.widgetPopupOpen(root.moduleSlots, barWindow))
     readonly property bool parked: root.barHidden || tucked
     readonly property real parkTarget: parked ? 1 : 0
     property real parkProgress: parkTarget
     onAutohideChanged: revealed = false
 
+    // Fixed when the bar starts moving: a duration read from parkProgress
+    // would change on every frame of its own animation.
+    property int parkDuration: 220
+    onParkedChanged: parkDuration = Style.duration(parked ? 150 : 220)
+
     Behavior on parkProgress {
       NumberAnimation {
-        duration: Style.duration(barWindow.parkTarget > barWindow.parkProgress ? 150 : 220)
+        duration: barWindow.parkDuration
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
@@ -1977,7 +1994,8 @@ Item {
       interval: 180
       onTriggered: {
         var revealInProgress = barWindow.parkTarget === 0 && barWindow.parkProgress > 0.001
-        var tuck = BarModel.shouldTuckAfterDelay(barWindow.autohide, barHover.hovered, edgeHover.hovered, revealInProgress)
+        var barHovered = barHover.hovered || barWindow.revealHovered
+        var tuck = BarModel.shouldTuckAfterDelay(barWindow.autohide, barHovered, edgeHover.hovered, revealInProgress)
         if (tuck) barWindow.revealed = false
         else if (revealInProgress) hideDelay.restart()
       }
@@ -2252,7 +2270,9 @@ Item {
       WlrLayershell.namespace: "omarchy-bar-reveal"
       WlrLayershell.layer: WlrLayer.Top
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      mask: revealInputRegion
+      // No input once the bar is open: this surface sits above the bar, and a
+      // mask here would keep the pointer hover the bar needs to stay open.
+      mask: barWindow.tucked ? revealInputRegion : emptyRegion
       readonly property bool vertical: root.position === "left" || root.position === "right"
 
       anchors {
@@ -2270,6 +2290,10 @@ Item {
         item: revealStrip
       }
 
+      Region {
+        id: emptyRegion
+      }
+
       Item {
         id: revealStrip
         x: root.position === "right" ? parent.width - barWindow.thickness : 0
@@ -2279,6 +2303,7 @@ Item {
 
         HoverHandler {
           onHoveredChanged: {
+            barWindow.revealHovered = hovered
             if (hovered) {
               barWindow.revealed = true
               hideDelay.restart()
@@ -3045,6 +3070,7 @@ Item {
     // The widgets the list shows, by their keys (root.layoutWidgets).
     property var keys: []
     property string region: ""
+    property string trayHostRegion: ""
     // The edge of each module that stays put when the module grows: the side
     // this list is anchored by. The centered box grows both ways.
     property string fixedEdge: "center"
@@ -3097,6 +3123,7 @@ Item {
             required property var modelData
             widgetKey: modelData.key
             region: moduleListRoot.region
+            trayHostRegion: moduleListRoot.trayHostRegion
             fixedEdge: BarModel.slotEdge(moduleListRoot.keys.length, moduleListRoot.keys.indexOf(modelData.key), moduleListRoot.fixedEdge, moduleListRoot.firstEdge, moduleListRoot.lastEdge)
             pool: moduleListRoot.pool
             window: moduleListRoot.window
@@ -3345,6 +3372,7 @@ Item {
 
     property string widgetKey: ""
     property string region: ""
+    property string trayHostRegion: ""
     property string fixedEdge: "center"
     property var pool: null
     // The bar surface its section is drawn on.
@@ -3547,6 +3575,7 @@ Item {
     }
     Binding { target: traySectionLoader.item; property: "window"; value: slot.window }
     Binding { target: traySectionLoader.item; property: "pool"; value: slot.pool }
+    Binding { target: traySectionLoader.item; property: "trayHostRegion"; value: slot.region }
     // Its widgets grow from the edge the tray anchors the section by.
     Binding { target: traySectionLoader.item; property: "fixedEdge"; value: slot.hostsTraySection && slot.activeItem.sectionEdge || "center" }
 
