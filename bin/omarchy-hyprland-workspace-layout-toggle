@@ -21,11 +21,6 @@ if [[ $DIRECTION != "next" && $DIRECTION != "back" ]]; then
 fi
 
 layout_output=$(omarchy-hyprland-workspace-layout-enabled) || exit 1
-mapfile -t layouts <<<"$layout_output"
-if [[ $TARGET != "next" && $TARGET != "back" ]] && ! omarchy-hyprland-workspace-layout-enabled "$TARGET"; then
-  echo "omarchy-hyprland-workspace-layout-toggle: layout is disabled: $TARGET" >&2
-  exit 1
-fi
 
 ACTIVE_WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id')
 # Named workspaces report a negative id, and Hyprland reads a leading "-" as a
