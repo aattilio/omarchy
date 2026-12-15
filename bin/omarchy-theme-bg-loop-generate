@@ -1,0 +1,94 @@
+#!/bin/bash
+
+# omarchy:summary=Generate motion loops for backgrounds that have no loop
+# omarchy:args=[theme-name ...]
+
+# A still can only animate when a matching file sits in backgrounds/loops/.
+# Built-in loops ship in omarchy-themes-loops, but not every background has
+# one. Generate a full-size, eight-second clip with a real elliptical camera
+# drift, starting and ending on the still, in the user's theme overlay, which
+# omarchy-theme-set stages over the packaged theme. Existing loops are never
+# overwritten.
+set -euo pipefail
+
+user_themes="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes"
+packaged_themes="${OMARCHY_PACKAGED_THEMES_PATH:-/usr/share/omarchy/themes}"
+
+if ! command -v ffmpeg >/dev/null; then
+  echo "omarchy-theme-bg-loop-generate: ffmpeg is required" >&2
+  exit 1
+fi
+
+themes=("$@")
+if (( ${#themes[@]} == 0 )); then
+  for dir in "$packaged_themes"/*/ "$user_themes"/*/; do
+    [[ -d $dir ]] || continue
+    name=$(basename "$dir")
+    [[ " ${themes[*]-} " == *" $name "* ]] || themes+=("$name")
+  done
+fi
+
+generated=0
+already=0
+failed=0
+declare -A seen=()
+for theme in "${themes[@]}"; do
+  for backgrounds in "$packaged_themes/$theme/backgrounds" "$user_themes/$theme/backgrounds"; do
+    [[ -d $backgrounds ]] || continue
+    while IFS= read -r -d '' still; do
+      stem=${still##*/}
+      stem=${stem%.*}
+      [[ -n ${seen["$theme/$stem"]+x} ]] && continue
+      seen["$theme/$stem"]=1
+
+      if compgen -G "$packaged_themes/$theme/backgrounds/loops/$stem.*" >/dev/null ||
+        compgen -G "$user_themes/$theme/backgrounds/loops/$stem.*" >/dev/null; then
+        ((already++)) || true
+        continue
+      fi
+
+      output="$user_themes/$theme/backgrounds/loops/$stem.mp4"
+      mkdir -p "${output%/*}"
+
+      size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height \
+        -of csv=p=0:s=x "$still" </dev/null 2>/dev/null | head -1)
+      width=${size%x*}
+      height=${size#*x}
+      if [[ -z $width || -z $height || $size != *x* ]]; then
+        echo "omarchy-theme-bg-loop-generate: cannot read the size of $still" >&2
+        ((failed++)) || true
+        continue
+      fi
+      (( width -= width % 2, height -= height % 2 )) || true
+
+      # The drift scales with the picture, so the movement reads the same on
+      # a laptop panel and on a 4K wallpaper. Both offsets are zero on the
+      # first and last frame, so the clip returns to the still seamlessly.
+      # Plain assignments: an arithmetic command that evaluates to 0 (a still
+      # smaller than 160px drifts by 0) is a false status and set -e would
+      # stop the whole run.
+      drift_x=$(( width / 160 ))
+      drift_y=$(( height / 160 ))
+      (( drift_x < 4 )) && drift_x=4
+      (( drift_y < 4 )) && drift_y=4
+
+      # ffmpeg must not read the loop's stdin: that is the NUL-separated find
+      # stream, and one read would truncate the next path.
+      if ffmpeg -y -loglevel error -loop 1 -framerate 12 -t 8 -i "$still" \
+        -vf "zoompan=z='1+0.02*sin(PI*on/96)':x='iw/2-(iw/zoom/2)+$drift_x*sin(2*PI*on/96)':y='ih/2-(ih/zoom/2)+$drift_y*(cos(2*PI*on/96)-1)/2':d=1:s=${width}x${height}:fps=12,format=yuv420p" \
+        -c:v libx264 -preset ultrafast -crf 34 -pix_fmt yuv420p -movflags +faststart \
+        "$output" </dev/null; then
+        ((generated++)) || true
+      else
+        rm -f "$output"
+        echo "omarchy-theme-bg-loop-generate: failed for $still" >&2
+        ((failed++)) || true
+      fi
+    done < <(find "$backgrounds" -maxdepth 1 -type f \( \
+      -iname '*.webp' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \
+      -o -iname '*.gif' -o -iname '*.bmp' \) -print0)
+  done
+done
+
+echo "Generated $generated loop(s); $already already animated; $failed failed."
+(( failed == 0 ))

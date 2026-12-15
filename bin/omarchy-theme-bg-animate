@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# omarchy:summary=Force animated wallpapers on or off, or report the setting
+# omarchy:subcommand=on — Animate every background that has a loop
+# omarchy:subcommand=off — Follow the normal animation policy
+# omarchy:subcommand=toggle — Toggle between the two
+# omarchy:subcommand=status — Print whether animation is forced
+
+# OWE already keeps a matching background loop playing on battery and pauses
+# it only for policy reasons such as a fullscreen window. "on" overrides that
+# policy for every background that has a loop; "off" hands control back.
+case ${1:-status} in
+  on | off)
+    exec owe always-animate "$1"
+    ;;
+  toggle)
+    if [[ $(owe status 2>/dev/null | jq -r '.always_animate // false') == "true" ]]; then
+      exec owe always-animate off
+    fi
+    exec owe always-animate on
+    ;;
+  status)
+    owe status 2>/dev/null | jq -r '.always_animate // false'
+    ;;
+  *)
+    echo "Usage: omarchy-theme-bg-animate [on|off|toggle|status]" >&2
+    exit 1
+    ;;
+esac
