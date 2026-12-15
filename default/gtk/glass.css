@@ -3,5 +3,6 @@
    such as Ghostty and Nautilus. The compositor's own blur settings decide
    how it looks. */
 window {
-  backdrop-filter: blur(20px);
+  /* Enough blur to frost a window, not enough to wash out the text behind it. */
+  backdrop-filter: blur(8px);
 }
