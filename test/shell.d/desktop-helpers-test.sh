@@ -44,6 +44,24 @@ grep -Fq '<string>B&amp;H &lt;Mono&gt; &quot;Pro&quot; / 1&apos;s</string>' "$tm
   fail "omarchy-font-set XML-escapes fontconfig family names" "$(<"$tmp/home/.config/fontconfig/fonts.conf")"
 pass "omarchy-font-set escapes special characters and preserves symlinked configs"
 
+# qt6ct owns the Qt application font and never resolves the monospace alias, so
+# a font set must reach ~/.config/qt6ct/qt6ct.conf too or Folio and the other
+# Qt windows keep their own family.
+mkdir -p "$tmp/home/.config/qt6ct"
+printf '[General]\nfont="Old,11"\n\n[Appearance]\nstyle=Fusion\n' >"$tmp/home/.config/qt6ct/qt6ct.conf"
+HOME="$tmp/home" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-font-set" "$font_name"
+grep -Fxq 'font="B&H <Mono> \"Pro\" / 1'\''s,11"' "$tmp/home/.config/qt6ct/qt6ct.conf" ||
+  fail "omarchy-font-set updates the qt6ct font and keeps its size" "$(cat "$tmp/home/.config/qt6ct/qt6ct.conf")"
+grep -Fxq '[Appearance]' "$tmp/home/.config/qt6ct/qt6ct.conf" ||
+  fail "omarchy-font-set keeps the rest of the qt6ct config"
+
+printf '[Appearance]\nstyle=Fusion\n' >"$tmp/home/.config/qt6ct/qt6ct.conf"
+HOME="$tmp/home" PATH="$tmp/bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-font-set" "$font_name"
+grep -A1 -Fxq '[General]' "$tmp/home/.config/qt6ct/qt6ct.conf" || fail "omarchy-font-set creates a General section for qt6ct"
+grep -Fxq 'font="B&H <Mono> \"Pro\" / 1'\''s,10"' "$tmp/home/.config/qt6ct/qt6ct.conf" ||
+  fail "omarchy-font-set adds the qt6ct font with the default size" "$(cat "$tmp/home/.config/qt6ct/qt6ct.conf")"
+pass "omarchy-font-set keeps the qt6ct font on the system family"
+
 # Headless, as install sets a language's font, it writes the configs and signals,
 # restarts and notifies nothing.
 mkdir -p "$tmp/headless-bin" "$tmp/headless-home/.config/ghostty" "$tmp/headless-home/.config/kitty"

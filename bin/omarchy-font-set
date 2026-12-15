@@ -86,6 +86,28 @@ if [[ -f ~/.config/foot/foot.ini ]]; then
   sed --follow-symlinks -i "s/^font=.*/font=$sed_font_name:size=$foot_size/g" ~/.config/foot/foot.ini
 fi
 
+# Qt apps under qt6ct never resolve the monospace alias: qt6ct owns the Qt
+# application font, and with none configured Qt falls back to its own default
+# family, which is how Folio and the other Qt windows drift from the system
+# font. Keep the qt6ct family in step with the family chosen here.
+qt6ct_conf="$HOME/.config/qt6ct/qt6ct.conf"
+mkdir -p "$(dirname "$qt6ct_conf")"
+if [[ ! -f $qt6ct_conf ]]; then
+  printf '[General]\n' >"$qt6ct_conf"
+fi
+# Preserve the size of an existing entry; qt6ct wants a "family,size" pair.
+qt6ct_size="$(sed -n 's/^font="[^,]*,\([0-9][0-9]*\).*/\1/p' "$qt6ct_conf" | head -1)"
+[[ -n $qt6ct_size ]] || qt6ct_size=10
+if grep -q '^font=' "$qt6ct_conf"; then
+  sed --follow-symlinks -i "s/^font=.*/font=\"$quoted_sed_font_name,$qt6ct_size\"/" "$qt6ct_conf"
+elif grep -qx '\[General\]' "$qt6ct_conf"; then
+  QT6CT_ENTRY="font=\"$quoted_font_name,$qt6ct_size\"" \
+    awk '!inserted && $0 == "[General]" { print; print ENVIRON["QT6CT_ENTRY"]; inserted = 1; next } { print }' \
+    "$qt6ct_conf" >"$qt6ct_conf.new" && mv "$qt6ct_conf.new" "$qt6ct_conf"
+else
+  printf '\n[General]\nfont="%s,%s"\n' "$quoted_font_name" "$qt6ct_size" >>"$qt6ct_conf"
+fi
+
 # fontconfig is the canonical source of truth — the omarchy shell, Qt apps,
 # and anything resolving "monospace" all read from here. This file is loaded
 # after the package-owned default, and prepend_first puts the chosen family at
