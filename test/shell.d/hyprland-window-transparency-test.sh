@@ -109,6 +109,22 @@ chmod u+w "$gtk_css"
 run omarchy-hyprland-window-transparency transparent
 pass "glassy GTK apps get a backdrop blur, and leaving glassy takes it out"
 
+# Zed glitches under the compositor fade, so it asks for the glass itself:
+# glassy writes window_background_opacity into its settings, and leaving
+# glassy takes it back out. A settings file with comments is left alone.
+zed_settings="$home_dir/.config/zed/settings.json"
+mkdir -p "${zed_settings%/*}"
+printf '{\n  "theme": "Omazed",\n  "font_size": 14\n}\n' >"$zed_settings"
+run omarchy-hyprland-window-transparency glassy
+[[ $(jq -r '.window_background_opacity' "$zed_settings") == "0.95" ]] || fail "glassy gives Zed its native window opacity"
+jq -e '.theme == "Omazed" and .font_size == 14' "$zed_settings" >/dev/null || fail "glassy keeps Zed's other settings"
+run omarchy-hyprland-window-transparency transparent
+jq -e 'has("window_background_opacity") | not' "$zed_settings" >/dev/null || fail "leaving glassy removes Zed's native window opacity"
+printf '{\n  // omazed rewrites this file\n  "theme": "Omazed"\n}\n' >"$zed_settings"
+run omarchy-hyprland-window-transparency glassy
+! grep -q window_background_opacity "$zed_settings" || fail "a commented Zed settings file is left alone"
+pass "glassy gives Zed native opacity, and leaves a commented settings file alone"
+
 # Glassy fades terminals with the window, so their theme files only ask for
 # the blur behind them, and keep their own background solid.
 theme_dir="$tmpdir/theme"

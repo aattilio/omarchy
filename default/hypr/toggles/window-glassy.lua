@@ -9,6 +9,13 @@ require("default.hypr.glass")()
 -- the fade subtle: 0.75 made most solid backgrounds read as see-through glass.
 o.window(".*", { opacity = "0.95 0.95" })
 
+-- Zed glitches under a compositor-forced fade: its renderer assumes opaque
+-- frames, so the 0.95 rule leaves scrolling artifacts and stale damage behind.
+-- Zed stays out of the compositor fade and asks for the glass itself, through
+-- window_background_opacity in its settings, which omarchy-theme-set-glass
+-- writes while glassy is on.
+o.window("^zed$", { opacity = "1 1" })
+
 hl.layer_rule({
   match = { namespace = "^(omarchy-bar|omarchy-menu|omarchy-notifications|omarchy-osd|omarchy-polkit|omarchy-reminders|omarchy-clipboard|omarchy-emojis|omarchy-image-selector|omarchy-keyboard-panel|omarchy-network-qr)$" },
   blur = true,
