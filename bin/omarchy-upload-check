@@ -1,0 +1,82 @@
+#!/bin/bash
+
+# omarchy:summary=Diagnose the desktop file chooser used by browser uploads
+
+# An upload is a portal OpenFile call, not code in the website. This prints
+# the whole chain a browser goes through, so a broken upload can be pinned to
+# one link instead of guessing at the portal config.
+set -uo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-desktop-portal/hyprland-portals.conf"
+problems=0
+
+report() {
+  printf '%s - %s\n' "$1" "$2"
+  [[ $1 == ok ]] || ((problems++)) || true
+}
+
+if [[ ! -f $config ]]; then
+  report fail "no portal config at $config"
+  exit 1
+fi
+report ok "portal config: $config"
+
+choice=$(grep -m1 '^org\.freedesktop\.impl\.portal\.FileChooser=' "$config" 2>/dev/null || true)
+if [[ -z $choice ]]; then
+  report fail "no org.freedesktop.impl.portal.FileChooser preference"
+  exit 1
+fi
+backends=${choice#*=}
+IFS=';' read -ra implementations <<<"$backends"
+report ok "file chooser backends, in order: ${implementations[*]}"
+
+portal_dirs=()
+IFS=: read -ra data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for dir in "${XDG_DATA_HOME:-$HOME/.local/share}/xdg-desktop-portal" "${data_dirs[@]/%/xdg-desktop-portal}"; do
+  [[ -d $dir/portals ]] && portal_dirs+=("$dir/portals")
+done
+
+found=""
+for impl in "${implementations[@]}"; do
+  for dir in "${portal_dirs[@]}"; do
+    file="$dir/$impl.portal"
+    [[ -f $file ]] || continue
+    if grep -q 'org.freedesktop.impl.portal.FileChooser' "$file"; then
+      report ok "$impl implements the FileChooser portal ($file)"
+      dbus=$(sed -n 's/^DBusName=//p' "$file")
+      [[ -n $found ]] || found=$dbus
+      break
+    fi
+  done
+  [[ -n $found ]] && break
+done
+[[ -n $found ]] || report fail "none of the configured backends implements FileChooser"
+
+if systemctl --user is-active --quiet xdg-desktop-portal.service 2>/dev/null; then
+  report ok "xdg-desktop-portal.service is active"
+else
+  report fail "xdg-desktop-portal.service is not active"
+fi
+
+if [[ -n $found ]]; then
+  methods=$(busctl --user introspect "$found" /org/freedesktop/portal/desktop \
+    org.freedesktop.impl.portal.FileChooser 2>/dev/null | sed -n 's/^\.OpenFile .*/OpenFile/p')
+  if [[ $methods == OpenFile ]]; then
+    report ok "$found exposes OpenFile on D-Bus"
+  else
+    report fail "$found does not answer OpenFile introspection"
+  fi
+fi
+
+errors=$(journalctl --user -u xdg-desktop-portal.service --since '-1 hour' --no-pager 2>/dev/null |
+  grep -iE 'FileChooser|failed|error' | tail -5 || true)
+if [[ -n $errors ]]; then
+  printf 'note - recent portal log lines:\n%s\n' "$errors"
+fi
+
+if (( problems == 0 )); then
+  report ok "the upload path is intact; reproduce the upload and watch: journalctl --user -u xdg-desktop-portal -u xdg-desktop-portal-gtk -f"
+else
+  report fail "$problems problem(s) in the upload path"
+fi
+exit 0
