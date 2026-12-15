@@ -1967,15 +1967,23 @@ Item {
     visible: cutoutWaitOver || !cutoutPending
     readonly property bool autohide: root.barConfig.autohide === true
     property bool revealed: false
+    // The parked strip is a surface of its own, so while it holds the pointer
+    // the bar's own hover says nothing. This records the hover that lives there.
+    property bool revealHovered: false
     readonly property bool tucked: BarModel.shouldTuck(autohide, revealed, dragActive, BarModel.widgetPopupOpen(root.moduleSlots, barWindow))
     readonly property bool parked: root.barHidden || tucked
     readonly property real parkTarget: parked ? 1 : 0
     property real parkProgress: parkTarget
     onAutohideChanged: revealed = false
 
+    // Fixed when the bar starts moving: a duration read from parkProgress
+    // would change on every frame of its own animation.
+    property int parkDuration: 220
+    onParkedChanged: parkDuration = Style.duration(parked ? 150 : 220)
+
     Behavior on parkProgress {
       NumberAnimation {
-        duration: Style.duration(barWindow.parkTarget > barWindow.parkProgress ? 150 : 220)
+        duration: barWindow.parkDuration
         easing.type: Easing.Bezier
         easing.bezierCurve: Style.easeOut
       }
@@ -1986,7 +1994,8 @@ Item {
       interval: 180
       onTriggered: {
         var revealInProgress = barWindow.parkTarget === 0 && barWindow.parkProgress > 0.001
-        var tuck = BarModel.shouldTuckAfterDelay(barWindow.autohide, barHover.hovered, edgeHover.hovered, revealInProgress)
+        var barHovered = barHover.hovered || barWindow.revealHovered
+        var tuck = BarModel.shouldTuckAfterDelay(barWindow.autohide, barHovered, edgeHover.hovered, revealInProgress)
         if (tuck) barWindow.revealed = false
         else if (revealInProgress) hideDelay.restart()
       }
@@ -2261,7 +2270,9 @@ Item {
       WlrLayershell.namespace: "omarchy-bar-reveal"
       WlrLayershell.layer: WlrLayer.Top
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      mask: revealInputRegion
+      // No input once the bar is open: this surface sits above the bar, and a
+      // mask here would keep the pointer hover the bar needs to stay open.
+      mask: barWindow.tucked ? revealInputRegion : emptyRegion
       readonly property bool vertical: root.position === "left" || root.position === "right"
 
       anchors {
@@ -2279,6 +2290,10 @@ Item {
         item: revealStrip
       }
 
+      Region {
+        id: emptyRegion
+      }
+
       Item {
         id: revealStrip
         x: root.position === "right" ? parent.width - barWindow.thickness : 0
@@ -2288,6 +2303,7 @@ Item {
 
         HoverHandler {
           onHoveredChanged: {
+            barWindow.revealHovered = hovered
             if (hovered) {
               barWindow.revealed = true
               hideDelay.restart()
