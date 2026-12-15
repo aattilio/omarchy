@@ -1,3 +1,6 @@
 # Terminal emulator preference order for xdg-terminal-exec
 # The first found and valid terminal will be used
+# The local default terminal is kitty; foot stays as a fallback for
+# configurations that still name it.
+kitty.desktop
 foot.desktop

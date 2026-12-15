@@ -56,6 +56,8 @@ jobs:
           done
       - name: Apply local packaging compatibility
         run: bash src/omarchy/.github/scripts/local-iso-patch-pkgs.sh src/omarchy-pkgs
+      - name: Apply local acceptance-test compatibility
+        run: bash src/omarchy/.github/scripts/local-iso-patch-isotest.sh src/omarchy-iso
       - name: Enable local package overlays in the ISO builder
         run: |
           python3 - <<'PYCODE'

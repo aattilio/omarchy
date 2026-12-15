@@ -109,6 +109,7 @@ provider_first_row() {
   local provider=$1
 
   case $provider in
+    apps) echo "kitty" ;;
     fonts) omarchy-font-list | awk 'NF { print; exit }' ;;
     snapshots) omarchy-snapshot list | awk -F '\t' 'NF > 1 { print $2; exit }' ;;
     languages) omarchy-language list | awk -F '\t' 'NF > 2 { print $1; exit }' ;;
