@@ -8,11 +8,6 @@ on:
       - local
     paths:
       - .github/workflows/local-release-iso.yml
-  pull_request:
-    branches:
-      - quattro
-    paths:
-      - .github/workflows/local-release-iso.yml
   schedule:
     - cron: "0 0 * * *"
       timezone: "Europe/Rome"
@@ -27,11 +22,7 @@ concurrency:
 
 jobs:
   build:
-    if: >-
-      github.repository == 'aattilio/os' &&
-      (github.event_name != 'pull_request' ||
-       (github.event.pull_request.head.repo.full_name == 'aattilio/os' &&
-        github.event.pull_request.head.ref == 'feature/local-release-iso-ci'))
+    if: github.repository == 'aattilio/os'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     steps:

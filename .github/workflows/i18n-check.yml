@@ -8,6 +8,7 @@ name: Check translation structure
 # forever, so this needs a job-level condition instead if it is ever made one.
 on:
   pull_request:
+    branches: [local]
     paths:
       - 'default/i18n/**'
       - 'default/omarchy/omarchy-menu.jsonc'
@@ -24,6 +25,7 @@ permissions:
 
 jobs:
   i18n-check:
+    if: github.repository == 'aattilio/os'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

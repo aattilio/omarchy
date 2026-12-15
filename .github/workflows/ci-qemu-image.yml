@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   validate:
-    if: github.event_name == 'pull_request'
+    if: github.repository == 'omacom/omarchy' && github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
