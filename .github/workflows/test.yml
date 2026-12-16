@@ -12,6 +12,14 @@ on:
     branches: [local]
   push:
     branches: [local]
+    # Documentation-only pushes (milestone notes, docs, manual) skip the
+    # 20-minute QEMU suite: with cancel-in-progress on this group and the
+    # starved shared queue, every push otherwise cancels the previous run and
+    # no run ever completes on a day of doc commits.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'manual/**'
 
 permissions:
   contents: read
