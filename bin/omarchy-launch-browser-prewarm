@@ -29,20 +29,13 @@ done
 
 # Only a Chromium-based browser stays up this way, and only the browser itself:
 # a wrapper in its place may pick a profile the launchers would never reach.
-case $(type -P "$browser") in
+browser_path=$(type -P "$browser")
+case $browser_path in
 /usr/bin/chromium | /usr/bin/google-chrome-stable | /usr/bin/brave | /usr/bin/brave-origin | /usr/bin/microsoft-edge-stable) ;;
 *) exit 0 ;;
 esac
 
-# Without a window, Chromium exits once startup settles and again whenever its
-# last window closes. --keep-alive-for-test holds it open through both.
-# --no-first-run keeps a brand-new profile from answering the windowless warmup
-# with a first-run window over the fresh desktop; the installer also seeds the
-# Chromium First Run sentinel (omarchy-install-browser). Brave Origin's startup
-# dialog ignores all of those: the switch skips it and persists the acceptance
-# for later launches.
-startup_flags=()
-if [[ $browser == /usr/bin/brave-origin ]]; then
-  startup_flags+=(--skip-origin-startup-dialog)
-fi
-exec "$browser" --no-first-run --no-startup-window --keep-alive-for-test "${startup_flags[@]}"
+# Per-browser startup flags, including the switch that keeps Brave Origin's
+# startup dialog off a fresh desktop (omarchy-cmd-browser-prewarm-flags).
+mapfile -t startup_flags < <(omarchy-cmd-browser-prewarm-flags "$browser_path")
+exec "$browser" "${startup_flags[@]}"

@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# omarchy:summary=Print the startup flags the windowless browser prewarm needs
+# omarchy:args=<resolved-browser-path>
+# omarchy:hidden=true
+
+# The prewarm starts the default browser with no window so later launches open
+# instantly. Without a window, Chromium exits once startup settles and again
+# whenever its last window closes: --keep-alive-for-test holds it open through
+# both. --no-first-run keeps a brand-new profile from answering the windowless
+# warmup with a first-run window over the fresh desktop; the installer also
+# seeds Chromium's First Run sentinel (omarchy-install-browser). Brave Origin
+# ignores both for its startup dialog: the switch skips it and persists the
+# acceptance for later launches.
+case ${1##*/} in
+brave-origin) echo "--no-first-run --no-startup-window --keep-alive-for-test --skip-origin-startup-dialog" ;;
+chromium | google-chrome-stable | brave | microsoft-edge-stable) echo "--no-first-run --no-startup-window --keep-alive-for-test" ;;
+*) exit 1 ;;
+esac

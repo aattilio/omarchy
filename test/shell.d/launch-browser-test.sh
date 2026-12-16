@@ -425,3 +425,15 @@ stop_prewarm "$browser"
 ! kill -0 "$browser" 2>/dev/null || fail "a browser the service started straight into is asked to quit"
 stop_fixtures
 pass "stopping the hidden browser's service asks the browser itself to quit"
+
+# The windowless prewarm must skip Brave Origin's startup dialog: on a fresh
+# profile the dialog ignores --no-first-run and pops a window over the desktop.
+flags=$("$ROOT/bin/omarchy-cmd-browser-prewarm-flags" /usr/bin/brave-origin)
+[[ $flags == "--no-first-run --no-startup-window --keep-alive-for-test --skip-origin-startup-dialog" ]] ||
+  fail "Brave Origin's prewarm flags include the startup-dialog switch" "$flags"
+flags=$("$ROOT/bin/omarchy-cmd-browser-prewarm-flags" /usr/bin/chromium)
+[[ $flags == "--no-first-run --no-startup-window --keep-alive-for-test" ]] ||
+  fail "Chromium's prewarm flags stay windowless without Brave's switch" "$flags"
+"$ROOT/bin/omarchy-cmd-browser-prewarm-flags" /usr/bin/nonbrowser >/dev/null 2>&1 &&
+  fail "an unknown browser gets no prewarm flags"
+pass "the prewarm flags follow the browser, Brave Origin's included"
