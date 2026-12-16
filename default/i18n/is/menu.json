@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Endurheimta sjálfgildi"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Staðsetning docks"
-  },
-  "appearance.dock.position.top": {
-    "label": "Efsta dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Neðsta dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vinstri dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Hægri dock"
-  },
   "appearance.workspace-layout": {
     "label": "Vinnusvæðaskipun",
     "title": "Sjálfgefin vinnusvæðaskipun"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Sýnileiki Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Sýna Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Fela Dock við forrit"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Fela Dock"
-  },
   "install.gaming.tools": {
     "label": "Leikjatól",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Afvirkja Dock"
   },
   "update.process.browser": {
     "label": "Vafri"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Bakgrunnur Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Tært Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glerkennt Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Sjálfvirkt Dock"
   },
   "system.tiny": {
     "label": "Endurræsa í Tiny",

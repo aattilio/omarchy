@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Vrati zadano"
   },
-  "appearance.dock": {
-    "label": "Dok"
-  },
-  "appearance.dock.position": {
-    "label": "Položaj docka"
-  },
-  "appearance.dock.position.top": {
-    "label": "Gornji dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Donji dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Lijevi dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Desni dock"
-  },
   "appearance.workspace-layout": {
     "label": "Raspored radnog prostora",
     "title": "Zadani raspored radnog prostora"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Vidljivost Docka"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Prikaži Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Sakrij Dock uz aplikaciju"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Sakrij Dock"
-  },
   "install.gaming.tools": {
     "label": "Alati za igre",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dok"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Onemogući Dock"
   },
   "update.process.browser": {
     "label": "Preglednik"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Pozadina Docka"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Prozirni Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Staklasti Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automatski Dock"
   },
   "system.tiny": {
     "label": "Ponovno pokreni u Tiny",

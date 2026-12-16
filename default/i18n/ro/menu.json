@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Restabilește implicit"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Poziție dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock sus"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock jos"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock stânga"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock dreapta"
-  },
   "appearance.workspace-layout": {
     "label": "Aranjare spații",
     "title": "Aranjare implicită spații"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Vizibilitate Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Afișează Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ascunde Dock la aplicație"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ascunde Dock"
-  },
   "install.gaming.tools": {
     "label": "Instrumente gaming",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Dezactivează Dock"
   },
   "update.process.browser": {
     "label": "Browser"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Fundal Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock transparent"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock sticlos"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock automat"
   },
   "system.tiny": {
     "label": "Repornește în Tiny",

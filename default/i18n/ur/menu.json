@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "طے شدہ بحال کریں"
   },
-  "appearance.dock": {
-    "label": "ڈاک"
-  },
-  "appearance.dock.position": {
-    "label": "Dock کی جگہ"
-  },
-  "appearance.dock.position.top": {
-    "label": "بالائی Dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "نچلا Dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "بایاں Dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "دایاں Dock"
-  },
   "appearance.workspace-layout": {
     "label": "ورک اسپیس لے آؤٹ",
     "title": "طے شدہ ورک اسپیس لے آؤٹ"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "ڈاک کی نمائش"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "ڈاک دکھائیں"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "ایپ پر ڈاک چھپائیں"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "ڈاک چھپائیں"
-  },
   "install.gaming.tools": {
     "label": "گیمنگ ٹولز",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "ڈاک"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "ڈاک بند کریں"
   },
   "update.process.browser": {
     "label": "براؤزر"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "ڈاک کا پس منظر"
-  },
-  "appearance.dock.background.clear": {
-    "label": "شفاف ڈاک"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "شیشہ نما ڈاک"
-  },
-  "appearance.dock.background.auto": {
-    "label": "خودکار Dock"
   },
   "system.tiny": {
     "label": "Tiny میں ری بوٹ کریں",

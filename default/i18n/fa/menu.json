@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "بازیابی پیش‌فرض"
   },
-  "appearance.dock": {
-    "label": "داک"
-  },
-  "appearance.dock.position": {
-    "label": "موقعیت داک"
-  },
-  "appearance.dock.position.top": {
-    "label": "داک بالا"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "داک پایین"
-  },
-  "appearance.dock.position.left": {
-    "label": "داک چپ"
-  },
-  "appearance.dock.position.right": {
-    "label": "داک راست"
-  },
   "appearance.workspace-layout": {
     "label": "چیدمان فضای کاری",
     "title": "چیدمان پیش‌فرض فضای کاری"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "نمایش Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "نمایش داک"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "مخفی‌سازی با برنامه"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "پنهان‌کردن داک"
-  },
   "install.gaming.tools": {
     "label": "ابزارهای بازی",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "داک"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "غیرفعال‌کردن داک"
   },
   "update.process.browser": {
     "label": "مرورگر"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "پس‌زمینه Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock شفاف"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock شیشه‌ای"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock خودکار"
   },
   "system.tiny": {
     "label": "راه‌اندازی مجدد در Tiny",

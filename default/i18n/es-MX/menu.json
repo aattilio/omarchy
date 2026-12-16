@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Restablecer predeterminado"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Posición del dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock superior"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock inferior"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock izquierdo"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock derecho"
-  },
   "appearance.workspace-layout": {
     "label": "Distribución de espacios",
     "title": "Distribución predeterminada de espacios"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Visibilidad del Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Mostrar Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ocultar Dock en app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ocultar Dock"
-  },
   "install.gaming.tools": {
     "label": "Herramientas gaming",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Desactivar Dock"
   },
   "update.process.browser": {
     "label": "Navegador"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Fondo del Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock transparente"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock esmerilado"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock automático"
   },
   "system.tiny": {
     "label": "Reiniciar en Tiny",

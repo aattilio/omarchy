@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Επαναφορά προεπιλογής"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Θέση dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Πάνω dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Κάτω dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Αριστερό dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Δεξί dock"
-  },
   "appearance.workspace-layout": {
     "label": "Διάταξη χώρου",
     "title": "Προεπιλεγμένη διάταξη χώρου"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Ορατότητα Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Εμφάνιση Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Απόκρυψη Dock σε εφαρμογή"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Απόκρυψη Dock"
-  },
   "install.gaming.tools": {
     "label": "Εργαλεία παιχνιδιών",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Απενεργοποίηση Dock"
   },
   "update.process.browser": {
     "label": "Πρόγραμμα περιήγησης"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Φόντο Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Διαφανές Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Γυάλινο Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Αυτόματο Dock"
   },
   "system.tiny": {
     "label": "Επανεκκίνηση σε Tiny",

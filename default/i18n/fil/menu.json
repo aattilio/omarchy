@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Ibalik ang Default"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Posisyon ng Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock sa Itaas"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock sa Ibaba"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock sa Kaliwa"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock sa Kanan"
-  },
   "appearance.workspace-layout": {
     "label": "Layout ng Workspace",
     "title": "Default na Layout ng Workspace"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Pagiging Nakikita ng Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Ipakita ang Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Itago ang Dock sa App"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Itago ang Dock"
-  },
   "install.gaming.tools": {
     "label": "Kagamitang Panglaro",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "I-disable ang Dock"
   },
   "update.process.browser": {
     "label": "Browser"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Background ng Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Malinaw na Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Mala-salaming Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Awtomatikong Dock"
   },
   "system.tiny": {
     "label": "Reboot sa Tiny",

@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "පෙරනිමිය යළි පිහිටුවන්න"
   },
-  "appearance.dock": {
-    "label": "ඩොක්"
-  },
-  "appearance.dock.position": {
-    "label": "Dock පිහිටුම"
-  },
-  "appearance.dock.position.top": {
-    "label": "ඉහළ Dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "පහළ Dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "වම් Dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "දකුණු Dock"
-  },
   "appearance.workspace-layout": {
     "label": "වැඩබිම් සැකැස්ම",
     "title": "පෙරනිමි වැඩබිම් සැකැස්ම"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock දෘශ්‍යතාව"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "ඩොක් එක පෙන්වන්න"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "යෙදුමේදී ඩොක් එක සඟවන්න"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "ඩොක් එක සඟවන්න"
-  },
   "install.gaming.tools": {
     "label": "ක්‍රීඩා මෙවලම්",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "ඩොක්"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "ඩොක් එක අක්‍රිය කරන්න"
   },
   "update.process.browser": {
     "label": "බ්‍රවුසරය"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock පසුබිම"
-  },
-  "appearance.dock.background.clear": {
-    "label": "විනිවිද Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "වීදුරුමය Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "ස්වයංක්‍රීය Dock"
   },
   "system.tiny": {
     "label": "Tiny වෙත නැවත අරඹන්න",

@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "استعادة الافتراضي"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "موضع Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock علوي"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock سفلي"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock أيسر"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock أيمن"
-  },
   "appearance.workspace-layout": {
     "label": "تخطيط مساحة العمل",
     "title": "تخطيط مساحة العمل الافتراضي"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "ظهور Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "إظهار الإرساء"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "إخفاء الإرساء عند فتح تطبيق"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "إخفاء الإرساء"
-  },
   "install.gaming.tools": {
     "label": "أدوات الألعاب",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "المرسى"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "تعطيل الإرساء"
   },
   "update.process.browser": {
     "label": "متصفح"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "خلفية Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock شفاف"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock زجاجي"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock تلقائي"
   },
   "system.tiny": {
     "label": "إعادة التشغيل إلى Tiny",

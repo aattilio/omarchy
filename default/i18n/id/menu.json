@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Pulihkan Bawaan"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Posisi Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock Atas"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock Bawah"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock Kiri"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock Kanan"
-  },
   "appearance.workspace-layout": {
     "label": "Tata Letak Ruang Kerja",
     "title": "Tata Letak Ruang Kerja Bawaan"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Visibilitas Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Tampilkan Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Sembunyikan saat Aplikasi Dibuka"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Sembunyikan Dock"
-  },
   "install.gaming.tools": {
     "label": "Alat Gaming",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Nonaktifkan Dock"
   },
   "update.process.browser": {
     "label": "Browser"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Latar Belakang Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock Bening"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock Kaca"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock Otomatis"
   },
   "system.tiny": {
     "label": "Mulai Ulang ke Tiny",

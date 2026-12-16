@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Standartni tiklash"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Dock joyi"
-  },
-  "appearance.dock.position.top": {
-    "label": "Yuqori Dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Quyi Dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Chap Dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Oʻng Dock"
-  },
   "appearance.workspace-layout": {
     "label": "Ish maydoni tartibi",
     "title": "Standart ish maydoni tartibi"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock koʻrinishi"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Dockni ko‘rsat"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ilovada yashir"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Dockni yashir"
-  },
   "install.gaming.tools": {
     "label": "O‘yin vositalari",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dok"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Dockni o‘chir"
   },
   "update.process.browser": {
     "label": "Brauzer"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock foni"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Shaffof Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Shishasimon Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Avto Dock"
   },
   "system.tiny": {
     "label": "Tiny rejimiga qayta yuklash",

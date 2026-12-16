@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "恢复默认"
   },
-  "appearance.dock": {
-    "label": "程序坞"
-  },
-  "appearance.dock.position": {
-    "label": "程序坞位置"
-  },
-  "appearance.dock.position.top": {
-    "label": "顶部程序坞"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "底部程序坞"
-  },
-  "appearance.dock.position.left": {
-    "label": "左侧程序坞"
-  },
-  "appearance.dock.position.right": {
-    "label": "右侧程序坞"
-  },
   "appearance.workspace-layout": {
     "label": "工作区布局",
     "title": "默认工作区布局"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock 可见性"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "显示 Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "打开应用时隐藏 Dock"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "隐藏 Dock"
-  },
   "install.gaming.tools": {
     "label": "游戏工具",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "程序坞"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "禁用 Dock"
   },
   "update.process.browser": {
     "label": "浏览器"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock 背景"
-  },
-  "appearance.dock.background.clear": {
-    "label": "透明 Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "毛玻璃 Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "自动 Dock"
   },
   "system.tiny": {
     "label": "重启到 Tiny",

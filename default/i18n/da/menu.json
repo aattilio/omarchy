@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Gendan standard"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Dockplacering"
-  },
-  "appearance.dock.position.top": {
-    "label": "Øverste dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Nederste dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Venstre dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Højre dock"
-  },
   "appearance.workspace-layout": {
     "label": "Arbejdsområdelayout",
     "title": "Standard arbejdsområdelayout"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock-synlighed"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Vis Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Skjul Dock ved app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Skjul Dock"
-  },
   "install.gaming.tools": {
     "label": "Spilværktøjer",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Deaktiver Dock"
   },
   "update.process.browser": {
     "label": "Browser"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock-baggrund"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Gennemsigtig Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glasagtig Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Auto Dock"
   },
   "system.tiny": {
     "label": "Genstart i Tiny",

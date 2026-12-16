@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Obnoviť predvolené"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Poloha docku"
-  },
-  "appearance.dock.position.top": {
-    "label": "Horný dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dolný dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Ľavý dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Pravý dock"
-  },
   "appearance.workspace-layout": {
     "label": "Rozloženie plôch",
     "title": "Predvolené rozloženie plôch"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Viditeľnosť Docku"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Zobraziť dok"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Skryť dok pri aplikácii"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Skryť dok"
-  },
   "install.gaming.tools": {
     "label": "Herné nástroje",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Vypnúť dok"
   },
   "update.process.browser": {
     "label": "Prehliadač"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Pozadie Docku"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Priehľadný Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Sklenený Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automatický Dock"
   },
   "system.tiny": {
     "label": "Reštart do Tiny",

@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Atjaunot noklusējumu"
   },
-  "appearance.dock": {
-    "label": "Doks"
-  },
-  "appearance.dock.position": {
-    "label": "Doka vieta"
-  },
-  "appearance.dock.position.top": {
-    "label": "Augšējais doks"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Apakšējais doks"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kreisais doks"
-  },
-  "appearance.dock.position.right": {
-    "label": "Labais doks"
-  },
   "appearance.workspace-layout": {
     "label": "Darbvietas izkārtojums",
     "title": "Noklusējuma darbvietas izkārtojums"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Doka redzamība"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Rādīt doku"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Slēpt doku lietotnē"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Slēpt doku"
-  },
   "install.gaming.tools": {
     "label": "Spēļu rīki",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Doks"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Atspējot doku"
   },
   "update.process.browser": {
     "label": "Pārlūks"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Doka fons"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Caurspīdīgs doks"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Stikla doks"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automātiskais doks"
   },
   "system.tiny": {
     "label": "Pārstartēt Tiny",
