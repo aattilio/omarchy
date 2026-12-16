@@ -17,38 +17,52 @@ fi
 
 build_dir=$(mktemp -d -t omarchy-local-runtime.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
-recipe_dir="$build_dir/omarchy-dev"
-package_dir="$build_dir/package"
-mkdir -p "$recipe_dir" "$package_dir"
 
 # The runtime is downstream packaging (aattilio/omarchy-pkgs): the app
 # replacements (omadoc, omadisk, omasecrets) and the dependency switches that
 # go with them live on that fork's integration branch, not on omacom master.
 # Building the dev runtime from omacom master would reinstall the packages
 # this checkout's migrations are retiring, and pin the machine to them.
-git clone --quiet --filter=blob:none --single-branch --branch feat/omarchy-cpp-replacements \
-  https://github.com/aattilio/omarchy-pkgs.git "$package_dir"
-cp -a "$package_dir/pkgbuilds/omarchy-dev/." "$recipe_dir/"
+fork_checkout="$HOME/Projects/omarchy-pkgs"
+if [[ -d $fork_checkout/.git ]] &&
+  git -C "$fork_checkout" rev-parse --verify -q refs/heads/feat/omarchy-cpp-replacements >/dev/null; then
+  package_dir="$fork_checkout"
+else
+  package_dir="$build_dir/package"
+  git clone --quiet --filter=blob:none --single-branch --branch feat/omarchy-cpp-replacements \
+    https://github.com/aattilio/omarchy-pkgs.git "$package_dir"
+fi
 
 short_sha=$(git -C "$source_path" rev-parse --short HEAD)
 if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
   short_sha+='.dirty'
 fi
-sed -i "s/^pkgver=.*/pkgver=dev.$short_sha/" "$recipe_dir/PKGBUILD"
 
-(
-  cd "$recipe_dir"
-  OMARCHY_SRC="$source_path" makepkg --nodeps --noconfirm --cleanbuild
-)
+# omarchy-settings-dev owns /usr/share/omarchy/config and /etc/skel, so it must
+# be rebuilt from the same merged source as omarchy-dev: an update that only
+# rebuilt omarchy-dev left the runtime without new config files (the icon theme
+# was invisible and migrations copying them failed). Settings first: omarchy-dev
+# depends on it.
+for pkg in omarchy-settings-dev omarchy-dev; do
+  recipe_dir="$build_dir/$pkg"
+  mkdir -p "$recipe_dir"
+  cp -a "$package_dir/pkgbuilds/$pkg/." "$recipe_dir/"
+  sed -i "s/^pkgver=.*/pkgver=dev.$short_sha/" "$recipe_dir/PKGBUILD"
 
-built_package=$(find "$recipe_dir" -maxdepth 1 -type f \
-  -name 'omarchy-dev-*.pkg.tar.*' ! -name '*.sig' -print -quit)
-if [[ -z $built_package ]]; then
-  echo "Error: the local runtime package was not built" >&2
-  exit 1
-fi
+  (
+    cd "$recipe_dir"
+    OMARCHY_SRC="$source_path" makepkg --nodeps --noconfirm --cleanbuild
+  )
 
-cmd=(/usr/bin/pacman -U --noconfirm "$built_package")
-omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
-  "Omarchy needs to install the updated local runtime"
-pkexec "${cmd[@]}"
+  built_package=$(find "$recipe_dir" -maxdepth 1 -type f \
+    -name "$pkg-*.pkg.tar.*" ! -name '*.sig' -print -quit)
+  if [[ -z $built_package ]]; then
+    echo "Error: the local $pkg package was not built" >&2
+    exit 1
+  fi
+
+  cmd=(/usr/bin/pacman -U --noconfirm "$built_package")
+  omarchy-shell -q omarchy.polkit expect "${cmd[@]}" \
+    "Omarchy needs to install the updated local runtime"
+  pkexec "${cmd[@]}"
+done
