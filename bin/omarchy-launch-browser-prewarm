@@ -36,4 +36,7 @@ esac
 
 # Without a window, Chromium exits once startup settles and again whenever its
 # last window closes. --keep-alive-for-test holds it open through both.
-exec "$browser" --no-startup-window --keep-alive-for-test
+# --no-first-run keeps a brand-new profile from answering the windowless warmup
+# with Brave's welcome window over the fresh desktop; the installer also seeds
+# Chromium's First Run sentinel (omarchy-install-browser).
+exec "$browser" --no-first-run --no-startup-window --keep-alive-for-test

@@ -59,6 +59,18 @@ seed_system_title_bar() {
   fi
 }
 
+# Chromium browsers answer a brand-new profile with a first-run welcome window,
+# and the browser prewarm launches the default browser windowless right after
+# login: the welcome pops a window over the fresh desktop anyway. Chromium's
+# sentinel file marks the first run as done, so no launch path shows it.
+seed_chromium_first_run() {
+  local profile_dir="${XDG_CONFIG_HOME:-$HOME/.config}/$1"
+
+  [[ -e $profile_dir ]] && return 0
+  mkdir -p "$profile_dir"
+  : >"$profile_dir/First Run"
+}
+
 setup_firefox_wayland() {
   mkdir -p ~/.config/environment.d
   echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/omarchy-firefox-wayland.conf
@@ -116,6 +128,7 @@ brave-origin)
   setup_chromium_policy_directory /etc/brave/policies/managed
   copy_brave_origin_flags ~/.config/brave-origin-flags.conf
   seed_system_title_bar BraveSoftware/Brave-Origin
+  seed_chromium_first_run BraveSoftware/Brave-Origin
   link_widevine_cdm brave-origin-bin
   omarchy-theme-set-browser
   omarchy-lifecycle-dispatch post-install brave-origin
