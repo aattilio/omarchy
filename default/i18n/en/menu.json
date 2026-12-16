@@ -637,6 +637,10 @@
   "setup.security.ssh-agent": {
     "label": "SSH Agent"
   },
+  "setup.security.tpm": {
+    "label": "TPM Disk Unlock",
+    "description": "Bind the disk password to this TPM chip and unlock with a PIN at boot"
+  },
   "setup.config.hyprland": {
     "label": "Hyprland"
   },
