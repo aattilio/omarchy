@@ -41,7 +41,7 @@ list_apps() {
 in_terminal() {
   local cmd
   printf -v cmd '%q ' "$@"
-  exec omarchy-launch-floating-terminal-with-presentation "${cmd% }"
+  exec omarchy-launch-presentation-terminal "${cmd% }"
 }
 
 choose_phone() {

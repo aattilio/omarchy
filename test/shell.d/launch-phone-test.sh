@@ -83,7 +83,7 @@ if [[ -f $PHONE_TEST/reconnects ]]; then printf "%s\n" "$(cat "$PHONE_TEST/devic
 # Records the window it was asked for, then opens it the way systemd-run would, noting when it is done.
 stub omarchy-launch-app 'touch "$PHONE_TEST/window-started"; echo "$ANDROID_SERIAL $*" >"$PHONE_TEST/launched"; shift
 status=0; "$@" || status=$?; touch "$PHONE_TEST/window-finished"; exit $status'
-stub omarchy-launch-floating-terminal-with-presentation 'echo "$*" >"$PHONE_TEST/launched"'
+stub omarchy-launch-presentation-terminal 'echo "$*" >"$PHONE_TEST/launched"'
 
 wait_launched() {
   for _ in {1..50}; do

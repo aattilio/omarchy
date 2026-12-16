@@ -294,7 +294,7 @@
   "install.tui.packages": {"icon":"","label":"Packages","action":"xdg-terminal-exec --app-id=org.omarchy.terminal omarchy-pkg-install tui"},
   "install.tui.shortcuts": {"icon":"","label":"Shortcut","action":"omarchy-launch-presentation-terminal omarchy-tui-install"},
   "install.windows": {"icon":"󰍲","label":"Windows","when":"omarchy-hw-x86 || omarchy-hw-aarch64","disabled":"[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]","action":"omarchy-launch-presentation-terminal 'omarchy-windows-vm install'"},
-  "install.phone": {"icon":"󰄜","label":"Phone","disabled":"[[ -f $HOME/.local/share/applications/scrcpy-phone-apps.desktop ]]","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-phone"},
+  "install.phone": {"icon":"󰄜","label":"Phone","disabled":"[[ -f $HOME/.local/share/applications/scrcpy-phone-apps.desktop ]]","action":"omarchy-launch-presentation-terminal omarchy-install-phone"},
   "install.aur": {"icon":"󰣇","label":"AUR","action":"xdg-terminal-exec --app-id=org.omarchy.terminal omarchy-pkg-aur-install"},
   "install.preinstalls": {"icon":"󰏓","label":"Preinstalls","disabled":"[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]","action":"omarchy-launch-presentation-terminal omarchy-install-preinstalls"},
 
@@ -314,7 +314,7 @@
   "remove.webapp": {"icon":"","label":"Web App","when":"app_dir=\"${XDG_DATA_HOME:-$HOME/.local/share}/applications\"; grep -qE '^Exec=.*(omarchy-launch-webapp|omarchy-webapp-handler)' \"$app_dir\"/*.desktop","action":"omarchy-webapp-remove"},
   "remove.tui": {"icon":"","label":"TUI","when":"grep -qE '^Exec=.*(\\$TERMINAL|xdg-terminal-exec).*-e' $HOME/.local/share/applications/*.desktop","action":"omarchy-tui-remove"},
   "remove.windows": {"icon":"󰍲","label":"Windows","when":"[[ -f $HOME/.local/share/applications/windows-vm.desktop ]]","action":"omarchy-launch-presentation-terminal 'omarchy-windows-vm remove'"},
-  "remove.phone": {"icon":"󰄜","label":"Phone","when":"[[ -f $HOME/.local/share/applications/scrcpy-phone-apps.desktop ]]","action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-phone"},
+  "remove.phone": {"icon":"󰄜","label":"Phone","when":"[[ -f $HOME/.local/share/applications/scrcpy-phone-apps.desktop ]]","action":"omarchy-launch-presentation-terminal omarchy-remove-phone"},
   "remove.preinstalls": {"icon":"󰏓","label":"Preinstalls","when":"[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]","action":"omarchy-launch-presentation-terminal omarchy-remove-preinstalls"},
   "remove.security": {"icon":"","label":"Security","title":"Remove"},
   "remove.factory-reset": {"icon":"󰑓","label":"Factory Reset","when":"[[ $(findmnt -no FSTYPE /) == btrfs ]]","action":"omarchy-launch-presentation-terminal omarchy-system-factory-reset"},
