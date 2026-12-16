@@ -104,6 +104,7 @@ git -C "$checkout" fetch -q upstream
 if git -C "$checkout" merge --no-edit -X ours upstream/main; then
   fail "the fabricated delete/modify conflict did not conflict"
 fi
+printf '%s\n%s\n' "$(git -C "$checkout" rev-parse HEAD)" "$(git -C "$checkout" rev-parse MERGE_HEAD)" >"$(git -C "$checkout" rev-parse --git-path omarchy-update-merge)"
 [[ -e $checkout/.git/MERGE_HEAD && -n $(git -C "$checkout" ls-files -u) ]] ||
   fail "the fabricated merge state is not an unconcluded merge with conflicts"
 run_update_dev || fail "an interrupted merge defers the update" "$(cat "$test_tmp/err")"
@@ -119,6 +120,7 @@ commit_file "$upstream_work" another.txt "upstream" "upstream adds a file"
 git -C "$upstream_work" push -q origin main
 git -C "$checkout" fetch -q upstream
 git -C "$checkout" merge --no-commit --no-ff upstream/main
+printf '%s\n%s\n' "$(git -C "$checkout" rev-parse HEAD)" "$(git -C "$checkout" rev-parse MERGE_HEAD)" >"$(git -C "$checkout" rev-parse --git-path omarchy-update-merge)"
 [[ -e $checkout/.git/MERGE_HEAD && -z $(git -C "$checkout" ls-files -u) ]] ||
   fail "the fabricated state is not an uncommitted clean merge"
 run_update_dev || fail "an uncommitted clean merge defers the update" "$(cat "$test_tmp/err")"
