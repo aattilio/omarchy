@@ -428,10 +428,12 @@ PKEXEC_LOG="$pkexec_log" \
   PATH="$dev_bin:$PATH" \
   "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
   fail "the local runtime installer builds both dev packages"
-[[ $(wc -l <"$pkexec_log") == 2 ]] || fail "the local runtime installer installs both dev packages"
-while IFS= read -r command; do
-  [[ $command == "/usr/bin/pacman -U --noconfirm --ask 4 "* ]] ||
-    fail "the local runtime installer approves the stable-to-dev package replacement" "$command"
-done <"$pkexec_log"
-pass "first local runtime update approves stable-to-dev package conflicts"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "the local runtime installer uses one transaction for both dev packages"
+IFS= read -r command <"$pkexec_log"
+[[ $command == "/usr/bin/pacman -U --noconfirm --ask 4 "* ]] ||
+  fail "the local runtime installer approves the stable-to-dev package replacements" "$command"
+[[ $command == *"omarchy-settings-dev-fixture.pkg.tar.zst"* &&
+  $command == *"omarchy-dev-fixture.pkg.tar.zst"* ]] ||
+  fail "the local runtime installer replaces settings and runtime in the same transaction" "$command"
+pass "first local runtime update atomically replaces both stable packages with dev packages"
 

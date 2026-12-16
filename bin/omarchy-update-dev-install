@@ -43,6 +43,7 @@ fi
 # rebuilt omarchy-dev left the runtime without new config files (the icon theme
 # was invisible and migrations copying them failed). Settings first: omarchy-dev
 # depends on it.
+built_packages=()
 for pkg in omarchy-settings-dev omarchy-dev; do
   recipe_dir="$build_dir/$pkg"
   mkdir -p "$recipe_dir"
@@ -61,11 +62,15 @@ for pkg in omarchy-settings-dev omarchy-dev; do
     exit 1
   fi
 
-  # The installed release package conflicts with its local -dev replacement.
-  # pacman --noconfirm answers "no" to that removal prompt, so the first
-  # update from a release ISO would stop here before installing the runtime.
-  cmd=(/usr/bin/pacman -U --noconfirm --ask 4 "$built_package")
-  omarchy-shell -q omarchy.polkit expect "${cmd[@]}" \
-    "Omarchy needs to install the updated local runtime"
-  pkexec "${cmd[@]}"
+  built_packages+=("$built_package")
 done
+
+# The release packages depend on each other at an exact version, and each
+# -dev package conflicts with its release counterpart. Replacing them one at
+# a time leaves the remaining stable package blocking the first removal. Keep
+# both replacements in one transaction; --ask 4 accepts only the expected
+# package-conflict prompts here, while --noconfirm alone answers no.
+cmd=(/usr/bin/pacman -U --noconfirm --ask 4 "${built_packages[@]}")
+omarchy-shell -q omarchy.polkit expect "${cmd[@]}" \
+  "Omarchy needs to install the updated local runtime"
+pkexec "${cmd[@]}"
