@@ -27,15 +27,23 @@ for data_dir in "${data_dirs[@]}"; do
   break
 done
 
+browser_path=$(type -P "$browser")
 # Only a Chromium-based browser stays up this way, and only the browser itself:
 # a wrapper in its place may pick a profile the launchers would never reach.
-browser_path=$(type -P "$browser")
-case $browser_path in
-/usr/bin/chromium | /usr/bin/google-chrome-stable | /usr/bin/brave | /usr/bin/brave-origin | /usr/bin/microsoft-edge-stable) ;;
+# OMARCHY_TEST_PREWARM_WHITELIST stands in for the list under test, where
+# /usr/bin is not writable.
+whitelist=${OMARCHY_TEST_PREWARM_WHITELIST:-/usr/bin/chromium,/usr/bin/google-chrome-stable,/usr/bin/brave,/usr/bin/brave-origin,/usr/bin/microsoft-edge-stable}
+case ",$whitelist," in
+*",$browser_path,"*) ;;
 *) exit 0 ;;
 esac
 
 # Per-browser startup flags, including the switch that keeps Brave Origin's
-# startup dialog off a fresh desktop (omarchy-cmd-browser-prewarm-flags).
-mapfile -t startup_flags < <(omarchy-cmd-browser-prewarm-flags "$browser_path")
+# startup dialog off a fresh desktop (omarchy-cmd-browser-prewarm-flags). The
+# helper prints them on one line: read splits that line into words, since
+# mapfile would keep it whole and the browser would see a single unquoted
+# argument it cannot parse, launching windowed with Brave Origin's dialog.
+startup_flags=""
+startup_flags=$(omarchy-cmd-browser-prewarm-flags "$browser_path") || exit 0
+read -ra startup_flags <<<"$startup_flags"
 exec "$browser" "${startup_flags[@]}"

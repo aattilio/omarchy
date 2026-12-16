@@ -437,3 +437,33 @@ flags=$("$ROOT/bin/omarchy-cmd-browser-prewarm-flags" /usr/bin/chromium)
 "$ROOT/bin/omarchy-cmd-browser-prewarm-flags" /usr/bin/nonbrowser >/dev/null 2>&1 &&
   fail "an unknown browser gets no prewarm flags"
 pass "the prewarm flags follow the browser, Brave Origin's included"
+
+# The launcher must hand the browser the flags as separate arguments: the
+# startup-dialog switch only works when Chromium parses it, and a single
+# space-joined argument reaches it as one unparseable blob, which is how a
+# windowed first-run dialog still came up over a fresh desktop.
+mkdir -p "$test_tmp/opt/brave-origin-stub"
+cat >"$test_tmp/opt/brave-origin-stub/brave-origin" <<'SH'
+#!/bin/bash
+printf '%s\n' "$@" >"$OMARCHY_TEST_PREWARM"
+SH
+chmod +x "$test_tmp/opt/brave-origin-stub/brave-origin"
+cat >"$XDG_CONFIG_HOME/mimeapps.list" <<'MIME'
+[Default Applications]
+x-scheme-handler/http=brave-origin.desktop
+MIME
+cat >"$test_home/.local/share/applications/brave-origin.desktop" <<ENTRY
+[Desktop Entry]
+Exec=$test_tmp/opt/brave-origin-stub/brave-origin
+ENTRY
+: >"$prewarm_log"
+HOME="$test_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_PREWARM="$prewarm_log" \
+  OMARCHY_TEST_PREWARM_WHITELIST="/usr/bin/chromium,$test_tmp/opt/brave-origin-stub/brave-origin" \
+  bash "$ROOT/bin/omarchy-launch-browser-prewarm"
+[[ $(wc -l <"$prewarm_log") == 4 ]] ||
+  fail "the prewarm starts Brave Origin with its startup flags as separate arguments" "$(cat "$prewarm_log")"
+grep -Fx -- '--skip-origin-startup-dialog' "$prewarm_log" >/dev/null ||
+  fail "the prewarm passes Brave Origin's startup-dialog switch on its own" "$(cat "$prewarm_log")"
+! grep -q ' ' "$prewarm_log" ||
+  fail "no prewarm flag reaches the browser merged with another" "$(cat "$prewarm_log")"
+pass "the prewarm hands Brave Origin its startup flags one argument each"
