@@ -33,6 +33,7 @@ const blank = bodyAfter(blankTimer, 'onTriggered:')
 const state = {
   Date, Math, FingerprintModel: requireFromRoot('shell/plugins/lock/FingerprintModel.js'),
   lockRequested: true, authenticatingPassword: false, fingerprintConfigured: true,
+  initialBlankDeadlineMs: 0,
   fingerprintAuthenticating: false, fingerprintPaused: false, fingerprintSleptWhilePaused: false,
   fingerprintRetryDueMs: Date.now() - 1000, fingerprintRetryBackoffMs: 250,
   fingerprintLastNudgeMs: 0, fingerprintLastSettleMs: 0,

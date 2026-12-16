@@ -14,7 +14,7 @@ fi
 
 # An unfinished manual merge belongs to the user. Interrupted merges made by
 # this updater carry a marker and can be recovered below.
-merge_marker=$(git -C "$checkout" rev-parse --git-path omarchy-update-merge)
+merge_marker=$(git -C "$checkout" rev-parse --path-format=absolute --git-path omarchy-update-merge)
 if git -C "$checkout" rev-parse --verify -q MERGE_HEAD >/dev/null && [[ ! -f $merge_marker ]]; then
   echo "Error: a merge is already in progress in $checkout; finish or abort it before updating." >&2
   exit 1
