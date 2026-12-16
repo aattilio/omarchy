@@ -62,13 +62,49 @@ seed_system_title_bar() {
 # Chromium browsers answer a brand-new profile with a first-run welcome window,
 # and the browser prewarm launches the default browser windowless right after
 # login: the welcome pops a window over the fresh desktop anyway. Chromium's
-# sentinel file marks the first run as done, so no launch path shows it.
+# sentinel file marks the first run as done, so no launch path shows it. Test
+# the sentinel itself, not the profile directory: the title-bar seeding above
+# creates the directory before this runs.
 seed_chromium_first_run() {
   local profile_dir="${XDG_CONFIG_HOME:-$HOME/.config}/$1"
+  local sentinel="$profile_dir/First Run"
 
-  [[ -e $profile_dir ]] && return 0
+  [[ -e $sentinel ]] && return 0
   mkdir -p "$profile_dir"
-  : >"$profile_dir/First Run"
+  : >"$sentinel"
+}
+
+# Brave Origin answers a brand-new profile with two first-run windows: the
+# Origin startup dialog (chrome://brave-origin-startup) and then, once it is
+# gone, the Brave welcome page (chrome://welcome). Neither honors Chromium's
+# First Run sentinel or --no-first-run, and the dialog ignores profile
+# Preferences too: its gate is the Local State pref
+# brave.origin.free_tier_accepted, while the welcome page's is
+# brave.has_seen_brave_welcome_page in the profile's Preferences. Seed both so
+# no launch path, windowless or not, pops a window over the fresh desktop.
+# Local State is created on the browser's first launch and never removed, so it
+# marks a profile the browser already owns; the sentinel marks our own seeding.
+seed_brave_origin_first_run() {
+  local profile_dir="${XDG_CONFIG_HOME:-$HOME/.config}/BraveSoftware/Brave-Origin"
+  local local_state="$profile_dir/Local State"
+  local preferences="$profile_dir/Default/Preferences"
+  local sentinel="$profile_dir/First Run"
+
+  if [[ -e $local_state ]]; then
+    return 0
+  fi
+  mkdir -p "$profile_dir/Default"
+
+  local welcome_pref='{"brave":{"has_seen_brave_welcome_page":true}}'
+  if [[ -e $preferences ]]; then
+    jq -c ". * $welcome_pref" "$preferences" >"$preferences.tmp" &&
+      mv "$preferences.tmp" "$preferences"
+  else
+    printf '%s\n' "$welcome_pref" >"$preferences"
+  fi
+
+  printf '{"brave":{"origin":{"free_tier_accepted":true}}}\n' >"$local_state"
+  : >"$sentinel"
 }
 
 setup_firefox_wayland() {
@@ -128,7 +164,7 @@ brave-origin)
   setup_chromium_policy_directory /etc/brave/policies/managed
   copy_brave_origin_flags ~/.config/brave-origin-flags.conf
   seed_system_title_bar BraveSoftware/Brave-Origin
-  seed_chromium_first_run BraveSoftware/Brave-Origin
+  seed_brave_origin_first_run
   link_widevine_cdm brave-origin-bin
   omarchy-theme-set-browser
   omarchy-lifecycle-dispatch post-install brave-origin
