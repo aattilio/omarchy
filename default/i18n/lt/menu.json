@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Atkurti numatytąjį"
   },
-  "appearance.dock": {
-    "label": "Dokas"
-  },
-  "appearance.dock.position": {
-    "label": "Dock padėtis"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock viršuje"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock apačioje"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock kairėje"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock dešinėje"
-  },
   "appearance.workspace-layout": {
     "label": "Darbo srities išdėstymas",
     "title": "Numatytasis darbo srities išdėstymas"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock matomumas"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Rodyti doką"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Slėpti doką paleidus programą"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Slėpti doką"
-  },
   "install.gaming.tools": {
     "label": "Žaidimų įrankiai",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dokas"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Išjungti doką"
   },
   "update.process.browser": {
     "label": "Naršyklė"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock fonas"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Skaidrus Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Stiklinis Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automatinis Dock"
   },
   "system.tiny": {
     "label": "Perkrauti į Tiny",

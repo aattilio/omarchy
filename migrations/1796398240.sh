@@ -9,6 +9,21 @@ for package in omadoc omadisk omasecrets; do
   fi
 done
 
+# Omasecrets owns the same D-Bus service file as gnome-keyring, so it cannot
+# be installed while the keyring is still on the system; and the keyring can
+# only leave once no installed package requires it anymore (the runtime
+# package drops that requirement when it switches to the replacement). Remove
+# the keyring first, then add the replacements — never the other way round.
+if omarchy-pkg-present gnome-keyring; then
+  required_by=$(pactree -r gnome-keyring 2>/dev/null | grep -vx 'gnome-keyring' || true)
+  if [[ -n $required_by ]]; then
+    echo "Waiting for installed packages to stop requiring gnome-keyring: $required_by" >&2
+    exit 75
+  fi
+fi
+
+omarchy-pkg-drop gnome-disk-utility papers gnome-keyring
+
 omarchy-pkg-add omadoc omadisk omasecrets
 
 # Keep an existing Omarchy portal preference on the vault-aware replacement.
@@ -61,8 +76,6 @@ for user_mimeapps in "${user_mimeapps_lists[@]}"; do
     fi
   fi
 done
-
-omarchy-pkg-drop gnome-disk-utility papers gnome-keyring
 
 # Older SDDM installs may still have the optional GNOME Keyring PAM hooks.
 if [[ -f /etc/pam.d/sddm ]]; then

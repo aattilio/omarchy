@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Alap visszaállítása"
   },
-  "appearance.dock": {
-    "label": "Dokk"
-  },
-  "appearance.dock.position": {
-    "label": "Dokk helye"
-  },
-  "appearance.dock.position.top": {
-    "label": "Felső dokk"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Alsó dokk"
-  },
-  "appearance.dock.position.left": {
-    "label": "Bal dokk"
-  },
-  "appearance.dock.position.right": {
-    "label": "Jobb dokk"
-  },
   "appearance.workspace-layout": {
     "label": "Munkaterület-kiosztás",
     "title": "Alapértelmezett munkaterület-kiosztás"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock láthatósága"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Dokk megjelenítése"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Elrejtés alkalmazásnál"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Dokk elrejtése"
-  },
   "install.gaming.tools": {
     "label": "Játékeszközök",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dokkoló"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Dokk letiltása"
   },
   "update.process.browser": {
     "label": "Böngésző"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock háttere"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Átlátszó Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Üveges Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automatikus Dock"
   },
   "system.tiny": {
     "label": "Újraindítás Tiny módba",

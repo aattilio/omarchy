@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Відновити типові"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Положення Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock зверху"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock знизу"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock ліворуч"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock праворуч"
-  },
   "appearance.workspace-layout": {
     "label": "Схема робочого простору",
     "title": "Типова схема робочого простору"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Видимість Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Показати док"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ховати док у застосунку"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Сховати док"
-  },
   "install.gaming.tools": {
     "label": "Ігрові інструменти",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Док"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Вимкнути док"
   },
   "update.process.browser": {
     "label": "Браузер"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Фон Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Прозорий Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Скляний Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Авто Dock"
   },
   "system.tiny": {
     "label": "Перезавантажити в Tiny",

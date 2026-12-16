@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Rejesha chaguomsingi"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Nafasi ya Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock wa juu"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock wa chini"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock wa kushoto"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock wa kulia"
-  },
   "appearance.workspace-layout": {
     "label": "Mpangilio wa nafasi ya kazi",
     "title": "Mpangilio chaguomsingi wa nafasi ya kazi"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Mwonekano wa Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Onyesha Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ficha Dock kwenye Programu"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ficha Dock"
-  },
   "install.gaming.tools": {
     "label": "Zana za Michezo",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Doki"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Zima Dock"
   },
   "update.process.browser": {
     "label": "Kivinjari"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Usuli wa Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock Wazi"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock ya Kioo"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock Otomatiki"
   },
   "system.tiny": {
     "label": "Anzisha upya Tiny",

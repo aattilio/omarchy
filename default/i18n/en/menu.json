@@ -218,51 +218,6 @@
   "appearance.top-bar.position.right": {
     "label": "Right Bar"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.visibility": {
-    "label": "Dock Visibility"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Show Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Hide Dock on App"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Hide Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Disable Dock"
-  },
-  "appearance.dock.background": {
-    "label": "Dock Background"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Auto Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glassy Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Clear Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Dock Position"
-  },
-  "appearance.dock.position.top": {
-    "label": "Top Dock"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Bottom Dock"
-  },
-  "appearance.dock.position.left": {
-    "label": "Left Dock"
-  },
-  "appearance.dock.position.right": {
-    "label": "Right Dock"
-  },
   "appearance.windows": {
     "label": "Windows"
   },
@@ -681,6 +636,10 @@
   },
   "setup.security.ssh-agent": {
     "label": "SSH Agent"
+  },
+  "setup.security.tpm": {
+    "label": "TPM Disk Unlock",
+    "description": "Bind the disk password to this TPM chip and unlock with a PIN at boot"
   },
   "setup.config.hyprland": {
     "label": "Hyprland"

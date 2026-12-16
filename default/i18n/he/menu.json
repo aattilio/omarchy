@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "שחזור ברירת מחדל"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "מיקום Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock עליון"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock תחתון"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock שמאלי"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock ימני"
-  },
   "appearance.workspace-layout": {
     "label": "פריסת סביבת עבודה",
     "title": "פריסת סביבת עבודה כברירת מחדל"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "נראות Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "הצג Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "הסתר Dock ביישום"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "הסתר Dock"
-  },
   "install.gaming.tools": {
     "label": "כלי משחקים",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "מעגן"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "השבת Dock"
   },
   "update.process.browser": {
     "label": "דפדפן"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "רקע ה-Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock שקוף"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock זכוכיתי"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock אוטומטי"
   },
   "system.tiny": {
     "label": "הפעלה מחדש ל-Tiny",

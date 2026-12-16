@@ -829,29 +829,6 @@ cmp -s "$qt_home/dotfiles/qt6ct.conf" <(printf '[Appearance]\nicon_theme=Yaru-bl
 chmod u+w "$qt_home/dotfiles"
 pass "qt sync preserves a customized read-only config without blocking migration"
 
-# A correct read-only config must not need a staging file beside its target;
-# a changed read-only dotfile should be preserved without failing a migration.
-printf '[Appearance]\nicon_theme=Adwaita\n' >"$qt_home/dotfiles/qt6ct.conf"
-chmod u-w "$qt_home/dotfiles/qt6ct.conf"
-chmod u-w "$qt_home/dotfiles"
-if ! HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-theme-set-qt"; then
-  fail "qt sync succeeds when a read-only config already has the desired icon theme"
-fi
-cmp -s "$qt_home/dotfiles/qt6ct.conf" <(printf '[Appearance]\nicon_theme=Adwaita\n') || fail "qt sync preserves a read-only config that already has the desired value"
-pass "qt sync leaves an already-correct read-only config alone"
-
-chmod u+w "$qt_home/dotfiles"
-chmod u+w "$qt_home/dotfiles/qt6ct.conf"
-printf '[Appearance]\nicon_theme=Yaru-blue\n' >"$qt_home/dotfiles/qt6ct.conf"
-chmod u-w "$qt_home/dotfiles/qt6ct.conf"
-chmod u-w "$qt_home/dotfiles"
-if ! HOME="$qt_home" XDG_CONFIG_HOME="$qt_home/.config" PATH="$ROOT/bin:$PATH" "$ROOT/bin/omarchy-theme-set-qt"; then
-  fail "qt sync does not block migrations on a read-only user config"
-fi
-cmp -s "$qt_home/dotfiles/qt6ct.conf" <(printf '[Appearance]\nicon_theme=Yaru-blue\n') || fail "qt sync preserves a customized read-only config"
-chmod u+w "$qt_home/dotfiles"
-pass "qt sync preserves a customized read-only config without blocking migration"
-
 cat >"$FAKE_BIN/omarchy-cmd-present" <<'EOF'
 #!/bin/bash
 [[ $1 == "code" ]]
@@ -1114,9 +1091,12 @@ pass "a colliding alias runs the command help names"
 if (( EUID != 0 )); then
   printf '#!/bin/bash\n\n# omarchy:summary=Unreadable unrelated command\necho unrelated\n' >"$TMPDIR/omarchy-zz-unreadable"
   chmod 111 "$TMPDIR/omarchy-zz-unreadable"
-  stderr=$("$TMPDIR/omarchy" fastalias one 2>&1 >/dev/null)
+  # The router's metadata reader is awk, whose fatal errors are localized
+  # (gawk prints "Permesso negato" under an Italian locale), so pin the locale
+  # whenever the message text itself is asserted.
+  stderr=$(LC_ALL=C "$TMPDIR/omarchy" fastalias one 2>&1 >/dev/null)
   [[ $stderr != *"Permission denied"* ]] || fail "an alias dispatch reads only the commands that can own its route"
-  stderr=$("$TMPDIR/omarchy" fastalias --help 2>&1 >/dev/null)
+  stderr=$(LC_ALL=C "$TMPDIR/omarchy" fastalias --help 2>&1 >/dev/null)
   [[ $stderr == *"Permission denied"* ]] || fail "alias help still loads the whole table"
   chmod 755 "$TMPDIR/omarchy-zz-unreadable"
   rm -f "$TMPDIR/omarchy-zz-unreadable"
@@ -1128,7 +1108,7 @@ if (( EUID != 0 )); then
   printf '#!/bin/bash\n\n# omarchy:summary=Readable later command\necho readable\n' >"$TMPDIR/omarchy-zz-readable"
   chmod 111 "$TMPDIR/omarchy-aa-unreadable"
   chmod 755 "$TMPDIR/omarchy-zz-readable"
-  output=$("$TMPDIR/omarchy" commands 2>"$TMPDIR/unreadable.err")
+  output=$(LC_ALL=C "$TMPDIR/omarchy" commands 2>"$TMPDIR/unreadable.err")
   [[ $(<"$TMPDIR/unreadable.err") == *"Permission denied"* ]] ||
     fail "an unreadable command still reports permission denied" "$(<"$TMPDIR/unreadable.err")"
   assert_output_contains "an unreadable command does not hide later commands" "$output" "omarchy zz readable"

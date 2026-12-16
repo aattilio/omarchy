@@ -58,6 +58,7 @@ plain_anchor = (
 )
 drops = [
     'system/archlinux-keyring-wkd-sync.service.d/10-omarchy.conf',
+    'system/linux-modules-cleanup.service.d/10-omarchy.conf',
     'system/man-db.service.d/10-omarchy.conf',
     'system/plocate-updatedb.service.d/20-batch.conf',
     'system/systemd-tmpfiles-clean.service.d/10-omarchy.conf',

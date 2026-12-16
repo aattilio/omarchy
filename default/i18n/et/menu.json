@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Taasta vaikimisi"
   },
-  "appearance.dock": {
-    "label": "Dokk"
-  },
-  "appearance.dock.position": {
-    "label": "Doki asukoht"
-  },
-  "appearance.dock.position.top": {
-    "label": "Ülemine dokk"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Alumine dokk"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vasak dokk"
-  },
-  "appearance.dock.position.right": {
-    "label": "Parem dokk"
-  },
   "appearance.workspace-layout": {
     "label": "Tööala paigutus",
     "title": "Vaikimisi tööala paigutus"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Doki nähtavus"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Näita dokki"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Peida dokk rakenduses"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Peida dokk"
-  },
   "install.gaming.tools": {
     "label": "Mängutööriistad",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dokk"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Keela dokk"
   },
   "update.process.browser": {
     "label": "Brauser"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Doki taust"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Läbipaistev dokk"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Klaasjas dokk"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Automaatne dokk"
   },
   "system.tiny": {
     "label": "Tiny taaskäivitus",

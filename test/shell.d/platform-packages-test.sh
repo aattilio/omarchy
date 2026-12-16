@@ -208,6 +208,9 @@ done
 for package in omarchy-settings omarchy-settings-dev; do
   cat >"$patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
 package() {
+  if [[ -f default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf ]]; then
+    install -Dm644 default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf "$pkgdir/usr/lib/systemd/system/plocate-updatedb.service.d/10-omarchy.conf"
+  fi
   install -Dm644 default/nautilus-python/extensions/localsend.py \
     "$pkgdir/etc/skel/.local/share/nautilus-python/extensions/localsend.py"
   install -Dm644 default/nautilus-python/extensions/transcode.py \
@@ -224,6 +227,9 @@ for package in omarchy omarchy-dev; do
 done
 grep -q 'source_path="default/nautilus-python/extensions/\$integration"' "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
   fail "the ISO package overlay keeps optional Nautilus extensions conditional"
+grep -Fxq '    install -Dm644 "default/systemd/system/linux-modules-cleanup.service.d/10-omarchy.conf" "$pkgdir/usr/lib/systemd/system/linux-modules-cleanup.service.d/10-omarchy.conf"' \
+  "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
+  fail "the ISO package overlay batches the kernel-modules cleanup behind the desktop"
 pass "the local ISO package overlay replaces GNOME Keyring with omasecrets"
 
 # Reinstall requests the platform's default channel explicitly; a failed refresh

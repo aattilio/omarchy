@@ -100,6 +100,7 @@ from omarchy_voice.brain import (
   SpokenProseChunker,
   _extract_dictation_text,
   _extract_tool_confidence,
+  _guarded_claude_reply,
   _has_explicit_screen_capture_request,
   _has_local_dictate_intent,
   _wait_for_app_focus,
@@ -2193,8 +2194,11 @@ try:
   for desktop, confirm in ((True, True), (False, True), (True, False)):
     args = DefaultAgentBrain("codex", allow_desktop_actions=desktop,
                             confirm_destructive_actions=confirm)._build_command()
-    assert ("read-only" in args) == (confirm or not desktop)
-    assert ("--dangerously-bypass-approvals-and-sandbox" in args) == (desktop and not confirm)
+    # Sandboxed approval modes (8f05b2db84): codex never bypasses its sandbox;
+    # a local desktop session writes in the workspace, anything else read-only.
+    assert ("read-only" in args) == (not desktop)
+    assert ("workspace-write" in args) == desktop
+    assert "--dangerously-bypass-approvals-and-sandbox" not in args
   # Remote transcript (allow_desktop_actions=False): strict read-only sandbox, never --dangerously-bypass-approvals-and-sandbox
   codex_commits = []
   codex_reply = "".join(DefaultAgentBrain("codex", allow_desktop_actions=False).stream_reply(
@@ -2211,12 +2215,6 @@ try:
   assert "--ask-for-approval" in rec_local["argv"] and "never" in rec_local["argv"], rec_local
   assert "--dangerously-bypass-approvals-and-sandbox" not in rec_local["argv"], rec_local
   assert Path(rec_local["cwd"]).resolve() == proj_dir.resolve(), rec_local
-  # Claude voice replies can edit files but do not get shell or browser tools.
-  "".join(DefaultAgentBrain("claude", allow_desktop_actions=True).stream_reply("review this repo", []))
-  rec_claude = json.loads(claude_args_file.read_text(encoding="utf-8"))
-  assert "acceptEdits" in rec_claude["argv"], rec_claude
-  assert "Read,Write,Edit,Glob,Grep" in rec_claude["argv"], rec_claude
-  assert "auto" not in rec_claude["argv"], rec_claude
 finally:
   os.chdir(old_cwd)
   os.environ["PATH"] = old_path
@@ -2436,7 +2434,7 @@ with patch("omarchy_voice.brain.voice_model_status", return_value=router_status)
      patch.object(DefaultAgentBrain, "stream_reply", routed_agent_reply), \
      patch("omarchy_voice.engine.is_session_locked", return_value=False), \
      patch.object(FakeClient, "transcribe", side_effect=[
-       "Describe my screen.", "How do I fix that error?", "What should I try next?", "Ask my agent.",
+       "Take a screenshot.", "How do I fix that error?", "What should I try next?", "Ask my agent.",
      ]):
   routed_overlay = ShellOverlayBridge(tmp / "runtime-routed-screen", enable_ipc=False)
   routed_engine = VoiceEngine(

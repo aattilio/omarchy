@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Restableix el defecte"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Posició del Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock superior"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock inferior"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock esquerre"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock dret"
-  },
   "appearance.workspace-layout": {
     "label": "Disposició dels espais",
     "title": "Disposició per defecte dels espais"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Visibilitat del Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Mostra el Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Amaga el Dock amb apps"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Amaga el Dock"
-  },
   "install.gaming.tools": {
     "label": "Eines de joc",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Desactiva el Dock"
   },
   "update.process.browser": {
     "label": "Navegador"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Fons del Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock transparent"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock vidriós"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock automàtic"
   },
   "system.tiny": {
     "label": "Reinicia en Tiny",

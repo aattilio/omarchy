@@ -1252,6 +1252,12 @@ class LocalModelBrain:
       not self.cloud_provider or bool(_SCREEN_REQUEST_RE.fullmatch(user_text.strip()))
       or (danish and bool(_DANISH_SCREEN_RE.fullmatch(user_text.strip())))
     )
+    # Screen capture consent (4dcf521a93): see_screen is only offered or
+    # honored after an explicit screenshot request in the current turn; a
+    # cloud provider also accepts the polite forms of _SCREEN_REQUEST_RE
+    # (4bc3d8a490). Computed here so VoiceTurnPreview's precomputed request
+    # matches what stream_reply sends.
+    allow_screen = allow_screen and (bool(self.cloud_provider) or _has_explicit_screen_capture_request(user_text))
     return url, messages, use_tools, allow_web, allow_dictate, allow_screen
 
   def stream_reply(
@@ -1270,9 +1276,10 @@ class LocalModelBrain:
     # so screen-derived answers can never leak to external searches on subsequent turns.
     if image_jpeg:
       self._screen_in_history = True
-    has_screen = bool(image_jpeg) or self._screen_in_history
-    allow_dictate = self.allow_desktop_actions and _has_local_dictate_intent(user_text)
-    allow_screen_capture = self.allow_desktop_actions and _has_explicit_screen_capture_request(user_text)
+      self._saw_screen = True
+    url, messages, use_tools, allow_web, allow_dictate, allow_screen = self._reply_request(
+      user_text, history, image_jpeg, language, text_reply)
+    has_screen = not allow_web
     pending_focus: tuple[str, str | None] | None = None
     open_app_failed = False
     yielded_any = False
@@ -1283,14 +1290,10 @@ class LocalModelBrain:
       # Reserve the final round for a spoken answer.
       round_tools = use_tools and (round_idx < self.MAX_TOOL_ROUNDS - 1)
       try:
-        resp_cm = self._open_stream(
-          url,
-          messages,
-          use_tools=round_tools,
-          allow_web=not has_screen,
-          allow_dictate=allow_dictate,
-          allow_screen_capture=allow_screen_capture,
-        )
+        request = (url, messages, round_tools, not has_screen, allow_dictate, allow_screen)
+        resp_cm = prepared.take(self, request, cancel_check) if round_idx == 0 and prepared is not None else None
+        if resp_cm is None:
+          resp_cm = self._open_stream(*request)
       except urllib.error.HTTPError as exc:
         if exc.code in (400, 422) and any(
           isinstance(m.get("content"), list) for m in messages
@@ -1302,12 +1305,7 @@ class LocalModelBrain:
             for m in messages
           ]
           resp_cm = self._open_stream(
-            url,
-            messages,
-            use_tools=round_tools,
-            allow_web=not has_screen,
-            allow_dictate=allow_dictate,
-            allow_screen_capture=allow_screen_capture,
+            url, messages, use_tools=round_tools, allow_web=not has_screen, allow_dictate=allow_dictate, allow_screen=allow_screen
           )
         elif round_tools and exc.code in (400, 422):
           use_tools = round_tools = False
@@ -1422,7 +1420,7 @@ class LocalModelBrain:
         elif fn_name == "see_screen":
           if not self.allow_desktop_actions:
             result = "blocked: screen capture is disabled for remote speech transcripts."
-          elif not allow_screen_capture:
+          elif not allow_screen:
             result = "blocked: see_screen requires an explicit screenshot request in the current user turn."
           else:
             has_screen = True
@@ -1516,7 +1514,6 @@ class _ClaudeGuardUnavailable(Exception):
 
 
 _CLAUDE_INTERRUPTED = "Claude's reply was interrupted."
-
 
 def _guarded_claude_reply(
   proc: subprocess.Popen, prompt: str, cancelled: Callable[[], bool], on_tool: Callable[[], None],
@@ -1637,32 +1634,22 @@ class DefaultAgentBrain:
     self, temp_img: Path | None = None, *, guarded: bool = False, read_only: bool = False,
   ) -> list[str] | None:
     if self.agent_id == "claude" and shutil.which("claude"):
+      if self.allow_desktop_actions and not read_only:
+        cmd = ["claude", "--permission-mode", "auto"]
+      else:
+        cmd = ["claude", "--permission-mode", "plan", "--tools", "Read,Glob,Grep"]
+        if read_only:
+          cmd.extend(["--disallowedTools", "mcp__*"])
+        else:
+          cmd.append("--strict-mcp-config")
+      cmd += ["--print", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--no-session-persistence"]
+      if guarded:
+        cmd.extend(["--input-format", "stream-json", "--permission-prompt-tool", "stdio"])
+    elif self.agent_id == "codex" and shutil.which("codex"):
+      cmd = ["codex", "exec", "--skip-git-repo-check", "--json", "--ephemeral"]
       if self.allow_desktop_actions:
-        return [
-          "claude",
-          "--permission-mode",
-          "acceptEdits",
-          "--tools",
-          "Read,Write,Edit,Glob,Grep",
-          "-p",
-          prompt,
-          "--output-format",
-          "text",
-        ]
-      return [
-        "claude",
-        "--permission-mode",
-        "plan",
-        "--tools",
-        "Read,Glob,Grep",
-        "-p",
-        prompt,
-        "--output-format",
-        "text",
-      ]
-    if self.agent_id == "codex" and shutil.which("codex"):
-      cmd = ["codex", "exec", "--skip-git-repo-check"]
-      if self.allow_desktop_actions:
+        # Sandboxed approval modes for agent launches (8f05b2db84): local
+        # sessions write inside the workspace sandbox instead of bypassing it.
         cmd.extend(["--sandbox", "workspace-write", "--ask-for-approval", "never"])
       else:
         cmd.extend(["--sandbox", "read-only", "-c", 'approval_policy="never"'])

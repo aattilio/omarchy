@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Khôi phục mặc định"
   },
-  "appearance.dock": {
-    "label": "Dock"
-  },
-  "appearance.dock.position": {
-    "label": "Vị trí Dock"
-  },
-  "appearance.dock.position.top": {
-    "label": "Dock trên"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dock dưới"
-  },
-  "appearance.dock.position.left": {
-    "label": "Dock trái"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dock phải"
-  },
   "appearance.workspace-layout": {
     "label": "Bố cục không gian làm việc",
     "title": "Bố cục không gian làm việc mặc định"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Hiển thị Dock"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Hiện Dock"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ẩn khi mở ứng dụng"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ẩn Dock"
-  },
   "install.gaming.tools": {
     "label": "Công cụ game",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Tắt Dock"
   },
   "update.process.browser": {
     "label": "Trình duyệt"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Nền Dock"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Dock trong suốt"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Dock kính mờ"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Dock tự động"
   },
   "system.tiny": {
     "label": "Khởi động lại vào Tiny",

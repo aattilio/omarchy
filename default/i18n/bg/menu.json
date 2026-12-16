@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "Възстанови"
   },
-  "appearance.dock": {
-    "label": "Док"
-  },
-  "appearance.dock.position": {
-    "label": "Позиция на дока"
-  },
-  "appearance.dock.position.top": {
-    "label": "Горен док"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Долен док"
-  },
-  "appearance.dock.position.left": {
-    "label": "Ляв док"
-  },
-  "appearance.dock.position.right": {
-    "label": "Десен док"
-  },
   "appearance.workspace-layout": {
     "label": "Оформление",
     "title": "Оформление по подразбиране"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Видимост на дока"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Покажи док"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Скрий при приложение"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Скрий док"
-  },
   "install.gaming.tools": {
     "label": "Игрови инструменти",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Док"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Изключи док"
   },
   "update.process.browser": {
     "label": "Браузър"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Фон на дока"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Прозрачен док"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Стъклен док"
-  },
-  "appearance.dock.background.auto": {
-    "label": "Автоматичен док"
   },
   "system.tiny": {
     "label": "Рестартиране в Tiny",

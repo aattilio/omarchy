@@ -209,24 +209,6 @@
   "appearance.branding.screensaver.default": {
     "label": "デフォルトに戻す"
   },
-  "appearance.dock": {
-    "label": "ドック"
-  },
-  "appearance.dock.position": {
-    "label": "ドックの位置"
-  },
-  "appearance.dock.position.top": {
-    "label": "上部ドック"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "下部ドック"
-  },
-  "appearance.dock.position.left": {
-    "label": "左ドック"
-  },
-  "appearance.dock.position.right": {
-    "label": "右ドック"
-  },
   "appearance.workspace-layout": {
     "label": "ワークスペース配置",
     "title": "既定のワークスペース配置"
@@ -1430,18 +1412,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "appearance.dock.visibility": {
-    "label": "Dock の表示"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "ドックを表示"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "アプリでドックを隠す"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "ドックを隠す"
-  },
   "install.gaming.tools": {
     "label": "ゲーミングツール",
     "description": "MangoHud, Gamescope, GameMode"
@@ -1452,9 +1422,6 @@
   },
   "update.config.dock": {
     "label": "Dock"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "ドックを無効化"
   },
   "update.process.browser": {
     "label": "ブラウザ"
@@ -1477,18 +1444,6 @@
   },
   "remove.gaming.epic": {
     "label": "Epic Games"
-  },
-  "appearance.dock.background": {
-    "label": "Dock の背景"
-  },
-  "appearance.dock.background.clear": {
-    "label": "クリア Dock"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "ガラス風 Dock"
-  },
-  "appearance.dock.background.auto": {
-    "label": "自動 Dock"
   },
   "system.tiny": {
     "label": "Tiny で再起動",

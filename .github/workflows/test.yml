@@ -12,6 +12,14 @@ on:
     branches: [local]
   push:
     branches: [local]
+    # Documentation-only pushes (milestone notes, docs, manual) skip the
+    # 20-minute QEMU suite: with cancel-in-progress on this group and the
+    # starved shared queue, every push otherwise cancels the previous run and
+    # no run ever completes on a day of doc commits.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'manual/**'
 
 permissions:
   contents: read
@@ -24,7 +32,11 @@ jobs:
   test:
     name: test (${{ matrix.shard }})
     if: github.repository == 'aattilio/os'
-    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'namespace-profile-linux-amd64-16x32' || 'ubuntu-26.04' }}
+    # The Namespace pool stopped picking these jobs up (four shards queued
+    # unassigned for 20+ minutes on 16 Dec while the GitHub-hosted
+    # verify-lockfile job completed instantly), so until it is fixed run the
+    # suite on ubuntu-26.04 like fork pull requests already do.
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
