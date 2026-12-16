@@ -21,8 +21,13 @@ recipe_dir="$build_dir/omarchy-dev"
 package_dir="$build_dir/package"
 mkdir -p "$recipe_dir" "$package_dir"
 
-git clone --quiet --filter=blob:none --single-branch --branch master \
-  https://github.com/omacom/omarchy-pkgs.git "$package_dir"
+# The runtime is downstream packaging (aattilio/omarchy-pkgs): the app
+# replacements (omadoc, omadisk, omasecrets) and the dependency switches that
+# go with them live on that fork's integration branch, not on omacom master.
+# Building the dev runtime from omacom master would reinstall the packages
+# this checkout's migrations are retiring, and pin the machine to them.
+git clone --quiet --filter=blob:none --single-branch --branch feat/omarchy-cpp-replacements \
+  https://github.com/aattilio/omarchy-pkgs.git "$package_dir"
 cp -a "$package_dir/pkgbuilds/omarchy-dev/." "$recipe_dir/"
 
 short_sha=$(git -C "$source_path" rev-parse --short HEAD)
