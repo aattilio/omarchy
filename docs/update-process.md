@@ -239,7 +239,7 @@ omarchy-update-available
 - new upstream commits for the active dev-linked checkout
 - `omarchy-dev`, when installed
 - otherwise `omarchy`, when installed
-- any repository package, until this user's first `omarchy update` has upgraded the system (the `first-update` done marker). A machine installed from older media needs that first update even when Omarchy's own package is current, so this is how first boot prompts for it instead of a toast.
+- any repository package until the installation's first `omarchy update` has upgraded the system. A machine installed from older media needs that first update even when Omarchy's own package is current. The updater records completion in `/var/lib/omarchy/first-update` before restarting the shell. Every account can read it. The checker also honors per-user markers from earlier updates.
 
 The dev check fetches the same source `omarchy-update-dev` updates from before comparing it with `HEAD`: the `upstream` remote's default branch for a fork checkout, otherwise the checkout's configured tracking branch. A failed fetch is quiet and falls back to the existing remote-tracking state.
 
