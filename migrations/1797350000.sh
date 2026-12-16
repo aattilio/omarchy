@@ -4,5 +4,10 @@ echo "Regenerating the Zed theme opaque"
 # omazed stays blurred on disk until the next theme switch. Regenerate once so
 # updated installs lose the blur too; fresh installs never had it.
 if command -v omazed >/dev/null 2>&1 && [[ -f $HOME/.config/zed/themes/omazed.json ]]; then
-  grep -q '"background.appearance": "blurred"' "$HOME/.config/zed/themes/omazed.json" && omazed sync
+  # A plain `grep -q ... && omazed sync` returns 1 when the theme is already
+  # opaque, and the runner would read that as a failed migration and never
+  # write the done marker.
+  if grep -q '"background.appearance": "blurred"' "$HOME/.config/zed/themes/omazed.json"; then
+    omazed sync
+  fi
 fi
