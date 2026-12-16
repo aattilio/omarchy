@@ -18,6 +18,9 @@ case "${TEST_CHECKUPDATES:-updates}" in
     printf 'linux 6.1-1 -> 6.1-2\nomarchy 4.0.0-1 -> 4.0.1-1\nomarchy-settings 4.0.0-1 -> 4.0.1-1\nomarchy-dev 4.1.0-1 -> 4.1.1-1\nomarchy-settings-dev 4.1.0-1 -> 4.1.1-1\n'
     exit 0
     ;;
+  unrelated)
+    printf 'linux 6.1-1 -> 6.1-2\n'
+    ;;
   none)
     exit 2
     ;;
@@ -122,7 +125,11 @@ esac
 SH
 chmod +x "$stub_bin/git"
 
-# Most cases describe a system that has been through omarchy update once.
+# Test the real checker against isolated machine state and account homes.
+checker="$test_tmp/omarchy-update-available"
+sed "s#/var/lib/omarchy/first-update#$test_tmp/first-update#" "$ROOT/bin/omarchy-update-available" >"$checker"
+
+# Most cases describe an account with the old per-user marker.
 mkdir -p "$test_tmp/home/.local/state/omarchy/done"
 touch "$test_tmp/home/.local/state/omarchy/done/first-update"
 
@@ -131,7 +138,7 @@ run_checker() {
     HOME="${TEST_HOME:-$test_tmp/home}" \
     TEST_GIT_LOG="$git_log" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
-    "$ROOT/bin/omarchy-update-available"
+    /bin/bash "$checker"
 }
 
 capture_checker() {
