@@ -389,3 +389,49 @@ grep -qx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log" ||
   fail "update restores a paused wkd-sync timer even when the update fails" "$(cat "$wkd_log")"
 pass "update restores a paused wkd-sync timer on failure"
 
+# A release ISO still has the stable package names installed. Installing the
+# freshly built local runtime must explicitly approve the stable-to-dev package
+# conflicts; --noconfirm alone answers no and leaves the first update half done.
+dev_install="$test_tmp/dev-install"
+dev_home="$dev_install/home"
+dev_bin="$dev_install/bin"
+package_checkout="$dev_home/Projects/omarchy-pkgs"
+pkexec_log="$dev_install/pkexec.log"
+mkdir -p "$package_checkout" "$dev_bin"
+git -C "$package_checkout" init -q --initial-branch=main
+mkdir -p "$package_checkout/pkgbuilds/omarchy-settings-dev" "$package_checkout/pkgbuilds/omarchy-dev"
+for pkg in omarchy-settings-dev omarchy-dev; do
+  printf 'pkgname=%s\npkgver=1\n' "$pkg" >"$package_checkout/pkgbuilds/$pkg/PKGBUILD"
+done
+git -C "$package_checkout" config user.name test
+git -C "$package_checkout" config user.email test@example.invalid
+git -C "$package_checkout" add .
+git -C "$package_checkout" commit -qm fixture
+git -C "$package_checkout" branch feat/omarchy-cpp-replacements
+
+cat >"$dev_bin/makepkg" <<'STUB'
+#!/bin/bash
+touch "${PWD##*/}-fixture.pkg.tar.zst"
+STUB
+cat >"$dev_bin/omarchy-shell" <<'STUB'
+#!/bin/bash
+exit 0
+STUB
+cat >"$dev_bin/pkexec" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$*" >>"$PKEXEC_LOG"
+STUB
+chmod +x "$dev_bin/"*
+PKEXEC_LOG="$pkexec_log" \
+  HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$ROOT" \
+  PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
+  fail "the local runtime installer builds both dev packages"
+[[ $(wc -l <"$pkexec_log") == 2 ]] || fail "the local runtime installer installs both dev packages"
+while IFS= read -r command; do
+  [[ $command == "/usr/bin/pacman -U --noconfirm --ask 4 "* ]] ||
+    fail "the local runtime installer approves the stable-to-dev package replacement" "$command"
+done <"$pkexec_log"
+pass "first local runtime update approves stable-to-dev package conflicts"
+

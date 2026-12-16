@@ -61,7 +61,10 @@ for pkg in omarchy-settings-dev omarchy-dev; do
     exit 1
   fi
 
-  cmd=(/usr/bin/pacman -U --noconfirm "$built_package")
+  # The installed release package conflicts with its local -dev replacement.
+  # pacman --noconfirm answers "no" to that removal prompt, so the first
+  # update from a release ISO would stop here before installing the runtime.
+  cmd=(/usr/bin/pacman -U --noconfirm --ask 4 "$built_package")
   omarchy-shell -q omarchy.polkit expect "${cmd[@]}" \
     "Omarchy needs to install the updated local runtime"
   pkexec "${cmd[@]}"
