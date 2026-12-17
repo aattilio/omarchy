@@ -396,8 +396,15 @@ dev_install="$test_tmp/dev-install"
 dev_home="$dev_install/home"
 dev_bin="$dev_install/bin"
 package_checkout="$dev_home/Projects/omarchy-pkgs"
+source_checkout="$dev_install/source"
 pkexec_log="$dev_install/pkexec.log"
-mkdir -p "$package_checkout" "$dev_bin"
+mkdir -p "$package_checkout" "$dev_bin" "$source_checkout"
+git -C "$source_checkout" init -q --initial-branch=main
+printf 'fixture\n' >"$source_checkout/README"
+git -C "$source_checkout" config user.name test
+git -C "$source_checkout" config user.email test@example.invalid
+git -C "$source_checkout" add .
+git -C "$source_checkout" commit -qm fixture
 git -C "$package_checkout" init -q --initial-branch=main
 mkdir -p "$package_checkout/pkgbuilds/omarchy-settings-dev" "$package_checkout/pkgbuilds/omarchy-dev"
 for pkg in omarchy-settings-dev omarchy-dev; do
@@ -424,7 +431,7 @@ STUB
 chmod +x "$dev_bin/"*
 PKEXEC_LOG="$pkexec_log" \
   HOME="$dev_home" \
-  OMARCHY_SOURCE_PATH="$ROOT" \
+  OMARCHY_SOURCE_PATH="$source_checkout" \
   PATH="$dev_bin:$PATH" \
   "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
   fail "the local runtime installer builds both dev packages"
