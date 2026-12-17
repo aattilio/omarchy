@@ -8,3 +8,11 @@ zed
 # omazed keeps Zed on the system theme. arch any, but it is only useful where
 # Zed is; it stays out of the ARM lists until a Zed build lands there.
 omazed
+# Zed requires the virtual vulkan-driver, and pacman resolving it
+# non-interactively takes the first provider, which is the legacy
+# nvidia-580xx-utils — then the NVIDIA try layer conflicts with it. Ship the
+# mesa providers in the same set so the virtual resolves deterministically on
+# the ISO's root image and target install; install/hardware/vulkan.sh refines
+# the choice per GPU afterwards, and the ARM lists keep their own way.
+vulkan-intel
+vulkan-radeon

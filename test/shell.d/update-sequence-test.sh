@@ -284,6 +284,16 @@ grep -q "update.hyprlandReboot" "$test_tmp/restart-prompts" ||
   fail "omarchy-update-restart offers a reboot when a later Hyprland PID runs a deleted binary" "$(cat "$test_tmp/restart-prompts")"
 pass "omarchy-update-restart checks every Hyprland PID for a deleted executable"
 
+# Exercise the service phase an older updater executes after replacing its package.
+restart_with_marker="$test_tmp/restart-with-marker"
+sed "s#/var/lib/omarchy/first-update#$test_tmp/first-update#" "$ROOT/bin/omarchy-update-restart" >"$restart_with_marker"
+sudo true
+STEP_LOG="$test_tmp/steps" HOME="$restart_home" OMARCHY_UPDATE_LOGGED=0 bash "$restart_with_marker" --services-only >/dev/null
+[[ ! -e $test_tmp/first-update ]] || fail "a standalone service restart marks the system updated"
+STEP_LOG="$test_tmp/steps" HOME="$restart_home" OMARCHY_UPDATE_LOGGED=1 bash "$restart_with_marker" --services-only >/dev/null
+[[ -f $test_tmp/first-update ]] || fail "the post-upgrade service phase leaves no shared completion marker"
+pass "only the update's service restart phase records first-update completion"
+
 # Pause archlinux-keyring-wkd-sync.timer around package operations, wait for an
 # in-flight Type=oneshot run (ActiveState=activating SubState=start) or queued
 # start Job, cancel a pending auto-restart, and restore the timer only when it
@@ -378,4 +388,52 @@ WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=in
 grep -qx 'systemctl start archlinux-keyring-wkd-sync.timer' "$wkd_log" ||
   fail "update restores a paused wkd-sync timer even when the update fails" "$(cat "$wkd_log")"
 pass "update restores a paused wkd-sync timer on failure"
+
+# A release ISO still has the stable package names installed. Installing the
+# freshly built local runtime must explicitly approve the stable-to-dev package
+# conflicts; --noconfirm alone answers no and leaves the first update half done.
+dev_install="$test_tmp/dev-install"
+dev_home="$dev_install/home"
+dev_bin="$dev_install/bin"
+package_checkout="$dev_home/Projects/omarchy-pkgs"
+pkexec_log="$dev_install/pkexec.log"
+mkdir -p "$package_checkout" "$dev_bin"
+git -C "$package_checkout" init -q --initial-branch=main
+mkdir -p "$package_checkout/pkgbuilds/omarchy-settings-dev" "$package_checkout/pkgbuilds/omarchy-dev"
+for pkg in omarchy-settings-dev omarchy-dev; do
+  printf 'pkgname=%s\npkgver=1\n' "$pkg" >"$package_checkout/pkgbuilds/$pkg/PKGBUILD"
+done
+git -C "$package_checkout" config user.name test
+git -C "$package_checkout" config user.email test@example.invalid
+git -C "$package_checkout" add .
+git -C "$package_checkout" commit -qm fixture
+git -C "$package_checkout" branch feat/omarchy-cpp-replacements
+
+cat >"$dev_bin/makepkg" <<'STUB'
+#!/bin/bash
+touch "${PWD##*/}-fixture.pkg.tar.zst"
+STUB
+cat >"$dev_bin/omarchy-shell" <<'STUB'
+#!/bin/bash
+exit 0
+STUB
+cat >"$dev_bin/pkexec" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$*" >>"$PKEXEC_LOG"
+STUB
+chmod +x "$dev_bin/"*
+PKEXEC_LOG="$pkexec_log" \
+  HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$ROOT" \
+  PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
+  fail "the local runtime installer builds both dev packages"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "the local runtime installer uses one transaction for both dev packages"
+IFS= read -r command <"$pkexec_log"
+[[ $command == "/usr/bin/pacman -U --noconfirm --ask 4 "* ]] ||
+  fail "the local runtime installer approves the stable-to-dev package replacements" "$command"
+[[ $command == *"omarchy-settings-dev-fixture.pkg.tar.zst"* &&
+  $command == *"omarchy-dev-fixture.pkg.tar.zst"* ]] ||
+  fail "the local runtime installer replaces settings and runtime in the same transaction" "$command"
+pass "first local runtime update atomically replaces both stable packages with dev packages"
 

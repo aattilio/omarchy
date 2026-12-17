@@ -16,6 +16,7 @@ local modules = {
   "moonlight",
   "omarchy-shell",
   "retroarch",
+  "scrcpy",
   "screenshot-selection",
   "steam",
   "system",
