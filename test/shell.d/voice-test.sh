@@ -144,6 +144,7 @@ from omarchy_voice.engine import (
 )
 from omarchy_voice.preview import PreviewSpeechClient, VoiceTurnPreview
 from omarchy_voice.language import voice_phrase
+from omarchy_voice import computer
 
 tmp = Path(sys.argv[1])
 
@@ -510,14 +511,15 @@ try:
 
   class FakeLocalLLM:
     name = "local:qwen4"
+    _screen_in_history = False
     def stream_reply(self, user_text, history, cancel_check=None, on_filler=None, image_jpeg=None):
       local_llm_calls.append((user_text, image_jpeg is not None))
       yield "Local LLM explanation ready."
 
   class FakeAgentBrain:
     name = "agent:codex"
-    def stream_reply(self, user_text, history, cancel_check=None, on_filler=None, image_jpeg=None):
-      agent_calls.append((user_text, image_jpeg is not None))
+    def stream_reply(self, user_text, history, cancel_check=None, on_filler=None, image_jpeg=None, **kwargs):
+      agent_calls.append((user_text, history, image_jpeg is not None))
       yield "Found two race conditions in auth."
 
   router_ran = []
@@ -573,8 +575,31 @@ try:
   # 4. Coding task -> escalate(target=agent) routes to default agent!
   esc_out = "".join(rb.stream_reply("Audit the auth middleware", [], on_filler=fillers_heard.append))
   assert fillers_heard[-1] == "On it."
-  assert agent_calls[-1] == ("Audit the auth middleware", False)
+  assert agent_calls[-1] == ("Audit the auth middleware", [], False)
   assert esc_out == "Found two race conditions in auth."
+
+  local = LocalModelBrain("http://127.0.0.1:12345/v1", "fixture", "")
+  routed = RoutedVoiceBrain(rb.router_url, rb.router_model, "", agent_brain=FakeAgentBrain(), vision_brain=local)
+  ordinary_history = [{"role": "assistant", "content": "Ordinary turn"}]
+  list(routed.stream_reply("Ask my agent.", ordinary_history))
+  assert agent_calls[-1] == ("Ask my agent.", ordinary_history, False)
+  with patch.object(local, "_open_stream", side_effect=[
+    stream({"tool_calls": [{"index": 0, "id": "read", "function": {"name": "use_computer", "arguments": "{}"}}]}),
+    stream({"content": "The fixture shows an error."}),
+  ]), patch.object(computer.Session, "execute", return_value=("The fixture shows an error.", False)):
+    answer = "".join(routed.stream_reply("Use my screen to read this message.", []))
+  assert answer == "The fixture shows an error."
+  list(routed.stream_reply("Ask my agent.", [{"role": "assistant", "content": answer}]))
+  assert agent_calls[-1] == ("Ask my agent.", [], False)
+
+  agent_only = RoutedVoiceBrain(rb.router_url, rb.router_model, "", agent_brain=FakeAgentBrain(),
+                               screen_capturer=lambda: b"fixture JPEG")
+  answer = "".join(agent_only.stream_reply("What is on my screen?", []))
+  assert agent_calls[-1] == ("What is on screen?", [], True)
+  screen_history = [{"role": "assistant", "content": answer}]
+  for options in ({}, {"text_reply": True}):
+    list(agent_only.stream_reply("Ask my agent.", screen_history, **options))
+    assert agent_calls[-1] == ("Ask my agent.", [], False)
 finally:
   rsrv.shutdown()
   rsrv.server_close()
@@ -1430,6 +1455,7 @@ assert p_lo is not None and 0.70 < p_lo < 0.73 and esc_lo > 0.23, (p_lo, esc_lo)
 gate_cmds = []
 class StubEscalationBrain:
   name = "local:qwen4"
+  _screen_in_history = False
   def stream_reply(self, user_text, history, cancel_check=None, image_jpeg=None):
     yield f"Escalated: {user_text}"
 gate_brain = RoutedVoiceBrain(
