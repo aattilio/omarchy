@@ -66,8 +66,7 @@ See [windows & workspaces](08-navigation.md) for a walk through these.
 | `Super + Ctrl + F` | Go full screen inside window |
 | `Super + Arrow` | Move focus to window in direction of arrow, crossing to the monitor on that side at the screen's edge |
 | `Super + Shift + Arrow` | Swap window with another in direction of arrow, including one on the monitor on that side |
-| `Super + Left Mouse` | Drag window around |
-| `Super + Right Mouse` | Resize window |
+| `Super + Left Mouse` | Resize window |
 | `Alt + Tab` | Cycle forward through windows on the active workspace |
 | `Alt + Shift + Tab` | Cycle backward through windows on the active workspace |
 
