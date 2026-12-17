@@ -580,7 +580,6 @@
   "update.signingKeys": "更新签名密钥",
   "update.systemPackages": "更新系统软件包",
   "update.waitingKeyringSync": "正在等待 %1 完成，随后更新...",
-  "update.whatsNew": "更新内容：%1",
   "voice.agentNotReady": "你的默认智能体 %1 暂时还不能用于语音回复。",
   "voice.agentUnavailable": "抱歉，%1 现在无法回答这个问题。",
   "voice.agentUnsupported": "你的默认智能体 %1 还不支持语音回复。",

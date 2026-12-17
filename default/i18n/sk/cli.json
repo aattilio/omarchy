@@ -598,7 +598,6 @@
   "update.signingKeys": "Aktualizovať podpisové kľúče",
   "update.systemPackages": "Aktualizovať systémové balíčky",
   "update.waitingKeyringSync": "Čaká sa na dokončenie %1 pred aktualizáciou...",
-  "update.whatsNew": "Čo je nové: %1",
   "voice.agentNotReady": "Váš predvolený agent %1 zatiaľ nie je k dispozícii pre hlasové odpovede.",
   "voice.agentUnavailable": "Prepáčte, %1 na to momentálne nedokázal odpovedať.",
   "voice.agentUnsupported": "Váš predvolený agent %1 zatiaľ nepodporuje hlasové odpovede.",

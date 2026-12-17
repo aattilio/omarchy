@@ -580,7 +580,6 @@
   "update.signingKeys": "Perbarui kunci penandatanganan",
   "update.systemPackages": "Perbarui paket sistem",
   "update.waitingKeyringSync": "Menunggu %1 selesai sebelum memperbarui...",
-  "update.whatsNew": "Yang baru: %1",
   "voice.agentNotReady": "Agen default %1 Anda belum tersedia untuk balasan suara.",
   "voice.agentUnavailable": "Maaf, %1 tidak bisa menjawab saat ini.",
   "voice.agentUnsupported": "Agen default %1 Anda belum mendukung balasan suara.",

@@ -589,7 +589,6 @@
   "update.signingKeys": "İmzalama anahtarlarını güncelle",
   "update.systemPackages": "Sistem paketlerini güncelle",
   "update.waitingKeyringSync": "Güncellemeden önce %1 işleminin bitmesi bekleniyor...",
-  "update.whatsNew": "Yenilikler: %1",
   "voice.agentNotReady": "Varsayılan ajanınız %1 henüz sesli yanıtlar için hazır değil.",
   "voice.agentUnavailable": "Üzgünüm, %1 şu anda buna yanıt veremedi.",
   "voice.agentUnsupported": "Varsayılan ajanınız %1 henüz sesli yanıtları desteklemiyor.",

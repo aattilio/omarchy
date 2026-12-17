@@ -607,7 +607,6 @@
   "update.signingKeys": "Оновити ключі підпису",
   "update.systemPackages": "Оновити системні пакунки",
   "update.waitingKeyringSync": "Очікування завершення %1 перед оновленням...",
-  "update.whatsNew": "Що нового: %1",
   "voice.agentNotReady": "Ваш типовий агент %1 ще недоступний для голосових відповідей.",
   "voice.agentUnavailable": "Вибачте, %1 зараз не може відповісти на це.",
   "voice.agentUnsupported": "Ваш типовий агент %1 ще не підтримує голосові відповіді.",

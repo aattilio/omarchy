@@ -589,7 +589,6 @@
   "update.signingKeys": "Uuenda allkirjavõtmed",
   "update.systemPackages": "Uuenda süsteemipakette",
   "update.waitingKeyringSync": "Ootan, kuni %1 lõpeb, enne uuendamist...",
-  "update.whatsNew": "Mis on uut: %1",
   "voice.agentNotReady": "Sinu vaikeagent %1 pole häälvastusteks veel valmis.",
   "voice.agentUnavailable": "Vabandust, %1 ei saanud praegu sellele vastata.",
   "voice.agentUnsupported": "Sinu vaikeagent %1 ei toeta veel häälvastuseid.",

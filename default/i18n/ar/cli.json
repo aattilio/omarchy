@@ -625,7 +625,6 @@
   "update.signingKeys": "تحديث مفاتيح التوقيع",
   "update.systemPackages": "تحديث حزم النظام",
   "update.waitingKeyringSync": "بانتظار انتهاء %1 قبل التحديث...",
-  "update.whatsNew": "ما الجديد: %1",
   "voice.agentNotReady": "وكيلك الافتراضي %1 غير متاح للردود الصوتية بعد.",
   "voice.agentUnavailable": "عذرًا، لم يستطع %1 الرد على ذلك حاليًا.",
   "voice.agentUnsupported": "وكيلك الافتراضي %1 لا يدعم الردود الصوتية بعد.",

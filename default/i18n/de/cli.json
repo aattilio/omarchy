@@ -589,7 +589,6 @@
   "update.signingKeys": "Signierschlüssel aktualisieren",
   "update.systemPackages": "Systempakete aktualisieren",
   "update.waitingKeyringSync": "Warten, bis %1 beendet ist, bevor aktualisiert wird...",
-  "update.whatsNew": "Was ist neu: %1",
   "voice.agentNotReady": "Dein Standard-Agent %1 ist für Sprachantworten noch nicht verfügbar.",
   "voice.agentUnavailable": "Tut mir leid, %1 kann das gerade nicht beantworten.",
   "voice.agentUnsupported": "Dein Standard-Agent %1 unterstützt noch keine Sprachantworten.",

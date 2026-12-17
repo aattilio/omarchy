@@ -598,7 +598,6 @@
   "update.signingKeys": "Ажурирати кључеве за потписивање",
   "update.systemPackages": "Ажурирати системске пакете",
   "update.waitingKeyringSync": "Чека се да %1 заврши пре ажурирања...",
-  "update.whatsNew": "Шта је ново: %1",
   "voice.agentNotReady": "Ваш подразумевани агент %1 још није доступан за гласовне одговоре.",
   "voice.agentUnavailable": "Извините, %1 тренутно не може да одговори на то.",
   "voice.agentUnsupported": "Ваш подразумевани агент %1 још не подржава гласовне одговоре.",

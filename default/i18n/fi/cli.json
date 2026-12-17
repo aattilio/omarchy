@@ -589,7 +589,6 @@
   "update.signingKeys": "Päivitä allekirjoitusavaimet",
   "update.systemPackages": "Päivitä järjestelmäpaketit",
   "update.waitingKeyringSync": "Odotetaan %1:n valmistumista ennen päivittämistä...",
-  "update.whatsNew": "Uutta: %1",
   "voice.agentNotReady": "Oletusagenttisi %1 ei ole vielä käytettävissä äänivastauksiin.",
   "voice.agentUnavailable": "Valitettavasti %1 ei voinut vastata juuri nyt.",
   "voice.agentUnsupported": "Oletusagenttisi %1 ei vielä tue äänivastauksia.",

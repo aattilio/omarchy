@@ -598,7 +598,6 @@
   "update.signingKeys": "Actualitzar les claus de signatura",
   "update.systemPackages": "Actualitzar els paquets del sistema",
   "update.waitingKeyringSync": "S'està esperant que %1 acabi abans d'actualitzar...",
-  "update.whatsNew": "Novetats: %1",
   "voice.agentNotReady": "El teu agent per defecte %1 encara no està disponible per a respostes de veu.",
   "voice.agentUnavailable": "Ho sento, %1 no ha pogut respondre a això ara mateix.",
   "voice.agentUnsupported": "El teu agent per defecte %1 encara no admet respostes de veu.",

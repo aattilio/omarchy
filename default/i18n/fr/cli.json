@@ -598,7 +598,6 @@
   "update.signingKeys": "Mettre à jour les clés de signature",
   "update.systemPackages": "Mettre à jour les paquets système",
   "update.waitingKeyringSync": "Attente de la fin de %1 avant la mise à jour...",
-  "update.whatsNew": "Nouveautés : %1",
   "voice.agentNotReady": "Votre agent par défaut %1 n'est pas encore disponible pour les réponses vocales.",
   "voice.agentUnavailable": "Désolé, %1 ne peut pas répondre pour le moment.",
   "voice.agentUnsupported": "Votre agent par défaut %1 ne prend pas encore en charge les réponses vocales.",

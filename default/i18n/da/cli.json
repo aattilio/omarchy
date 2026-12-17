@@ -589,7 +589,6 @@
   "update.signingKeys": "Opdater signeringsnøgler",
   "update.systemPackages": "Opdater systempakker",
   "update.waitingKeyringSync": "Venter på, at %1 afsluttes, før opdatering...",
-  "update.whatsNew": "Hvad er nyt: %1",
   "voice.agentNotReady": "Din standardagent %1 er endnu ikke klar til stemmesvar.",
   "voice.agentUnavailable": "Beklager, %1 kunne ikke svare på det lige nu.",
   "voice.agentUnsupported": "Din standardagent %1 understøtter endnu ikke stemmesvar.",
