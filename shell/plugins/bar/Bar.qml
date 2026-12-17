@@ -1996,6 +1996,19 @@ Item {
       }
     }
 
+    AutoHideHover {
+      id: hoverReveal
+      enabled: barWindow.autohide && barWindow.tucked
+      hovering: edgeHover.hovered || revealStripHover.hovered
+      onRevealRequested: barWindow.revealImmediately()
+    }
+
+    function revealImmediately() {
+      hoverReveal.cancel()
+      revealed = true
+      hideDelay.restart()
+    }
+
     function noteInteraction() {
       if (!autohide) return
       hideDelay.restart()
@@ -2229,12 +2242,6 @@ Item {
       HoverHandler {
         id: edgeHover
         enabled: barWindow.tucked
-        onHoveredChanged: {
-          if (hovered) {
-            barWindow.revealed = true
-            hideDelay.restart()
-          }
-        }
       }
 
       MouseArea {
@@ -2242,8 +2249,7 @@ Item {
         enabled: barWindow.tucked
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onPressed: function(mouse) {
-          barWindow.revealed = true
-          hideDelay.restart()
+          barWindow.revealImmediately()
           mouse.accepted = true
         }
       }
@@ -2297,21 +2303,15 @@ Item {
         height: vertical ? parent.height : barWindow.thickness
 
         HoverHandler {
-          onHoveredChanged: {
-            barWindow.revealHovered = hovered
-            if (hovered) {
-              barWindow.revealed = true
-              hideDelay.restart()
-            }
-          }
+          id: revealStripHover
+          onHoveredChanged: barWindow.revealHovered = hovered
         }
 
         MouseArea {
           anchors.fill: parent
           acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
           onPressed: function(mouse) {
-            barWindow.revealed = true
-            hideDelay.restart()
+            barWindow.revealImmediately()
             mouse.accepted = true
           }
         }

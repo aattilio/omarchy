@@ -834,3 +834,5 @@ assertEqual(bar.shouldTuckAfterDelay(true, true, false), false,
 assertEqual(bar.shouldTuckAfterDelay(true, false, true), false,
   'the bar remains revealed while the pointer rests on its edge trigger')
 JS
+
+run_qml_fixture bar-hover-reveal "auto-hide reveals only after a sustained hover"

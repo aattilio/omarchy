@@ -16,6 +16,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** each finding is reproduced or ruled out against its actual enforcement point; fixes include a regression check when the behavior is logic rather than declarative configuration.
 
+**Current review:** an initial local pass found no additional confirmed vulnerability. The full source audit remains open; the Codex Security scan is unavailable from this continuation and its protected results require Daybreak access.
+
 ## Sprint 3: Lean defaults
 
 **Focus:** identify packages, services, startup hooks, and bundled assets that impose real download, disk, memory, or maintenance cost without serving a supported default experience. Check hardware and platform consumers before removal; preserve optional capabilities and upstream compatibility.
@@ -28,6 +30,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** compare the affected path before and after on the same environment, keep the relevant performance guard meaningful, and ensure the idle shell remains quiet.
 
+**Measured:** the bar startup budget skipped because this host is 12× slower than its reference machine. The idle-spawn guard passed after repeating its observation window around two UPower events, so the startup measurement provides no basis for an optimization yet.
+
 ## Sprint 5: Reliability across hardware
 
 **Focus:** inspect hardware dispatch, boot/update recovery, package availability, and failure handling across x86 and supported ARM families. Fix shared behavior upstream where possible and keep model quirks narrowly gated.
@@ -39,6 +43,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 **Focus:** refine real interaction states, spacing, hierarchy, contrast, keyboard navigation, and reduced-motion behavior in the shell and menus.
 
 **Exit evidence:** verify visual changes in a disposable VM, check relevant themes and screen sizes, and keep accessibility and motion guidance intact.
+
+**Applied locally:** auto-hide now reveals after a 450 ms hover dwell, while a click still reveals it immediately. The regression fixture covers brief hover, sustained hover, and disabling auto-hide during a pending reveal. This remains local because upstream `quattro` does not include auto-hide.
 
 ## Sprint 7: Maintenance drag
 
