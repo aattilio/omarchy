@@ -24,6 +24,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** every proposed removal has a dependency/consumer trace and a measurable footprint or maintenance benefit. No package is removed solely because it looks unused in one configuration.
 
+**Applied:** removed the .NET 11 runtime from the default package set. On this x86 system it occupied 75.9 MiB and had no required package dependents; the only repository use case, optional Pinta, depends on .NET 10 and the updater installs that runtime when Pinta is present. Existing installations are left untouched because a user may have installed a .NET application outside Omarchy.
+
 ## Sprint 4: Runtime performance
 
 **Focus:** use existing startup, idle-spawn, menu-guard, theme-switch, and panel budgets to find costly work. Prefer event-driven updates, fewer subprocesses, and cached work with clear invalidation.
