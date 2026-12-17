@@ -134,6 +134,7 @@ render_logo() {
 
 resize_fd=''
 resize_fifo=''
+resize_dir=''
 resize_pid=''
 reader_pid=''
 sleep_pid=''
@@ -162,6 +163,9 @@ cleanup() {
   if [[ -n $resize_fifo ]]; then
     rm -f "$resize_fifo"
   fi
+  if [[ -n $resize_dir ]]; then
+    rmdir "$resize_dir" 2>/dev/null || true
+  fi
 }
 
 start_resize_reader() {
@@ -188,8 +192,12 @@ if (( WATCH )); then
   # Self-pipe for resizes: the WINCH trap writes a byte here, and a reader
   # on it ending is what wakes the loop. A byte written before wait starts
   # is buffered in the pipe, so the last resize of a drag cannot be missed.
-  resize_fifo=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/omarchy-show-logo.XXXXXX")
-  mkfifo "$resize_fifo"
+  resize_dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/omarchy-show-logo.XXXXXX") || exit 1
+  resize_fifo="$resize_dir/resize"
+  if ! mkfifo "$resize_fifo"; then
+    rmdir "$resize_dir"
+    exit 1
+  fi
   exec {resize_fd}<> "$resize_fifo"
   start_resize_reader
 

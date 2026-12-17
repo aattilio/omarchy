@@ -1,0 +1,51 @@
+# Omarchy Quality Sprints
+
+This rolling plan turns the goal of a cleaner, lighter, safer, faster, more polished, and more reliable Omarchy into small changes that can be reviewed and measured. Each sprint should stay within one coherent change, preserve platform parity, and use the repository's existing tests and visual verification rules. Remove or defer an item when investigation shows it has no user impact.
+
+## Sprint 1: Safe temporary resources
+
+**Focus:** close avoidable races and cleanup leaks in runtime commands that create files, sockets, FIFOs, or directories.
+
+**Applied:** `omarchy-show-logo --watch` now creates its resize FIFO inside a private `mktemp -d` directory instead of selecting an unused path with `mktemp -u`. Cleanup removes the FIFO and its private directory.
+
+**Follow-up:** review other `mktemp -u` uses and temporary resources with elevated ownership or credentials; fix only cases with a demonstrable race or leak.
+
+## Sprint 2: Security boundaries
+
+**Focus:** trace untrusted input into privileged commands, service boundaries, local web endpoints, and persistent credentials. Confirm that enforcement happens at the point of use and that failure paths do not weaken protections.
+
+**Exit evidence:** each finding is reproduced or ruled out against its actual enforcement point; fixes include a regression check when the behavior is logic rather than declarative configuration.
+
+## Sprint 3: Lean defaults
+
+**Focus:** identify packages, services, startup hooks, and bundled assets that impose real download, disk, memory, or maintenance cost without serving a supported default experience. Check hardware and platform consumers before removal; preserve optional capabilities and upstream compatibility.
+
+**Exit evidence:** every proposed removal has a dependency/consumer trace and a measurable footprint or maintenance benefit. No package is removed solely because it looks unused in one configuration.
+
+## Sprint 4: Runtime performance
+
+**Focus:** use existing startup, idle-spawn, menu-guard, theme-switch, and panel budgets to find costly work. Prefer event-driven updates, fewer subprocesses, and cached work with clear invalidation.
+
+**Exit evidence:** compare the affected path before and after on the same environment, keep the relevant performance guard meaningful, and ensure the idle shell remains quiet.
+
+## Sprint 5: Reliability across hardware
+
+**Focus:** inspect hardware dispatch, boot/update recovery, package availability, and failure handling across x86 and supported ARM families. Fix shared behavior upstream where possible and keep model quirks narrowly gated.
+
+**Exit evidence:** cover the failure mode and affected platform in focused tests or disposable-VM acceptance checks; avoid changing the active system as a verification shortcut.
+
+## Sprint 6: Visual finish and accessibility
+
+**Focus:** refine real interaction states, spacing, hierarchy, contrast, keyboard navigation, and reduced-motion behavior in the shell and menus.
+
+**Exit evidence:** verify visual changes in a disposable VM, check relevant themes and screen sizes, and keep accessibility and motion guidance intact.
+
+## Sprint 7: Maintenance drag
+
+**Focus:** remove obsolete paths, duplicated logic, stale documentation, and dead compatibility layers only after checking callers, migrations, package ownership, and downstream requirements.
+
+**Exit evidence:** changes simplify a real maintenance path and pass focused checks without creating a second source of truth.
+
+## Working cadence
+
+Take one bounded item at a time. Record the observed problem, affected users or systems, evidence, change, and focused validation in the change review. Keep personal downstream preferences in `local`; route shared fixes through an upstream-based feature branch. Do not combine package pruning, system changes, or visual redesign with unrelated code cleanup.
