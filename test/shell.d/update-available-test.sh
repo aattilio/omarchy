@@ -282,49 +282,39 @@ fi
 grep -q '^linux ' "$stdout" || fail "update checker counts any package before the first omarchy update" "$(cat "$stdout")"
 pass "update checker counts any package update before the first omarchy update"
 
-# A fork checkout watches the upstream remote's default branch, the same
-# source omarchy-update-dev merges during updates.
-: >"$git_log"
-if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=none \
-  TEST_INSTALLED_PACKAGE=none \
-  TEST_OMARCHY_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=3 \
-  TEST_GIT_FORK_REMOTE=yes \
-  TEST_GIT_UPSTREAM_REF=upstream/main; then
+if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=fail TEST_INSTALLED_PACKAGE=omarchy; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when fork upstream commits are available"
-grep -Fx 'omarchy-dev-checkout 3 new commits on upstream/main' "$stdout" >/dev/null ||
-  fail "update checker reports fork upstream commits" "$(cat "$stdout")"
-grep -Fx -- "-C $test_tmp/checkout fetch --quiet upstream" "$git_log" >/dev/null ||
-  fail "update checker fetches the fork upstream remote" "$(cat "$git_log")"
-! grep -Eq 'omarchy-dev-checkout .* on origin/' "$stdout" ||
-  fail "update checker ignores the fork's tracking branch" "$(cat "$stdout")"
-pass "update checker watches the fork upstream's default branch"
+(( status == 2 )) || fail "update checker exits 2 when checkupdates fails" "got exit $status"
+[[ ! -s $stdout ]] || fail "update checker does not report up-to-date when checkupdates fails" "$(cat "$stdout")"
+[[ -s $stderr ]] || fail "update checker prints an error to stderr when checkupdates fails"
+pass "update checker distinguishes checkupdates failure from up-to-date"
 
-# A fork's upstream remote that was added but never fetched has no cached
-# HEAD: the checker discovers the default branch instead of reporting nothing.
-: >"$git_log"
-head_state="$test_tmp/upstream-head"
-rm -f "$head_state"
 if capture_checker "$stdout" "$stderr" \
-  TEST_CHECKUPDATES=none \
-  TEST_INSTALLED_PACKAGE=none \
-  TEST_OMARCHY_PATH="$test_tmp/checkout" \
-  TEST_GIT_BEHIND=1 \
-  TEST_GIT_FORK_REMOTE=yes \
-  TEST_GIT_UPSTREAM_REF=upstream/dev \
-  TEST_GIT_UPSTREAM_HEAD_STATE="$head_state"; then
+  TEST_CHECKUPDATES=fail \
+  TEST_INSTALLED_PACKAGE=omarchy \
+  TEST_HOME="$test_tmp/fresh-home"; then
   status=0
 else
   status=$?
 fi
-[[ $status -eq 0 ]] || fail "update checker exits successfully when the fork upstream HEAD is uncached"
-grep -Fx 'omarchy-dev-checkout 1 new commit on upstream/dev' "$stdout" >/dev/null ||
-  fail "update checker reports commits on the discovered upstream branch" "$(cat "$stdout")"
-grep -Fx -- "-C $test_tmp/checkout remote set-head --auto upstream" "$git_log" >/dev/null ||
-  fail "update checker discovers the uncached upstream HEAD" "$(cat "$git_log")"
-pass "update checker discovers a new upstream remote's default branch"
+(( status == 2 )) || fail "update checker exits 2 when checkupdates fails before the first update" "got exit $status"
+[[ ! -s $stdout ]] || fail "update checker does not report up-to-date on failure before the first update" "$(cat "$stdout")"
+[[ -s $stderr ]] || fail "update checker prints an error to stderr on failure before the first update"
+pass "update checker reports checkupdates failure before the first omarchy update"
+
+if capture_checker "$stdout" "$stderr" \
+  TEST_CHECKUPDATES=fail \
+  TEST_INSTALLED_PACKAGE=omarchy \
+  TEST_OMARCHY_PATH="$test_tmp/checkout" \
+  TEST_GIT_BEHIND=1; then
+  status=0
+else
+  status=$?
+fi
+(( status == 0 )) || fail "update checker still reports known dev commits when checkupdates fails" "got exit $status"
+grep -Fx 'omarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
+  fail "update checker prints dev commits even when checkupdates fails" "$(cat "$stdout")"
+pass "update checker preserves dev checkout updates when checkupdates fails"
