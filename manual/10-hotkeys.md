@@ -116,10 +116,8 @@ On a touchpad, three- and four-finger swipes switch workspaces, move windows, an
 | --- | --- |
 | `Super + Minus` | Expand window left |
 | `Super + Equal` | Shrink window left |
-| `Super + Shift + Minus` | Shrink window up |
-| `Super + Shift + Equal` | Expand window down |
-| `Super + Alt + Minus/Equal` | Same resizing in smaller steps |
-| `Super + Ctrl + Minus/Equal` | Same resizing in bigger steps |
+| `Super + Alt + Minus/Equal` | Adjust window width in smaller steps |
+| `Super + Ctrl + Minus/Equal` | Adjust window width in bigger steps |
 | `Super + Alt + Home` | Save window width |
 | `Super + Home` | Restore saved window width |
 
