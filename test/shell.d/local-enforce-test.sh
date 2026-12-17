@@ -41,7 +41,7 @@ touch "$toggles/dock-glassy.lua" "$toggles/window-opaque.lua" \
   "$toggles/window-glassy.lua" "$toggles/bar-glassy.lua"
 printf 'floating\n' >"$layouts/1"
 printf 'dwindle\n' >"$layouts/default"
-printf 'OLD BLOCK LOGO\n' >"$branding/screensaver.txt"
+cp "$ROOT/logo.txt" "$branding/screensaver.txt"
 
 stub_bin="$scratch/stub-bin"
 mkdir -p "$stub_bin"
@@ -59,6 +59,6 @@ PATH="$stub_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-local-enforce"
 [[ ! -e $toggles/bar-glassy.lua ]] || fail "bar-glassy.lua should be removed"
 [[ $(<"$layouts/1") == "scrolling" ]] || fail "floating workspace should reset to scrolling"
 [[ $(<"$layouts/default") == "scrolling" ]] || fail "dwindle default should reset to scrolling"
-grep -q "⣿" "$branding/screensaver.txt" || fail "screensaver branding should update to Braille logo"
+[[ ! -s $branding/screensaver.txt ]] || fail "the default extended Omarchy logo should be removed from the screensaver"
 
 pass "local two-level sync and runtime enforcement work"

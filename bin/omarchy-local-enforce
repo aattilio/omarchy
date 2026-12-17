@@ -32,8 +32,8 @@ if [[ -d $layouts_dir ]]; then
 fi
 
 # 3. Strip the glass the removed toggles once wrote into the current theme's
-# files (foot alpha, GTK backdrop import), and refresh Braille screensaver
-# branding. With no glassy toggle the glass command only cleans.
+# files (foot alpha, GTK backdrop import). With no glassy toggle the glass
+# command only cleans.
 if omarchy-cmd-present omarchy-theme-set-glass; then
   omarchy-theme-set-glass >/dev/null 2>&1 || true
 fi
@@ -52,10 +52,9 @@ if [[ -f $zed_settings ]] && jq -e 'type == "object"' "$zed_settings" >/dev/null
 fi
 
 branding_logo="$HOME/.config/omarchy/branding/screensaver.txt"
-if [[ -f $OMARCHY_PATH/logo.txt && -d $(dirname "$branding_logo") ]]; then
-  if [[ ! -f $branding_logo ]] || ! grep -q "⣿" "$branding_logo" 2>/dev/null; then
-    cp "$OMARCHY_PATH/logo.txt" "$branding_logo"
-  fi
+if [[ -f $OMARCHY_PATH/logo.txt && -f $branding_logo ]] &&
+  cmp -s "$OMARCHY_PATH/logo.txt" "$branding_logo"; then
+  : >"$branding_logo"
 fi
 
 # 4. Reload Hyprland and retint terminals when running inside a live session.
