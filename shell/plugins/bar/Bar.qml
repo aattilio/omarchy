@@ -1986,7 +1986,9 @@ Item {
 
     Timer {
       id: hideDelay
-      interval: 180
+      // Let the reveal animation and the pointer handoff between its two
+      // layer surfaces settle before deciding that the bar was left.
+      interval: 450
       onTriggered: {
         var revealInProgress = barWindow.parkTarget === 0 && barWindow.parkProgress > 0.001
         var barHovered = barHover.hovered || barWindow.revealHovered
