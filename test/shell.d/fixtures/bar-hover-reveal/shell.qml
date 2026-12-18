@@ -76,7 +76,7 @@ ShellRoot {
 
   Timer {
     id: beforeReveal
-    interval: 300
+    interval: 150
     onTriggered: {
       root.check(root.reveals === 0, "hover alone does not reveal the bar before the dwell delay")
       afterReveal.start()
@@ -85,7 +85,7 @@ ShellRoot {
 
   Timer {
     id: afterReveal
-    interval: 220
+    interval: 150
     onTriggered: {
       root.check(root.reveals === 1, "a sustained edge hover reveals the bar after the dwell delay")
       root.hoverReveal.hovering = false

@@ -22,7 +22,7 @@ Item {
 
   Timer {
     id: revealDelay
-    interval: 450
+    interval: 250
     repeat: false
     onTriggered: {
       if (root.enabled && root.hovering) root.revealRequested()
