@@ -60,6 +60,7 @@
   "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"themes\"}'"},
   "appearance.restore-theme": {"icon":"󰸌","label":"Restore Theme","when":"compgen -G \"$HOME/.config/omarchy/hidden-themes/*\" >/dev/null","action":"omarchy-theme-remove --restore"},
   "appearance.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"backgrounds\"}'"},
+  "appearance.remove-background": {"icon":"󰆴","label":"Remove Background","action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"backgrounds\",\"action\":\"remove\"}'"},
   "appearance.wallpaper-motion": {"icon":"󰸌","label":"Wallpaper Motion"},
   "appearance.wallpaper-motion.on": {"icon":"󰂵","label":"Animate All","checked":"[[ $(omarchy-theme-bg-animate status) == true ]]","action":"omarchy-theme-bg-animate on"},
   "appearance.wallpaper-motion.off": {"icon":"󰝤","label":"Follow Policy","checked":"[[ $(omarchy-theme-bg-animate status) == false ]]","action":"omarchy-theme-bg-animate off"},

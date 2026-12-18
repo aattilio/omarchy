@@ -91,6 +91,9 @@
   "appearance.background": {
     "label": "Background"
   },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
   "appearance.wallpaper-motion": {
     "label": "Wallpaper Motion"
   },
