@@ -41,7 +41,7 @@ exit 0
 EOF
 chmod +x "$stub_dir/omarchy-notification-send"
 
-# The toggle asks the bar to show the new layout; never reach a live shell.
+# The toggle asks the dock to follow the new layout; never reach a live shell.
 cat >"$stub_dir/omarchy-shell" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >>"$NOTIFICATION_LOG"
