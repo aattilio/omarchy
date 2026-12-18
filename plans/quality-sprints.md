@@ -18,6 +18,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Current review:** an initial local pass found no additional confirmed vulnerability. The full source audit remains open; the Codex Security scan is unavailable from this continuation and its protected results require Daybreak access.
 
+**Applied locally:** the temporary private-browser helper used for agent-account sign-ins now has mode `700`. Previously, `mktemp` created it as `600` and `chmod +x` changed that to `711`, exposing its embedded home and D-Bus session address for execution by other local users when `$XDG_RUNTIME_DIR` is unavailable. The focused account test reproduced mode `711` before the fix and passed its new mode assertion afterward. The full test later stopped in an unrelated `/proc` session check because it sees Codex processes from the active development session; an attempted PID-namespace run hit an existing PID-assumption in the test. This environment limitation remains recorded.
+
 ## Sprint 3: Lean defaults
 
 **Focus:** identify packages, services, startup hooks, and bundled assets that impose real download, disk, memory, or maintenance cost without serving a supported default experience. Check hardware and platform consumers before removal; preserve optional capabilities and upstream compatibility.
