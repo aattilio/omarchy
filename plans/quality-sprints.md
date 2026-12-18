@@ -22,6 +22,8 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Applied and proposed upstream:** `omarchy agent look page` no longer retries Chrome with `--no-sandbox` when sandboxed startup fails. A fake Chromium executable reproduced the previous two-attempt behavior, including the unsandboxed second launch. The focused regression test now covers both remote URLs and local HTML files and confirms one sandboxed launch attempt. A real Chrome/Chromium binary is not installed here, so successful browser rendering was not exercised.
 
+**Applied locally and proposed upstream:** privileged group installers and the Docker posture check now derive the account from the effective UID with `id -un`, instead of trusting the caller-controlled `USER` environment variable. A spoofed-`USER` regression failed on the base commit and passes for Docker, input, NordVPN, and GameMode after the change.
+
 ## Sprint 3: Lean defaults
 
 **Focus:** identify packages, services, startup hooks, and bundled assets that impose real download, disk, memory, or maintenance cost without serving a supported default experience. Check hardware and platform consumers before removal; preserve optional capabilities and upstream compatibility.
