@@ -23,12 +23,9 @@ o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_b
 -- native Steam games when they inherit SteamGameId from a game launcher.
 o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_browser\\.zen|librewolf|io\\.gitlab\\.librewolf-community)"
 
--- Apps that draw their own header with a close button: those browsers.
--- Floating workspaces give them no titlebar, except a browser set to use the
--- system title bar, which then has no frame of its own. Web apps keep theirs,
--- having no tab strip to drag the window by. GTK apps with a header bar are not
--- here: Omarchy's empty GTK button layout leaves them no close button, so they
--- take the titlebar like any other window.
+-- Apps that draw their own header with a close button: these browsers and
+-- Omarchy's PDF reader and disk utility. Floating workspaces give them no
+-- titlebar. Web apps keep theirs, having no tab strip to drag the window by.
 --
 -- Their own controls remain visible, and their maximize requests stay
 -- suppressed: Hyprland reports every app as maximized and
