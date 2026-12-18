@@ -19,6 +19,10 @@ o.opera_browsers = "[oO]pera"
 -- native Steam games when they inherit SteamGameId from a game launcher.
 o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_browser\\.zen|librewolf|io\\.gitlab\\.librewolf-community)"
 
+-- Firefox-family classes are tagged so their windows are not mistaken for
+-- native Steam games when they inherit SteamGameId from a game launcher.
+o.firefox_browsers = "([fF]irefox(-esr)?|org\\.mozilla\\.firefox|zen|app\\.zen_browser\\.zen|librewolf|io\\.gitlab\\.librewolf-community)"
+
 -- Apps that draw their own header with a close button: those browsers.
 -- Floating workspaces give them no titlebar, except a browser set to use the
 -- system title bar, which then has no frame of its own. Web apps keep theirs,
