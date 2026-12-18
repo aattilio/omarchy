@@ -49,16 +49,6 @@ local function set_on_floating_workspace(window, on)
   hl.dispatch(hl.dsp.window.tag({ tag = (on and "+" or "-") .. WORKSPACE_TAG, window = window }))
 end
 
-local function claimed()
-  local addresses = {}
-
-  for _, window in ipairs(hl.get_windows({ tag = FLOATED_TAG })) do
-    addresses[window.address] = true
-  end
-
-  return addresses
-end
-
 -- Special workspaces, such as the scratchpad, and named ones, which report a
 -- negative id, keep whatever state a window arrived with.
 local function floating_workspace(id)
@@ -147,16 +137,19 @@ local function float_for_mode(windows)
   end
 end
 
--- A pinned window is one the user asked to keep above everything, and tiling it
--- would unpin it as well, so the mode leaves it be.
-local function tile_for_mode(window, mine)
+local function tile_for_mode(window)
   set_on_floating_workspace(window, false)
 
-  if not mine[window.address] or window.pinned then
+  if not window.floating then
+    set_claimed(window, false)
     return
   end
 
   set_claimed(window, false)
+  if window.pinned then
+    hl.dispatch(hl.dsp.window.pin({ action = "off", window = window }))
+    hl.dispatch(hl.dsp.window.tag({ tag = "-pop", window = window }))
+  end
   set_floating(window, false)
 end
 
@@ -267,10 +260,8 @@ end
 -- exclusions current before their first window opens, including tag rules.
 o.floating_apps_changed = sync_open_rules
 
--- A rule's tag leaves with the rule, so a window the open rule floated is
--- claimed for good as it opens, and the mode tiles it again when it ends. A
--- rule's tags are listed with a trailing "*", and a strict tag query passes
--- them over, so the window's own list is read.
+-- Rule tags include a trailing "*" in window metadata. Newly opened windows
+-- are claimed so their floating state is restored when they leave this mode.
 local function claim_opened(window)
   for _, tag in ipairs(window.tags or {}) do
     if tag == OPENED_TAG or tag == OPENED_TAG .. "*" then
@@ -301,7 +292,6 @@ end
 -- The workspace is passed in when a window is still on its way to it.
 local function arrange(windows, workspace)
   local floating = {}
-  local mine = claimed()
 
   for _, window in ipairs(windows) do
     local id = tonumber(workspace and workspace.id or (window.workspace and window.workspace.id))
@@ -310,7 +300,7 @@ local function arrange(windows, workspace)
       if floating_workspace(id) then
         table.insert(floating, window)
       else
-        tile_for_mode(window, mine)
+        tile_for_mode(window)
       end
     end
   end
@@ -345,6 +335,7 @@ local function watch()
   end
 
   watching = true
+  input.follow_mouse = hl.get_config("input.follow_mouse")
 
   input.follow_mouse = hl.get_config("input.follow_mouse")
 
@@ -389,6 +380,7 @@ function o.workspace_mode(spec)
     if anything_floats() then
       set_up_floating()
     end
+    update_input()
     return
   end
 
