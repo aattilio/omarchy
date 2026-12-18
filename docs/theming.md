@@ -405,6 +405,8 @@ Capitaine cursors follow the current theme's light or dark mode at startup and w
 
 Capitaine cursors follow the current theme's light or dark mode at startup and when switching themes. Light themes use the dark pointer; dark themes use the white pointer. A theme switch updates GTK, Hyprland's running cursor manager, and the environment inherited by newly launched apps, so Wayland and XWayland apps pick up the matching variant without a session restart.
 
+Capitaine cursors follow the current theme's light or dark mode at startup and when switching themes. Light themes use the dark pointer; dark themes use the white pointer. A theme switch updates GTK, Hyprland's running cursor manager, and the environment inherited by newly launched apps, so Wayland and XWayland apps pick up the matching variant without a session restart.
+
 ## App icons
 
 GTK and Qt apps use the Omarchy icon theme: selected Omarchy app icons and Omarchy's flat folder and common file type icons come first, with hicolor supplying any icons the theme does not include. The app menu shows an **icon set**: a directory of app icons, picked on its own with `omarchy icons set <name>` or _Appearance > Icons_, which opens the picker the theme switcher uses over one large preview per set (`omarchy-icons-switcher`). A set and a theme are separate choices. The set says what each icon looks like, the theme says which colors it is drawn in, and a theme ships no icons of its own.
