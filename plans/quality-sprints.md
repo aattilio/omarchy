@@ -56,6 +56,12 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** changes simplify a real maintenance path and pass focused checks without creating a second source of truth.
 
+## Sprint 8: Reliable test fixtures
+
+**Focus:** remove nondeterministic test setup that can fail because of scheduling or resource timing, while preserving the behavior each fixture is meant to exercise.
+
+**Applied:** the clipboard sensitive-payload test now feeds its payload from a temporary file. The capture command intentionally exits without reading when the selection is marked sensitive, so `printf | capture.sh` could race that exit and produce a broken pipe under `pipefail`. The clipboard test passes on the base branch, while the full CI run hit that race once.
+
 ## Working cadence
 
 Take one bounded item at a time. Record the observed problem, affected users or systems, evidence, change, and focused validation in the change review. Keep personal downstream preferences in `local`; route shared fixes through an upstream-based feature branch. Do not combine package pruning, system changes, or visual redesign with unrelated code cleanup.
