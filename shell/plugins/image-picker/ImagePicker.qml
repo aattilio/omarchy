@@ -706,6 +706,19 @@ Item {
       requestDeleteSelectedTheme(true)
   }
 
+  function cancelStaleDeleteRequest() {
+    if (deleteRequestTheme && deleteRequestTheme !== selectedThemeName())
+      deleteRequestTheme = ""
+  }
+
+  function tryPendingDeleteRequest() {
+    if (!deleteRequestTheme || !extraThemesKnown || !stockThemesKnown) return
+    var requestedTheme = deleteRequestTheme
+    deleteRequestTheme = ""
+    if (opened && requestedTheme === selectedThemeName())
+      requestDeleteSelectedTheme(true)
+  }
+
   // Removal itself is omarchy-theme-remove's job (including its guards and
   // notification); the picker only refreshes its rows once it finishes.
   function confirmDeleteTheme() {

@@ -118,6 +118,10 @@ if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '
       fi
     fi
 
+    if [[ -z $preview && -f $fallback_preview ]]; then
+      preview="$fallback_preview"
+    fi
+
     add_theme_preview "$theme_name" "$preview"
   done < <(omarchy-theme-list --folders)
 
