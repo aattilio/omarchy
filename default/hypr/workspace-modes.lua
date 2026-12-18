@@ -388,6 +388,10 @@ function o.workspace_mode(spec)
     return
   end
 
+  if not selection.allows(spec.mode) then
+    return
+  end
+
   local workspace = tostring(spec.workspace)
 
   -- Floating keeps whatever tiled layout the workspace had, so nothing has to be

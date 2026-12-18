@@ -267,6 +267,8 @@ applied scrolling || fail "the mode is still applied when it cannot be saved" "$
 grep -q "could not be saved" "$notification_log" ||
   fail "a mode that could not be saved says so" "$(cat "$notification_log")"
 pass "a mode that applied but could not be saved says so"
+rm -f "$blocked"
+mkdir -p "$blocked"
 
 # A named workspace reports a negative id, and Hyprland reads a leading "-" as a
 # selector relative to the current workspace: acting on one reconfigures
@@ -300,6 +302,7 @@ printf '%s\n' dwindle scrolling >"$state_home/omarchy/workspace-layout-cycle"
 toggle XDG_STATE_HOME="$state_home" HYPRCTL_TILED_LAYOUT=dwindle
 [[ -f $state_home/omarchy/workspace-layouts/3.lua ]] ||
   fail "workspace layout toggle honours XDG_STATE_HOME"
+printf 'o.workspace_mode({ workspace = "3", mode = "scrolling" })\n' >"$state_file"
 
 # A decoy of the same name under the home directory, saying something else. The
 # loader lists the custom state home but loads by module name, so without the
@@ -320,6 +323,7 @@ hl = {
   get_windows = function()
     return {}
   end,
+  window_rule = function() end,
   dispatch = function() end,
   dsp = { window = { float = function(spec) return spec end, tag = function(spec) return spec end } },
   on = function() end,
@@ -332,7 +336,7 @@ dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bootstrap.lua")
 require("default.hypr.helpers")
 require("default.hypr.workspace-layouts")
 
-assert(#applied == 1, "a mode saved under XDG_STATE_HOME was not restored")
+assert(#applied == 1, "a mode saved under XDG_STATE_HOME was not restored; applied " .. #applied .. " workspace rules")
 assert(applied[1].workspace == "3", "the restored mode named the wrong workspace")
 assert(applied[1].layout == "scrolling", "the restored mode was not the one saved")
 LUA
