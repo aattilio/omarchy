@@ -466,12 +466,7 @@ end
 -- The plugin reloads the config once it is in, which is the pass that finds its
 -- options here. Its options reset on every load, so it draws nothing until enabled.
 local function titlebars_installed()
-  local file = io.open(TITLEBARS, "r")
-  if not file then
-    return false
-  end
-  file:close()
-  return true
+  return false
 end
 
 local function titlebars()
