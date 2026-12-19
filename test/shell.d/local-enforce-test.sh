@@ -13,8 +13,18 @@ touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
   "$repo/bin/omarchy-refresh-dock" "$repo/default/hypr/toggles/dock-glassy.lua"
 printf 'o.window("foo", { float = true })\n' >"$repo/default/hypr/apps/foo.lua"
 printf 'o.window("bar", { idle_inhibit = "always" })\n' >"$repo/default/hypr/windows.lua"
+cat >"$repo/default/hypr/workspace-modes.lua" <<'LUA'
+local function titlebars_installed()
+  local file = io.open(TITLEBARS, "r")
+  if not file then
+    return false
+  end
+  file:close()
+  return true
+end
+LUA
 printf 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-dwindle,scrolling,floating}"\n' >"$repo/default/uwsm/env.d/10-omarchy"
-printf 'git\ngnome-keyring\npapers\nomasecrets\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
+printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
 
 bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo"
 
@@ -23,10 +33,12 @@ bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo"
 [[ ! -e $repo/bin/omarchy-refresh-dock ]] || fail "omarchy-refresh-dock should be removed"
 [[ ! -e $repo/default/hypr/toggles/dock-glassy.lua ]] || fail "dock toggle should be removed"
 grep -q "float = false" "$repo/default/hypr/apps/foo.lua" || fail "app float rule should be neutralized"
+grep -A2 '^local function titlebars_installed()' "$repo/default/hypr/workspace-modes.lua" | grep 'return false' >/dev/null || fail "compositor titlebars should stay disabled for every window"
 grep -q 'o.window(".\*", { float = false })' "$repo/default/hypr/windows.lua" || fail "pure scrolling rule should be enforced"
 grep -qx 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-scrolling}"' "$repo/default/uwsm/env.d/10-omarchy" || fail "OMARCHY_WORKSPACE_LAYOUTS should be pinned to scrolling"
 ! grep -qx "gnome-keyring" "$repo/install/omarchy-base.packages" || fail "gnome-keyring should be blocked"
 ! grep -qx "papers" "$repo/install/omarchy-base.packages" || fail "papers should be blocked"
+! grep -qx "omarchy-hyprland-titlebars" "$repo/install/omarchy-base.packages" || fail "application titlebars should be blocked"
 grep -qx "new-upstream-app" "$repo/install/omarchy-base.packages" || fail "new upstream app should be preserved"
 
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---

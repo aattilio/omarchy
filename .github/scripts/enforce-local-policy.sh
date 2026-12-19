@@ -52,6 +52,23 @@ if env_file.exists():
     if updated != text:
         env_file.write_text(updated)
 
+# No application gets a compositor titlebar, including transient update and
+# installer windows that float regardless of the saved workspace layout. Keep
+# the upstream workspace machinery, but make its plugin availability gate fail
+# so it neither loads hyprbars nor re-enables it after a config reload.
+workspace_modes = root / "default/hypr/workspace-modes.lua"
+if workspace_modes.exists():
+    text = workspace_modes.read_text()
+    updated = re.sub(
+        r'local function titlebars_installed\(\)\n.*?\nend',
+        'local function titlebars_installed()\n  return false\nend',
+        text,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if updated != text:
+        workspace_modes.write_text(updated)
+
 base_pkgs = root / "install/omarchy-base.packages"
 if base_pkgs.exists():
     blocked = {
