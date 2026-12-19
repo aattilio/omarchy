@@ -123,6 +123,12 @@ Every six hours, CI fetches Omacom's `quattro` branch and the user's open pull r
 
 Keep `/etc/omarchy.conf` pointed at the packaged runtime `/usr/share/omarchy`; never point `OMARCHY_PATH` at a development checkout. The persistent local source checkout is configured separately as `OMARCHY_SOURCE_PATH=/omarchy`. The update flow merges upstream changes into that checkout with local conflict hunks winning, upgrades system packages, then rebuilds and installs `omarchy-dev` from the updated source before migrations run. See [`docs/local-runtime.md`](docs/local-runtime.md).
 
+All upgrades and runtime builds are based exclusively on the `local` branch of `aattilio/os`; no other branch, checkout, or private line may be the base of an upgrade. `/omarchy` must track `aattilio/os:local` exactly: if it has diverged, preserve the local-only commits on a backup branch and `git reset --hard` to `aattilio/local` (clean merges keep local deletions, so a diverged checkout drifts instead of following). See [`agents/skills/local-downstream.md`](agents/skills/local-downstream.md).
+
+The runtime packages carry their branch in the version: `omarchy-update-dev-install` builds `omarchy-settings-dev` and `omarchy-dev` with `pkgver=dev.<branch>.<sha>` (for example `dev.local.50d1328bc5-2`). The channel is `dev`: `omarchy-channel-current` reports `dev` while `OMARCHY_SOURCE_PATH` is set, and `/etc/omarchy.conf` must keep exporting it (`omarchy-dev-link`/`-unlink` preserve the line).
+
+The local desktop is pure-scrolling and debloated: no floating windows (`OMARCHY_WORKSPACE_LAYOUTS=scrolling`, enforced by `.github/scripts/enforce-local-policy.sh` and `bin/omarchy-local-enforce`), no dock, no glass, and no floating terminal launcher (`omarchy-launch-presentation-terminal` is the one).
+
 In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
 
 # Helper Commands
