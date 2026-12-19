@@ -61,6 +61,7 @@ run_dev() {
     OMARCHY_DEV_TEST_LOG="$log_file" \
     OMARCHY_DEV_TEST_CONF="$conf_file" \
     OMARCHY_DEV_TEST_SUDOERS="$sudoers_file" \
+    OMARCHY_CONF_FILE="$conf_file" \
     PATH="$stub_bin:$PATH" \
     "$ROOT/bin/omarchy-dev-$command" "$@"
 }
@@ -74,13 +75,18 @@ make_checkout() {
 
 checkout=$(make_checkout checkout)
 
+# A configured local source checkout: dev link must keep its line when it
+# rewrites the conf, or the source-driven update flow silently stops.
+printf 'export OMARCHY_PATH="/old"\nexport OMARCHY_SOURCE_PATH="/omarchy"\n' >"$conf_file"
+
 : >"$log_file"
 : >"$sudoers_file"
 run_dev link "$checkout" --no-reboot >"$test_tmp/link.out"
 
-[[ $(<"$conf_file") == "export OMARCHY_PATH=\"$checkout\"" ]] ||
-  fail "dev link points OMARCHY_PATH at the checkout" "$(<"$conf_file")"
-pass "dev link points OMARCHY_PATH at the checkout"
+expected_conf="export OMARCHY_PATH=\"$checkout\""$'\n''export OMARCHY_SOURCE_PATH="/omarchy"'
+[[ $(<"$conf_file") == "$expected_conf" ]] ||
+  fail "dev link points OMARCHY_PATH at the checkout and keeps OMARCHY_SOURCE_PATH" "$(<"$conf_file")"
+pass "dev link points OMARCHY_PATH at the checkout and keeps OMARCHY_SOURCE_PATH"
 
 # sudo reads secure_path, not the caller's PATH, so the checkout has to come
 # first there too or `sudo omarchy-*` runs the packaged copy.
@@ -132,8 +138,8 @@ run_dev unlink --no-reboot
 
 grep -Fx $'sudo\ttee\t/etc/omarchy.conf' "$log_file" >/dev/null ||
   fail "dev unlink writes the package path without rebooting" "$(cat "$log_file")"
-[[ $(<"$conf_file") == 'export OMARCHY_PATH="/usr/share/omarchy"' ]] ||
-  fail "dev unlink writes the package path guard" "$(<"$conf_file")"
+[[ $(<"$conf_file") == $'export OMARCHY_PATH="/usr/share/omarchy"\nexport OMARCHY_SOURCE_PATH="/omarchy"' ]] ||
+  fail "dev unlink writes the package path guard and keeps OMARCHY_SOURCE_PATH" "$(<"$conf_file")"
 
 # Left behind, it keeps sudo running a checkout nothing else points at.
 grep -Fx $'sudo\trm\t-f\t/etc/sudoers.d/omarchy-dev-path' "$log_file" >/dev/null ||

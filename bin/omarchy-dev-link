@@ -103,10 +103,18 @@ if ! visudo -cf "$staged_sudoers" >/dev/null; then
   exit 1
 fi
 
+# Preserve the source checkout line: rewriting the whole file without it would
+# silently disable the source-driven local update flow (omarchy-update-dev and
+# the runtime rebuild key off OMARCHY_SOURCE_PATH).
+conf_file=${OMARCHY_CONF_FILE:-/etc/omarchy.conf}
+source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2>/dev/null | head -n1 || true)
 {
   printf 'export OMARCHY_PATH='
   omarchy_conf_quote "$target"
   printf '\n'
+  if [[ -n $source_line ]]; then
+    printf '%s\n' "$source_line"
+  fi
 } | sudo tee /etc/omarchy.conf >/dev/null
 
 sudo install -Dm440 -o root -g root "$staged_sudoers" "$sudoers_file"
