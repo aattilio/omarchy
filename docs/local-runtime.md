@@ -8,7 +8,21 @@ During `omarchy update`, `omarchy-update-dev` fetches and merges `upstream/quatt
 
 The update saves a copy of the local runtime installer before system packages are upgraded. After the package transaction, the installer builds `omarchy-dev` from `/omarchy` using the current `omarchy-pkgs` recipe and requests authorization through `pkexec`. This restores the updated local files under `/usr/share/omarchy` before migrations and the shell restart. If the build or package installation fails, the update stops before migrations; fix the reported error and run the update again.
 
-The downstream `local-release-iso.yml` workflow builds and tests the local ISO in GitHub Actions. Its daily schedule runs at midnight in Europe/Rome. Do not build the release ISO locally.
+The downstream `local-release-iso.yml` workflow builds and tests the local ISO in GitHub Actions. Its daily schedule runs at midnight in Europe/Rome. Do not build the release ISO locally. A successful run publishes the tested ISO as numbered `.part-00`, `.part-01`, … files in a GitHub Release, alongside the part list, SHA-256 checksum, and assembly scripts. Each part is kept below GitHub's per-asset size limit. The scripts fetch the latest release, assemble `omarchy-local.iso` in the current directory, and verify its checksum before keeping the file; they do not write to a USB drive.
+
+On Linux, run:
+
+```bash
+curl -fsSL https://github.com/aattilio/os/releases/latest/download/assemble-local-iso.sh | bash
+```
+
+On Windows PowerShell, run:
+
+```powershell
+iex (iwr -UseBasicParsing https://github.com/aattilio/os/releases/latest/download/assemble-local-iso.ps1).Content
+```
+
+Both commands download the release parts and leave the verified `omarchy-local.iso` in the current directory. The scripts refuse to overwrite an existing ISO with that name.
 
 ## Agent permission boundaries
 

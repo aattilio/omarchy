@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: local-release-iso
@@ -155,12 +155,37 @@ jobs:
               [[ -n $iso ]]
               ./bin/omarchy-iso-test "$iso" --sync-all "$OMARCHY_PATH" --no-preview
             '
-      # Publish the ISO artifact only. VM test-run captures remain on the
-      # runner and are discarded when the job ends.
+      - name: Split ISO and prepare release assets
+        working-directory: src/omarchy-iso
+        run: |
+          set -euo pipefail
+          iso=$(find release -maxdepth 1 -name "*-rehearsal.iso" -print -quit)
+          [[ -n $iso ]]
+          assets="$GITHUB_WORKSPACE/release-assets"
+          mkdir -p "$assets"
+          split -b 1900M -d -a 2 "$iso" "$assets/omarchy-local.iso.part-"
+          find "$assets" -maxdepth 1 -type f -name 'omarchy-local.iso.part-*' -printf '%f\n' | sort >"$assets/omarchy-local.iso.parts"
+          sha256sum "$iso" | awk '{ print $1 "  omarchy-local.iso" }' >"$assets/omarchy-local.iso.sha256"
+          cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.sh" "$assets/"
+          cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.ps1" "$assets/"
+      # VM test-run captures remain on the runner and are discarded.
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: local-release-iso-${{ github.run_number }}
-          path: src/omarchy-iso/release/*.iso
+          path: release-assets/*
           if-no-files-found: warn
           retention-days: 7
+      - name: Publish tested ISO release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="local-iso-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target local \
+            --title "Omarchy local ISO ${GITHUB_RUN_NUMBER}" \
+            --notes "Tested local ISO. Download and assemble it with the Bash or PowerShell script included in this release." \
+            --latest
