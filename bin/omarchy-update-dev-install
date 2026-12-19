@@ -33,10 +33,17 @@ else
     https://github.com/aattilio/omarchy-pkgs.git "$package_dir"
 fi
 
+# The package version carries the source branch, so an installed runtime always
+# shows which branch it was built from: dev.<branch>.<sha> (dev.local.<sha> on
+# the downstream local branch). pkgver cannot hold '/', so branch slashes become
+# dots. A dirty checkout is marked as before.
+branch=$(git -C "$source_path" branch --show-current)
+branch=${branch//\//.}
 short_sha=$(git -C "$source_path" rev-parse --short HEAD)
 if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
   short_sha+='.dirty'
 fi
+pkgver="dev.$branch.$short_sha"
 
 # omarchy-settings-dev owns /usr/share/omarchy/config and /etc/skel, so it must
 # be rebuilt from the same merged source as omarchy-dev: an update that only
@@ -48,7 +55,7 @@ for pkg in omarchy-settings-dev omarchy-dev; do
   recipe_dir="$build_dir/$pkg"
   mkdir -p "$recipe_dir"
   cp -a "$package_dir/pkgbuilds/$pkg/." "$recipe_dir/"
-  sed -i "s/^pkgver=.*/pkgver=dev.$short_sha/" "$recipe_dir/PKGBUILD"
+  sed -i "s/^pkgver=.*/pkgver=$pkgver/" "$recipe_dir/PKGBUILD"
 
   (
     cd "$recipe_dir"
